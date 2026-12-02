@@ -20,9 +20,10 @@ namespace Orts.Parsers.Msts
 {
     /// <summary>
     /// Complete binary block IDs: (namespace &lt;&lt; 16) | local ID.
-    /// Namespace 0 is Kuju Core; 4 is MSTS Train. Proposed extension namespaces
-    /// are 5 for ORTS and 6 for TSRE. In extension namespaces, local IDs 0-2047
-    /// are reserved for internal/non-file use; file tokens start at 2048.
+    /// Namespace 0 is Kuju Core; 4 is MSTS Train. Extension namespace 5 belongs
+    /// to ORTS and namespace 6 belongs to TSRE. In extension namespaces, local
+    /// IDs 0-2047 are reserved for internal/non-file use; file tokens start at
+    /// 2048.
     /// Preserve assigned IDs when adding tokens; Unicode uses the member names.
     /// </summary>
     public enum TokenID : uint
@@ -1700,7 +1701,7 @@ namespace Orts.Parsers.Msts
 
         DEMPath,
 
-        // Proposed ORTS namespace (5), file-token range starting at local ID 2048.
+        // ORTS namespace (5), file-token range starting at local ID 2048.
         // Keep explicit assignments stable; append new IDs without renumbering.
         ORTSListName = 0x00050800, // Multi-carspawner lists
         ORTSSoundFileName = 0x00050801, // Individual level crossing sounds
@@ -1718,7 +1719,7 @@ namespace Orts.Parsers.Msts
         Length = 0x0005080D,
         Flipped = 0x0005080E,
 
-        // Proposed TSRE namespace (6), with the same reserved local range.
+        // TSRE namespace (6), with the same reserved local range.
         Ruler = 0x00060800
     }
 
