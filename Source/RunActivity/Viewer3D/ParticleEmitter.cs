@@ -121,41 +121,44 @@ namespace Orts.Viewer3D
         {
             Initialize(originalPath);
 
-            // Unreasonable settings in emitter data can cause crashes, particularly with index out of bounds,
-            // so ensure all indices are set to be within bounds
-            if (wagon is MSTSSteamLocomotive steamLoco)
+            // Indexable particle emitters need to ensure their indices are within bounds for the
+            // lists they index to avoid crashes.
+            if (EmitterData is IndexableParticleEmitterData primaryParticleData)
             {
-                if (EmitterData is SteamCylinderParticleEmitterData cylinderData)
+                if (wagon is MSTSSteamLocomotive steamLoco)
                 {
-                    // For cylinder effects emitters, we have the index of the steam engine and the index of the steam cylinder to check
-                    // For booster effects specifically, the index of the steam engine is the index of the booster
-                    if (EmitterData.ParticleEmitterType == ParticleEmitterTypes.FrontBoosterCylinderCock ||
-                        EmitterData.ParticleEmitterType == ParticleEmitterTypes.RearBoosterCylinderCock ||
-                        EmitterData.ParticleEmitterType == ParticleEmitterTypes.BoosterCylinderSteamExhaust)
-                        cylinderData.SourceEngineIndex = steamLoco.BoosterEngineNumber;
-                    else
-                        cylinderData.SourceEngineIndex = MathHelper.Clamp(cylinderData.SourceEngineIndex, 0, steamLoco.SteamEngines.Count - 1);
+                    // Steam locomotives use doubly indexable data when both the engine and the cylinder must be referenced
+                    // primary index = index of steam engine
+                    // secondary index = index of steam cylinder within the steam engine
+                    if (primaryParticleData is Indexable2DParticleEmitterData secondaryParticleData)
+                    {
+                        // For booster effects specifically, the index of the steam engine is the index of the booster
+                        if (EmitterData.ParticleEmitterType == ParticleEmitterTypes.FrontBoosterCylinderCock ||
+                            EmitterData.ParticleEmitterType == ParticleEmitterTypes.RearBoosterCylinderCock ||
+                            EmitterData.ParticleEmitterType == ParticleEmitterTypes.BoosterCylinderSteamExhaust)
+                            secondaryParticleData.PrimaryIndex = steamLoco.BoosterEngineNumber;
+                        else
+                            secondaryParticleData.PrimaryIndex = MathHelper.Clamp(secondaryParticleData.PrimaryIndex, 0, steamLoco.SteamEngines.Count - 1);
 
-                    cylinderData.SourceCylinderIndex = MathHelper.Clamp(cylinderData.SourceCylinderIndex, 0,
-                        steamLoco.SteamEngines[cylinderData.SourceEngineIndex].NumberCylinders + steamLoco.SteamEngines[cylinderData.SourceEngineIndex].LPNumberCylinders - 1);
+                        int numSteamEngineCylinders = steamLoco.SteamEngines[secondaryParticleData.PrimaryIndex].NumberCylinders + steamLoco.SteamEngines[secondaryParticleData.PrimaryIndex].LPNumberCylinders;
+
+                        secondaryParticleData.SecondaryIndex = MathHelper.Clamp(secondaryParticleData.SecondaryIndex, 0, numSteamEngineCylinders - 1);
+                    }
+                    else // Singly indexable data depends on the type of emitter
+                    {
+                        if (EmitterData.ParticleEmitterType == ParticleEmitterTypes.Injector)
+                            primaryParticleData.PrimaryIndex = MathHelper.Clamp(primaryParticleData.PrimaryIndex, 0, steamLoco.InjectorSteamVelocityMpS.Length - 1);
+                        else if (EmitterData.ParticleEmitterType == ParticleEmitterTypes.SafetyValve)
+                            primaryParticleData.PrimaryIndex = MathHelper.Clamp(primaryParticleData.PrimaryIndex, 0, steamLoco.SafetyValveSteamVolumeM3pS.Length - 1);
+                    }
                 }
-                else if (EmitterData is SteamIndexableParticleEmitterData indexableData)
-                {
-                    // Other steam emitters only have one index to check
-                    if (EmitterData.ParticleEmitterType == ParticleEmitterTypes.Injector)
-                        indexableData.SourceIndex = MathHelper.Clamp(indexableData.SourceIndex, 0, steamLoco.InjectorSteamVelocityMpS.Length - 1);
-                    else if (EmitterData.ParticleEmitterType == ParticleEmitterTypes.SafetyValve)
-                        indexableData.SourceIndex = MathHelper.Clamp(indexableData.SourceIndex, 0, steamLoco.SafetyValveSteamVolumeM3pS.Length - 1);
-                }
-            }
-            else if (wagon is MSTSDieselLocomotive dieselLoco)
-            {
-                if (EmitterData is DieselEngineParticleEmitterData dieselData)
+                else if (wagon is MSTSDieselLocomotive dieselLoco)
                 {
                     // For diesel locomotives, the index of the diesel engine is the only thing to check for
-                    dieselData.SourceEngineIndex = MathHelper.Clamp(dieselData.SourceEngineIndex, 0, dieselLoco.DieselEngines.Count - 1);
+                    if (EmitterData.ParticleEmitterType == ParticleEmitterTypes.DieselExhaust)
+                        primaryParticleData.PrimaryIndex = MathHelper.Clamp(primaryParticleData.PrimaryIndex, 0, dieselLoco.DieselEngines.Count - 1);
                 }
-            }    
+            }
         }
 
         /// <summary>
@@ -421,31 +424,31 @@ namespace Orts.Viewer3D
             {
                 case ParticleEmitterTypes.CylinderCocks:
                 case ParticleEmitterTypes.BoosterCylinderCocks:
-                    // EmitterData must be a SteamCylinderParticleEmitterData type for cylinder cocks emitters
-                    if (EmitterData is SteamCylinderParticleEmitterData bothCylinderCockData)
+                    // EmitterData must be a Indexable2DParticleEmitterData type for cylinder cocks emitters
+                    if (EmitterData is Indexable2DParticleEmitterData bothCylinderCockData)
                     {
-                        float maxCylinderCockSteamVolumeM3pS = Math.Max(steamLoco.FrontCylinderCockSteamVolumeM3pS[bothCylinderCockData.SourceEngineIndex, bothCylinderCockData.SourceCylinderIndex],
-                            steamLoco.RearCylinderCockSteamVolumeM3pS[bothCylinderCockData.SourceEngineIndex, bothCylinderCockData.SourceCylinderIndex]);
+                        float maxCylinderCockSteamVolumeM3pS = Math.Max(steamLoco.FrontCylinderCockSteamVolumeM3pS[bothCylinderCockData.PrimaryIndex, bothCylinderCockData.SecondaryIndex],
+                            steamLoco.RearCylinderCockSteamVolumeM3pS[bothCylinderCockData.PrimaryIndex, bothCylinderCockData.SecondaryIndex]);
                         SetOutputVolumetric(maxCylinderCockSteamVolumeM3pS, steamLoco.CylinderCockParticleDurationS);
                     }
                     break;
                 case ParticleEmitterTypes.FrontCylinderCock:
                 case ParticleEmitterTypes.FrontBoosterCylinderCock:
-                    // EmitterData must be a SteamCylinderParticleEmitterData type for cylinder cocks emitters
-                    if (EmitterData is SteamCylinderParticleEmitterData frontCylinderCockData)
-                        SetOutputVolumetric(steamLoco.FrontCylinderCockSteamVolumeM3pS[frontCylinderCockData.SourceEngineIndex, frontCylinderCockData.SourceCylinderIndex], steamLoco.CylinderCockParticleDurationS);
+                    // EmitterData must be a Indexable2DParticleEmitterData type for cylinder cocks emitters
+                    if (EmitterData is Indexable2DParticleEmitterData frontCylinderCockData)
+                        SetOutputVolumetric(steamLoco.FrontCylinderCockSteamVolumeM3pS[frontCylinderCockData.PrimaryIndex, frontCylinderCockData.SecondaryIndex], steamLoco.CylinderCockParticleDurationS);
                     break;
                 case ParticleEmitterTypes.RearBoosterCylinderCock:
                 case ParticleEmitterTypes.RearCylinderCock:
-                    // EmitterData must be a SteamCylinderParticleEmitterData type for cylinder cocks emitters
-                    if (EmitterData is SteamCylinderParticleEmitterData rearCylinderCockData)
-                        SetOutputVolumetric(steamLoco.RearCylinderCockSteamVolumeM3pS[rearCylinderCockData.SourceEngineIndex, rearCylinderCockData.SourceCylinderIndex], steamLoco.CylinderCockParticleDurationS);
+                    // EmitterData must be a Indexable2DParticleEmitterData type for cylinder cocks emitters
+                    if (EmitterData is Indexable2DParticleEmitterData rearCylinderCockData)
+                        SetOutputVolumetric(steamLoco.RearCylinderCockSteamVolumeM3pS[rearCylinderCockData.PrimaryIndex, rearCylinderCockData.SecondaryIndex], steamLoco.CylinderCockParticleDurationS);
                     break;
                 case ParticleEmitterTypes.BoosterCylinderSteamExhaust:
                 case ParticleEmitterTypes.CylinderSteamExhaust:
-                    // EmitterData must be a SteamCylinderParticleEmitterData type for cylinder exhaust emitters
-                    if (EmitterData is SteamCylinderParticleEmitterData cylinderExhaustData)
-                        SetOutputVolumetric(steamLoco.CylinderSteamExhaustSteamVolumeM3pS[cylinderExhaustData.SourceEngineIndex, cylinderExhaustData.SourceCylinderIndex], steamLoco.CylinderCockParticleDurationS);
+                    // EmitterData must be a Indexable2DParticleEmitterData type for cylinder exhaust emitters
+                    if (EmitterData is Indexable2DParticleEmitterData cylinderExhaustData)
+                        SetOutputVolumetric(steamLoco.CylinderSteamExhaustSteamVolumeM3pS[cylinderExhaustData.PrimaryIndex, cylinderExhaustData.SecondaryIndex], steamLoco.CylinderCockParticleDurationS);
                     break;
                 case ParticleEmitterTypes.SanderSteamExhaustForward:
                     SetOutputVelocity(steamLoco.SanderSteamExhaustForwardVelocityMpS, steamLoco.SanderSteamExhaustParticleDurationS);
@@ -460,9 +463,9 @@ namespace Orts.Viewer3D
                     SetOutputVelocity(steamLoco.DrainpipeSteamVelocityMpS, steamLoco.DrainpipeParticleDurationS);
                     break;
                 case ParticleEmitterTypes.Injector:
-                    // EmitterData must be a SteamIndexableParticleEmitterData type for injector emitters
-                    if (EmitterData is SteamIndexableParticleEmitterData injectorData)
-                        SetOutputVelocity(steamLoco.InjectorSteamVelocityMpS[injectorData.SourceIndex], steamLoco.InjectorParticleDurationS);
+                    // EmitterData must be an IndexableParticleEmitterData type for injector emitters
+                    if (EmitterData is IndexableParticleEmitterData injectorData)
+                        SetOutputVelocity(steamLoco.InjectorSteamVelocityMpS[injectorData.PrimaryIndex], steamLoco.InjectorParticleDurationS);
                     break;
                 case ParticleEmitterTypes.SmallEjector:
                     SetOutputVelocity(steamLoco.SmallEjectorSteamVelocityMpS, steamLoco.SmallEjectorParticleDurationS);
@@ -480,9 +483,9 @@ namespace Orts.Viewer3D
                     SetOutputVelocity(steamLoco.GeneratorSteamVelocityMpS, steamLoco.GeneratorParticleDurationS);
                     break;
                 case ParticleEmitterTypes.SafetyValve:
-                    // EmitterData must be a SteamIndexableParticleEmitterData type for safety valve emitters
-                    if (EmitterData is SteamIndexableParticleEmitterData safetyData)
-                        SetOutputVolumetric(steamLoco.SafetyValveSteamVolumeM3pS[safetyData.SourceIndex], steamLoco.SafetyValvesParticleDurationS);
+                    // EmitterData must be an IndexableParticleEmitterData type for safety valve emitters
+                    if (EmitterData is IndexableParticleEmitterData safetyData)
+                        SetOutputVolumetric(steamLoco.SafetyValveSteamVolumeM3pS[safetyData.PrimaryIndex], steamLoco.SafetyValvesParticleDurationS);
                     break;
                 case ParticleEmitterTypes.Stack:
                     float colorIntensity = steamLoco.SmokeColor.SmoothedValue;
@@ -509,14 +512,14 @@ namespace Orts.Viewer3D
             switch (EmitterData.ParticleEmitterType)
             {
                 case ParticleEmitterTypes.DieselExhaust:
-                    // EmitterData must be a DieselEngineParticleEmitterData type for engine exhaust emitters
-                    if (EmitterData is DieselEngineParticleEmitterData dieselEmitterData)
-                        SetOutputRate(dieselLoco.DieselEngines[dieselEmitterData.SourceEngineIndex].ExhaustParticlesSmoothed.SmoothedValue,
-                            dieselLoco.DieselEngines[dieselEmitterData.SourceEngineIndex].ExhaustMagnitudeSmoothed.SmoothedValue,
-                            new Color((byte)dieselLoco.DieselEngines[dieselEmitterData.SourceEngineIndex].ExhaustColorR.SmoothedValue,
-                                (byte)dieselLoco.DieselEngines[dieselEmitterData.SourceEngineIndex].ExhaustColorG.SmoothedValue,
-                                (byte)dieselLoco.DieselEngines[dieselEmitterData.SourceEngineIndex].ExhaustColorB.SmoothedValue,
-                                (byte)dieselLoco.DieselEngines[dieselEmitterData.SourceEngineIndex].ExhaustColorA.SmoothedValue));
+                    // EmitterData must be an IndexableParticleEmitterData type for engine exhaust emitters
+                    if (EmitterData is IndexableParticleEmitterData dieselEmitterData)
+                        SetOutputRate(dieselLoco.DieselEngines[dieselEmitterData.PrimaryIndex].ExhaustParticlesSmoothed.SmoothedValue,
+                            dieselLoco.DieselEngines[dieselEmitterData.PrimaryIndex].ExhaustMagnitudeSmoothed.SmoothedValue,
+                            new Color((byte)dieselLoco.DieselEngines[dieselEmitterData.PrimaryIndex].ExhaustColorR.SmoothedValue,
+                                (byte)dieselLoco.DieselEngines[dieselEmitterData.PrimaryIndex].ExhaustColorG.SmoothedValue,
+                                (byte)dieselLoco.DieselEngines[dieselEmitterData.PrimaryIndex].ExhaustColorB.SmoothedValue,
+                                (byte)dieselLoco.DieselEngines[dieselEmitterData.PrimaryIndex].ExhaustColorA.SmoothedValue));
                     break;
                 default: // This emitter type is not diesel-locomotive specific, but may still be a wagon emitter type
                     UpdateOutput(dieselLocoViewer as MSTSWagonViewer);

@@ -283,23 +283,16 @@ namespace Orts.Simulation.RollingStocks
             
             while ((s = stf.ReadItem()) != ")")
             {
-                var data = ParticleEmitterData.NewParticleEmitterData(stf, s);
+                ParticleEmitterData data = ParticleEmitterConstructor.NewParticleEmitterData(s);
+
+                if (data.ParticleEmitterType == ParticleEmitterData.ParticleEmitterTypes.Unknown)
+                    STFException.TraceWarning(stf, "Encountered unrecognized special effect type " + s);
+
                 data.Parse(stf);
 
                 if (!EffectData.ContainsKey(s))
                     EffectData.Add(s, new List<ParticleEmitterData>());
                 EffectData[s].Add(data);
-            }
-
-            // For duplicate particle emitter names, reduce the output of each particle emitter proportionally
-            foreach (string name in EffectData.Keys)
-            {
-                int count = EffectData[name].Count;
-
-                foreach (ParticleEmitterData data in EffectData[name])
-                {
-                    data.RateFactor /= count;
-                }
             }
         }
 
@@ -572,6 +565,19 @@ namespace Orts.Simulation.RollingStocks
             else
             {
                 CurrentCarSteamHeatBoilerWaterCapacityL = L.FromGUK(800.0f);
+            }
+
+            // Check particle emitter set for any duplicate particle emitter names,
+            // reduce the output of each duplicate emitter proportionally
+            foreach (string name in EffectData.Keys)
+            {
+                int count = EffectData[name].Count;
+
+                foreach (ParticleEmitterData data in EffectData[name])
+                {
+                    data.RateFactor /= count;
+                    data.SpeedFactor /= count;
+                }
             }
 
             // (For steam locomotives only) check for a generator particle emitter to see if a generator should be simulated

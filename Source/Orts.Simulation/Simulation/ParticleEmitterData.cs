@@ -18,6 +18,7 @@
 using Microsoft.Xna.Framework;
 using Orts.Common;
 using Orts.Parsers.Msts;
+using static Orts.Simulation.ParticleEmitterData;
 
 namespace Orts.Simulation
 {
@@ -29,7 +30,7 @@ namespace Orts.Simulation
     {
         // NOTE: To anyone intending to add additional particle emitter types,
         // make sure the particle emitter type is added to this enum,
-        // AND make sure the new particle emitter type is parsed in ParticleEmitterData.NewParticleEmitterData
+        // AND make sure the new particle emitter type is parsed in ParticleEmitterDataConstructor.NewParticleEmitterData
         // AND make sure there is proper handling for controlling the rate of particles emitted by
         // the new particle emitter type in ParticleEmitterViewer.UpdateOutput (or one of its overrides)
         // Each particle emitter type in this enum should have AT LEAST 2 references
@@ -110,34 +111,185 @@ namespace Orts.Simulation
 
         public ParticleEmitterData(ParticleEmitterTypes type)
         {
+            // Note: Default values for particle emitter data vary with emitter type,
+            // see the methods in ParticleEmitterDataConstructor
             ParticleEmitterType = type;
         }
 
         /// <summary>
-        /// Creates a new particle emitter data object, the type of emitter being specified by the
-        /// emitter name.
+        /// Read user input for particle emitter and set particle emitter data accordingly.
         /// </summary>
         /// <param name="stf">Reference to the stf reader that is parsing the particle emitter settings.</param>
+        public void Parse(STFReader stf)
+        {
+            stf.MustMatch("(");
+            PositionM = stf.ReadVector3(STFReader.UNITS.Distance, Vector3.Zero);
+            PositionM.Z *= -1; // Convert to MSTS coordinate system
+            InitialDirection = stf.ReadVector3(STFReader.UNITS.None, Vector3.Zero);
+            InitialDirection.Z *= -1; // Convert to MSTS coordinate system
+            NozzleDiameterM = stf.ReadFloat(STFReader.UNITS.Distance, 0.0f);
+            stf.SkipRestOfBlock();
+        }
+    }
+
+    /// <summary>
+    /// ParticleEmitterData with the ability to store an index used to
+    /// select from a list when determining particle emitter behavior
+    /// </summary>
+    public class IndexableParticleEmitterData : ParticleEmitterData
+    {
+        public int PrimaryIndex = 0;
+
+        public IndexableParticleEmitterData(ParticleEmitterTypes type, int index) : base(type)
+        {
+            PrimaryIndex = index;
+        }
+    }
+
+    /// <summary>
+    /// ParticleEmitterData with the ability to store two indices used to
+    /// select from a list when determining particle emitter behavior
+    /// </summary>
+    public class Indexable2DParticleEmitterData : IndexableParticleEmitterData
+    {
+        public int SecondaryIndex = 0;
+
+        public Indexable2DParticleEmitterData(ParticleEmitterTypes type, int index1, int index2) : base(type, index1)
+        {
+            SecondaryIndex = index2;
+        }
+
+    }
+
+    /// <summary>
+    /// Helper class with methods to create ParticleEmitterData objects
+    /// </summary>
+    public static class ParticleEmitterConstructor
+    {
+        /// <summary>
+        /// Creates a new particle emitter data object of the given type,
+        /// with the default texture set to the diesel smoke texture.
+        /// </summary>
+        public static ParticleEmitterData NewDieselParticleEmitterData(ParticleEmitterTypes type) => new(type)
+        {
+            // Variables are only set at creation, may be overwritten during parsing
+            Graphic = "dieselsmoke.ace"
+        };
+
+        /// <summary>
+        /// Creates a new particle emitter data object of the given type,
+        /// with the default texture set to the steam texture.
+        /// </summary>
+        public static ParticleEmitterData NewSteamParticleEmitterData(ParticleEmitterTypes type) => new(type)
+        {
+            // Variables are only set at creation, may be overwritten during parsing
+            Graphic = "smokemain.ace"
+        };
+
+        /// <summary>
+        /// Creates a new particle emitter data object of the given type,
+        /// with the default texture set to the steam texture,
+        /// and default settings adjusted to be suitable for effects
+        /// that represent exhaust from a steam locomotive stack.
+        /// </summary>
+        public static ParticleEmitterData NewSteamStackParticleEmitterData(ParticleEmitterTypes type) => new(type)
+        {
+            // Variables are only set at creation, may be overwritten during parsing
+            Graphic = "smokemain.ace",
+            // Steam exhaust effects are generally very intense and need to be reduced to appear as desired
+            RateFactor = 0.1f,
+            SpeedFactor = 0.5f,
+        };
+
+        /// <summary>
+        /// Creates a new particle emitter data object of the given type,
+        /// with the default texture set to the steam texture and default,
+        /// and default settings adjusted to be suitable for effects that
+        /// represent water.
+        /// </summary>
+        public static ParticleEmitterData NewWaterParticleEmitterData(ParticleEmitterTypes type) => new(type)
+        {
+            // Variables are only set at creation, may be overwritten during parsing
+            Graphic = "smokemain.ace",
+            // Water should appear blue and should fall under gravity
+            Color = Color.LightBlue,
+            FinalVelocityMpS = Vector3.Down * 2.0f,
+            RateFactor = 0.5f
+        };
+
+        /// <summary>
+        /// Creates a new particle emitter data object of the given type,
+        /// using the given data index,
+        /// with the default texture set to the diesel smoke texture.
+        /// </summary>
+        public static IndexableParticleEmitterData NewDieselParticleEmitterData(ParticleEmitterTypes type, int index) => new(type, index)
+        {
+            // Variables are only set at creation, may be overwritten during parsing
+            Graphic = "dieselsmoke.ace"
+        };
+
+        /// <summary>
+        /// Creates a new particle emitter data object of the given type,
+        /// using the given data index,
+        /// with the default texture set to the steam texture.
+        /// </summary>
+        public static IndexableParticleEmitterData NewSteamParticleEmitterData(ParticleEmitterTypes type, int index) => new(type, index)
+        {
+            // Variables are only set at creation, may be overwritten during parsing
+            Graphic = "smokemain.ace"
+        };
+
+        /// <summary>
+        /// Creates a new particle emitter data object of the given type,
+        /// using the two given data indices,
+        /// with the default texture set to the steam texture.
+        /// </summary>
+        public static Indexable2DParticleEmitterData NewSteamParticleEmitterData(ParticleEmitterTypes type, int index1, int index2) => new(type, index1, index2)
+        {
+            // Variables are only set at creation, may be overwritten during parsing
+            Graphic = "smokemain.ace"
+        };
+
+        /// <summary>
+        /// Creates a new particle emitter data object of the given type,
+        /// using the two given data indices,
+        /// with the default texture set to the steam texture,
+        /// and default settings adjusted to be suitable for effects
+        /// that represent exhaust from a steam locomotive stack.
+        /// </summary>
+        public static Indexable2DParticleEmitterData NewSteamStackParticleEmitterData(ParticleEmitterTypes type, int index1, int index2) => new(type, index1, index2)
+        {
+            // Variables are only set at creation, may be overwritten during parsing
+            Graphic = "smokemain.ace",
+            // Steam exhaust effects are generally very intense and need to be reduced to appear as desired
+            RateFactor = 0.1f,
+            SpeedFactor = 0.5f,
+        };
+
+        /// <summary>
+        /// Creates a new particle emitter data object, the type of emitter being determined automatically
+        /// based on the name.
+        /// </summary>
         /// <param name="name">The name of the particle emitter as entered in the source file, such as "WhistleFX".</param>
         /// <returns>A new ParticleEmitterData object, may be a derived type of ParticleEmitterData.</returns>
-        public static ParticleEmitterData NewParticleEmitterData(STFReader stf, string name)
+        public static ParticleEmitterData NewParticleEmitterData(string name)
         {
             name = name.ToLowerInvariant();
 
             switch (name)
             {
                 // Wagon type agnostic emitter types
-                case "heatingsteamboilerfx": return new DieselParticleEmitterData(ParticleEmitterTypes.HeatingSteamBoiler);
-                case "heatinghosefx": return new SteamParticleEmitterData(ParticleEmitterTypes.HeatingHose);
-                case "heatingmainpipesteamtrapfx": return new SteamParticleEmitterData(ParticleEmitterTypes.HeatingMainPipeSteamTrap);
-                case "heatingcompartmentsteamtrapfx": return new SteamParticleEmitterData(ParticleEmitterTypes.HeatingCompartmentSteamTrap);
-                case "wagongeneratorfx": return new DieselParticleEmitterData(ParticleEmitterTypes.WagonGenerator);
-                case "wagonsmokefx": return new SteamParticleEmitterData(ParticleEmitterTypes.WagonSmoke);
-                case "bearinghotboxfx": return new SteamParticleEmitterData(ParticleEmitterTypes.BearingHotBox);
-                case "waterscoopfx": return new WaterParticleEmitterData(ParticleEmitterTypes.WaterScoopForward);
-                case "waterscoopreversefx": return new WaterParticleEmitterData(ParticleEmitterTypes.WaterScoopReverse);
-                case "tenderwateroverflowfx": return new WaterParticleEmitterData(ParticleEmitterTypes.TenderWaterOverflow);
-                case "steambrakefx": return new SteamParticleEmitterData(ParticleEmitterTypes.SteamBrake);
+                case "heatingsteamboilerfx": return NewDieselParticleEmitterData(ParticleEmitterTypes.HeatingSteamBoiler);
+                case "heatinghosefx": return NewSteamParticleEmitterData(ParticleEmitterTypes.HeatingHose);
+                case "heatingmainpipesteamtrapfx": return NewSteamParticleEmitterData(ParticleEmitterTypes.HeatingMainPipeSteamTrap);
+                case "heatingcompartmentsteamtrapfx": return NewSteamParticleEmitterData(ParticleEmitterTypes.HeatingCompartmentSteamTrap);
+                case "wagongeneratorfx": return NewDieselParticleEmitterData(ParticleEmitterTypes.WagonGenerator);
+                case "wagonsmokefx": return NewSteamParticleEmitterData(ParticleEmitterTypes.WagonSmoke);
+                case "bearinghotboxfx": return NewSteamParticleEmitterData(ParticleEmitterTypes.BearingHotBox);
+                case "waterscoopfx": return NewWaterParticleEmitterData(ParticleEmitterTypes.WaterScoopForward);
+                case "waterscoopreversefx": return NewWaterParticleEmitterData(ParticleEmitterTypes.WaterScoopReverse);
+                case "tenderwateroverflowfx": return NewWaterParticleEmitterData(ParticleEmitterTypes.TenderWaterOverflow);
+                case "steambrakefx": return NewSteamParticleEmitterData(ParticleEmitterTypes.SteamBrake);
 
                 case string s when s.StartsWith("cylindersteamexhaust") && s.EndsWith("fx"): // Values in the format "CylinderSteamExhaustY_ZFX" are accepted, where Y (optional) is the engine number, and Z is the cylinder number
                     // Determine which engine and which cylinder this emitter is using based on structure of the text
@@ -151,7 +303,7 @@ namespace Orts.Simulation
                     cylinderExhaustEngineIndex--;
                     cylinderExhaustCylinderIndex--;
 
-                    return new SteamCylinderParticleEmitterData(ParticleEmitterTypes.CylinderSteamExhaust, cylinderExhaustEngineIndex, cylinderExhaustCylinderIndex);
+                    return NewSteamStackParticleEmitterData(ParticleEmitterTypes.CylinderSteamExhaust, cylinderExhaustEngineIndex, cylinderExhaustCylinderIndex);
 
                 // Steam locomotive specific emitter types
                 case string s when s.StartsWith("cylinders") && s.EndsWith("fx"): // Values in the format "CylindersW_YZfx" are accepted, where W (optional) is the engine number, Y is the cylinder number, and Z (optional) is 1 (front) or 2 (rear)
@@ -165,11 +317,11 @@ namespace Orts.Simulation
                     cylinderCockCylinderIndex--;
 
                     if (cylinderValveIndex == 0) // Both cylinder cocks
-                        return new SteamCylinderParticleEmitterData(ParticleEmitterTypes.CylinderCocks, cylinderCockEngineIndex, cylinderCockCylinderIndex);
+                        return NewSteamParticleEmitterData(ParticleEmitterTypes.CylinderCocks, cylinderCockEngineIndex, cylinderCockCylinderIndex);
                     else if (cylinderValveIndex == 1) // Front cylinder cock only
-                        return new SteamCylinderParticleEmitterData(ParticleEmitterTypes.FrontCylinderCock, cylinderCockEngineIndex, cylinderCockCylinderIndex);
+                        return NewSteamParticleEmitterData(ParticleEmitterTypes.FrontCylinderCock, cylinderCockEngineIndex, cylinderCockCylinderIndex);
                     else // Rear cylinder cock only
-                        return new SteamCylinderParticleEmitterData(ParticleEmitterTypes.RearCylinderCock, cylinderCockEngineIndex, cylinderCockCylinderIndex);
+                        return NewSteamParticleEmitterData(ParticleEmitterTypes.RearCylinderCock, cylinderCockEngineIndex, cylinderCockCylinderIndex);
 
                 case string s when s.StartsWith("boostercylindersteamexhaust") && s.EndsWith("fx"): // Values in the format "BoosterCylinderSteamExhaustZFX" are accepted, where Z is the cylinder number
                     // Determine which cylinder this emitter is using based on structure of the text
@@ -179,7 +331,7 @@ namespace Orts.Simulation
                     boosterExhaustCylinderIndex--;
 
                     // Note: An engine index of -1 is passed to the emitter data, this will be set to the index of the booster engine during initialization
-                    return new SteamCylinderParticleEmitterData(ParticleEmitterTypes.BoosterCylinderSteamExhaust, -1, boosterExhaustCylinderIndex);
+                    return NewSteamStackParticleEmitterData(ParticleEmitterTypes.BoosterCylinderSteamExhaust, -1, boosterExhaustCylinderIndex);
 
                 case string s when s.StartsWith("boostercylinders") && s.EndsWith("fx"): // Values in the format "BoosterCylindersYZFX" are accepted, where Y is the cylinder number and Z is 1 or 2
                     // Determine which cylinder and which valve this emitter is using based on structure of the text
@@ -190,16 +342,16 @@ namespace Orts.Simulation
 
                     // Note: An engine index of -1 is passed to the emitter data, this will be set to the index of the booster engine during initialization
                     if (boosterValveIndex == 0) // Both cylinder cocks
-                        return new SteamCylinderParticleEmitterData(ParticleEmitterTypes.BoosterCylinderCocks, -1, boosterCylinderCockCylinderIndex);
+                        return NewSteamParticleEmitterData(ParticleEmitterTypes.BoosterCylinderCocks, -1, boosterCylinderCockCylinderIndex);
                     else if (boosterValveIndex == 1) // Front cylinder cock only
-                        return new SteamCylinderParticleEmitterData(ParticleEmitterTypes.FrontBoosterCylinderCock, -1, boosterCylinderCockCylinderIndex);
+                        return NewSteamParticleEmitterData(ParticleEmitterTypes.FrontBoosterCylinderCock, -1, boosterCylinderCockCylinderIndex);
                     else // Rear cylinder cock only
-                        return new SteamCylinderParticleEmitterData(ParticleEmitterTypes.RearBoosterCylinderCock, -1, boosterCylinderCockCylinderIndex);
+                        return NewSteamParticleEmitterData(ParticleEmitterTypes.RearBoosterCylinderCock, -1, boosterCylinderCockCylinderIndex);
 
-                case "sandersteamexhaustforwardfx": return new SteamParticleEmitterData(ParticleEmitterTypes.SanderSteamExhaustForward);
-                case "sandersteamexhaustreversefx": return new SteamParticleEmitterData(ParticleEmitterTypes.SanderSteamExhaustReverse);
-                case "blowdownfx": return new SteamParticleEmitterData(ParticleEmitterTypes.Blowdown);
-                case "drainpipefx": return new SteamParticleEmitterData(ParticleEmitterTypes.Drainpipe);
+                case "sandersteamexhaustforwardfx": return NewSteamParticleEmitterData(ParticleEmitterTypes.SanderSteamExhaustForward);
+                case "sandersteamexhaustreversefx": return NewSteamParticleEmitterData(ParticleEmitterTypes.SanderSteamExhaustReverse);
+                case "blowdownfx": return NewSteamParticleEmitterData(ParticleEmitterTypes.Blowdown);
+                case "drainpipefx": return NewSteamParticleEmitterData(ParticleEmitterTypes.Drainpipe);
 
                 case string s when s.StartsWith("injectors") && s.EndsWith("fx"): // Values in the format "InjectorsZFX" are accepted, where Z is the injector number
                     // Determine which injector this emitter is using based on structure of the text
@@ -208,17 +360,17 @@ namespace Orts.Simulation
                     // Note: User input will be 1-indexed, but program requires this value to be 0-indexed
                     injectorIndex--;
 
-                    return new SteamIndexableParticleEmitterData(ParticleEmitterTypes.Injector, injectorIndex);
+                    return NewSteamParticleEmitterData(ParticleEmitterTypes.Injector, injectorIndex);
 
-                case "smallejectorfx": return new SteamParticleEmitterData(ParticleEmitterTypes.SmallEjector);
-                case "largeejectorfx": return new SteamParticleEmitterData(ParticleEmitterTypes.LargeEjector);
+                case "smallejectorfx": return NewSteamParticleEmitterData(ParticleEmitterTypes.SmallEjector);
+                case "largeejectorfx": return NewSteamParticleEmitterData(ParticleEmitterTypes.LargeEjector);
 
                 case string s when s.StartsWith("counterpressurebrake") && s.EndsWith("fx"):
                     // For some reason, counterpressurebrake must accept variable indices even though there is no difference between "CounterPressureBrake1FX" and "CounterPressureBrake2FX"
-                    return new SteamParticleEmitterData(ParticleEmitterTypes.CounterPressureBrake);
+                    return NewSteamParticleEmitterData(ParticleEmitterTypes.CounterPressureBrake);
 
-                case "compressorfx": return new SteamParticleEmitterData(ParticleEmitterTypes.Compressor);
-                case "generatorfx": return new SteamParticleEmitterData(ParticleEmitterTypes.Generator);
+                case "compressorfx": return NewSteamParticleEmitterData(ParticleEmitterTypes.Compressor);
+                case "generatorfx": return NewSteamParticleEmitterData(ParticleEmitterTypes.Generator);
 
                 case string s when s.StartsWith("safetyvalves") && s.EndsWith("fx"): // Values in the format "SafetyValvesZFX" are accepted, where Z is the safety valve number
                     // Determine which safety valve this emitter is using based on structure of the text
@@ -227,10 +379,10 @@ namespace Orts.Simulation
                     // Note: User input will be 1-indexed, but program requires this value to be 0-indexed
                     safetyIndex--;
 
-                    return new SteamIndexableParticleEmitterData(ParticleEmitterTypes.SafetyValve, safetyIndex);
+                    return NewSteamParticleEmitterData(ParticleEmitterTypes.SafetyValve, safetyIndex);
 
-                case "stackfx": return new SteamCylinderParticleEmitterData(ParticleEmitterTypes.Stack, -1, -1); // Stack needs to use the same default settings as cylinder exhaust, but index is irrelevant
-                case "whistlefx": return new SteamParticleEmitterData(ParticleEmitterTypes.Whistle);
+                case "stackfx": return NewSteamStackParticleEmitterData(ParticleEmitterTypes.Stack);
+                case "whistlefx": return NewSteamParticleEmitterData(ParticleEmitterTypes.Whistle);
 
                 // Diesel locomotive specific emitter types
                 case string s when s.StartsWith("exhaust"): // Values in the format "ExhaustZ" are accepted, where Z is the engine number
@@ -240,10 +392,11 @@ namespace Orts.Simulation
                     // Note: User input will be 1-indexed, but program requires this value to be 0-indexed
                     dieselEngineIndex--;
 
-                    return new DieselEngineParticleEmitterData(ParticleEmitterTypes.DieselExhaust, dieselEngineIndex);
+                    return NewDieselParticleEmitterData(ParticleEmitterTypes.DieselExhaust, dieselEngineIndex);
+
+                // Fallback emitter types
                 default:
                     // Couldn't match the particle emitter name to a known particle emitter type
-                    STFException.TraceWarning(stf, "Encountered unrecognized special effect type " + name);
                     return new ParticleEmitterData(ParticleEmitterTypes.Unknown);
             }
         }
@@ -357,105 +510,6 @@ namespace Orts.Simulation
             string cylinderNumbers = StringHelper.TrimBeginningAndEnd(name, beginning, end, System.StringComparison.OrdinalIgnoreCase);
 
             return GetSteamCylinderNumber(cylinderNumbers);
-        }
-
-        /// <summary>
-        /// Read user input for particle emitter and set particle emitter data accordingly.
-        /// </summary>
-        /// <param name="stf">Reference to the stf reader that is parsing the particle emitter settings.</param>
-        public void Parse(STFReader stf)
-        {
-            stf.MustMatch("(");
-            PositionM = stf.ReadVector3(STFReader.UNITS.Distance, Vector3.Zero);
-            PositionM.Z *= -1; // Convert to MSTS coordinate system
-            InitialDirection = stf.ReadVector3(STFReader.UNITS.None, Vector3.Zero);
-            InitialDirection.Z *= -1; // Convert to MSTS coordinate system
-            NozzleDiameterM = stf.ReadFloat(STFReader.UNITS.Distance, 0.0f);
-            stf.SkipRestOfBlock();
-        }
-    }
-
-    /// <summary>
-    /// ParticleEmitterData with default values modified as appropriate for
-    /// particles that represent steam
-    /// </summary>
-    public class SteamParticleEmitterData : ParticleEmitterData
-    {
-        public SteamParticleEmitterData(ParticleEmitterTypes type) : base(type)
-        {
-            Graphic = "smokemain.ace";
-        }
-    }
-
-    /// <summary>
-    /// ParticleEmitterData with additional data and default values modified as
-    /// appropriate for particles that represent exhaust from various steam locomotive components
-    /// </summary>
-    public class SteamIndexableParticleEmitterData : SteamParticleEmitterData
-    {
-        public int SourceIndex = 0;
-        public SteamIndexableParticleEmitterData(ParticleEmitterTypes type, int sourceIndex) : base(type)
-        {
-            SourceIndex = sourceIndex;
-        }
-    }
-
-    /// <summary>
-    /// ParticleEmitterData with additional data and default values modified as
-    /// appropriate for particles that represent steam cylinder exhaust
-    /// </summary>
-    public class SteamCylinderParticleEmitterData : SteamParticleEmitterData
-    {
-        public int SourceEngineIndex = 0;
-        public int SourceCylinderIndex = 0;
-        public SteamCylinderParticleEmitterData(ParticleEmitterTypes type, int engineIndex, int cylinderIndex) : base(type)
-        {
-            // Steam from cylinders comes out in huge volumes, so only spawn 1/10th the number of particles by default
-            RateFactor = 0.1f;
-            SpeedFactor = 0.5f;
-            SourceEngineIndex = engineIndex;
-            SourceCylinderIndex = cylinderIndex;
-        }
-    }
-
-    /// <summary>
-    /// ParticleEmitterData with default values modified as appropriate for
-    /// particles that represent water
-    /// </summary>
-    public class WaterParticleEmitterData : ParticleEmitterData
-    {
-        public WaterParticleEmitterData(ParticleEmitterTypes type) : base(type)
-        {
-            // Unlike particles for gasses, water particles should fall downward
-            FinalVelocityMpS = Vector3.Down * 2.0f;
-            Color = Color.LightBlue;
-            Graphic = "smokemain.ace";
-        }
-    }
-
-    /// <summary>
-    /// ParticleEmitterData with default values modified as appropriate for
-    /// particles that represent burning diesel
-    /// </summary>
-    public class DieselParticleEmitterData : ParticleEmitterData
-    {
-        public DieselParticleEmitterData(ParticleEmitterTypes type) : base(type)
-        {
-            Graphic = "dieselsmoke.ace";
-        }
-    }
-
-    /// <summary>
-    /// ParticleEmitterData with additional data and default values modified as
-    /// appropriate for particles that represent combustion engine exhaust
-    /// </summary>
-    public class DieselEngineParticleEmitterData : DieselParticleEmitterData
-    {
-        public int SourceEngineIndex = 0;
-
-        public DieselEngineParticleEmitterData(ParticleEmitterTypes type, int index) : base(type)
-        {
-            SourceEngineIndex = index;
         }
     }
 }
