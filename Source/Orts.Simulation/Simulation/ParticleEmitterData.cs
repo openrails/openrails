@@ -79,8 +79,8 @@ namespace Orts.Simulation
         public Vector3 PositionM;
         public Vector3 PositionVariationM = Vector3.Zero;
 
-        public Vector3 InitialVelocityFactor; // Note: Not a measure of the initial velocity, actually just a multiplication factor
-        public Vector3 InitialVelocityVariationFactor = new Vector3(0.1f); // Randomization of initial velocity is relative to initial speed
+        public Vector3 InitialDirection; // Unitless value, particle initial speed is multiplied by this to get particle initial velocity
+        public Vector3 InitialDirectionVariation = new Vector3(0.1f); // Randomization of initial velocity is relative to initial speed
 
         public Vector3 FinalVelocityMpS = Vector3.Zero;
         public Vector3 FinalVelocityVariationMpS = new Vector3(0.75f);
@@ -89,6 +89,7 @@ namespace Orts.Simulation
         public float NozzleAreaM2 = -1; // If left at -1, will be initialized later
 
         public float RateFactor = 1.0f;
+        public float SpeedFactor = 1.0f;
         public float LifetimeFactor = 1.0f;
         public float LifetimeVariationFactor = 0.5f;
         public float SettlingFactor = 1.0f;
@@ -103,9 +104,9 @@ namespace Orts.Simulation
 
         public float Opacity = 1.0f;
         public string Graphic;
-        public int AtlasWidth = 4;
-        public int AtlasHeight = 4;
-        public Color BaseColor = Color.White;
+        public int AtlasHorizontalTiles = 4;
+        public int AtlasVerticalTiles = 4;
+        public Color Color = Color.White;
 
         public ParticleEmitterData(ParticleEmitterTypes type)
         {
@@ -367,8 +368,8 @@ namespace Orts.Simulation
             stf.MustMatch("(");
             PositionM = stf.ReadVector3(STFReader.UNITS.Distance, Vector3.Zero);
             PositionM.Z *= -1; // Convert to MSTS coordinate system
-            InitialVelocityFactor = stf.ReadVector3(STFReader.UNITS.None, Vector3.Zero);
-            InitialVelocityFactor.Z *= -1; // Convert to MSTS coordinate system
+            InitialDirection = stf.ReadVector3(STFReader.UNITS.None, Vector3.Zero);
+            InitialDirection.Z *= -1; // Convert to MSTS coordinate system
             NozzleDiameterM = stf.ReadFloat(STFReader.UNITS.Distance, 0.0f);
             stf.SkipRestOfBlock();
         }
@@ -411,6 +412,7 @@ namespace Orts.Simulation
         {
             // Steam from cylinders comes out in huge volumes, so only spawn 1/10th the number of particles by default
             RateFactor = 0.1f;
+            SpeedFactor = 0.5f;
             SourceEngineIndex = engineIndex;
             SourceCylinderIndex = cylinderIndex;
         }
@@ -425,7 +427,8 @@ namespace Orts.Simulation
         public WaterParticleEmitterData(ParticleEmitterTypes type) : base(type)
         {
             // Unlike particles for gasses, water particles should fall downward
-            FinalVelocityMpS = Vector3.Down;
+            FinalVelocityMpS = Vector3.Down * 2.0f;
+            Color = Color.LightBlue;
             Graphic = "smokemain.ace";
         }
     }
