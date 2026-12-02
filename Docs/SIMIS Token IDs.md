@@ -1,4 +1,4 @@
-# SIMIS binary token IDs (proposal)
+# SIMIS binary token IDs
 
 Binary blocks start with a little-endian `uint32` token ID, followed by a
 `uint32` body length and the existing label/payload framing. The ID is
@@ -17,20 +17,44 @@ names; enum values need not be consecutive across namespaces.
 | 0 | Kuju Core, including terrain and shapes | Existing IDs unchanged |
 | 1-3 | Previously assigned Kuju applications | Not reassigned |
 | 4 | MSTS Train, including world objects | Existing native IDs |
-| 5 | ORTS (proposed) | Local IDs 2048-65535 |
-| 6 | TSRE (proposed) | Local IDs 2048-65535 |
+| 5 | ORTS | Local IDs 2048-65535 |
+| 6 | TSRE | Local IDs 2048-65535 |
 
-Namespaces 5 and 6 are a proposed interoperability agreement, not an existing
-MSTS assignment or a claim of upstream approval. Each has 63,488 file-token
-slots. Local IDs 0-2047 are reserved against **file-token allocation**, not
-forbidden to the binary reader. An application's internal/server messages may
-use that range in its own namespace, but must not be emitted as route-file
-extensions. Server protocol negotiation and message handling are outside this
-change.
+Namespaces 5 and 6 are allocated to ORTS and TSRE respectively. Each has 63,488
+file-token slots. This allocation records ownership and prevents collisions.
+Extension features intended for Open Rails should define their file tokens in
+the ORTS namespace. Local IDs 0-2047 are reserved against **file-token
+allocation**, not forbidden to the binary reader. An application's
+internal/server messages may use that range in its own namespace, but must not
+be emitted as route-file extensions. Server protocol negotiation and message
+handling are outside this change.
 
 The reader preserves unknown IDs, including namespaces other than those listed.
 It does not enforce this allocation policy or reject reserved IDs. The consuming
 format decides whether an unfamiliar block can be skipped.
+
+## Recommended reader behavior
+
+Open Rails uses namespaces 0-4 for MSTS/Kuju content and namespace 5 for ORTS
+extensions. Other namespaces are assigned to their respective applications;
+namespace 6, for example, is assigned to TSRE. A namespace assignment identifies
+ownership of a token but does not imply that Open Rails implements the feature
+represented by it.
+
+When an unfamiliar block can be skipped safely:
+
+- Keep the existing format-specific handling for MSTS/Kuju tokens.
+- An unfamiliar ORTS token should produce a warning, because it may require a
+  newer Open Rails implementation.
+- An unfamiliar token from another application namespace should be skipped
+  without a warning.
+
+This guidance describes consumer behavior; it does not add parser behavior in
+this change. The change preserves the complete token ID so consumers can make
+the distinction, without centralizing warning, skipping, or strict-validation
+decisions.
+Counted collections, positional records, and other contexts which cannot safely
+skip a block retain their format-specific behavior.
 
 Existing ORTS extension names are assigned explicit IDs starting with
 `ORTSListName = 0x00050800`. The existing TSRE name in this master baseline is
@@ -54,8 +78,10 @@ lookup is built from `Enum.GetValues()` and member names.
   matches its native ID `0x0004020E` and corrects 33 intervening IDs. This is an
   existing table-ordering discrepancy, not a namespace offset. No brake physics
   or Unicode spelling changes are included.
-- Unicode token names do not change. New namespace support does not implement
-  the feature represented by a token: an unknown TSRE object may still be skipped.
+- Unicode token names do not change. Numeric recognition of a token does not
+  implement the feature it represents. Per the recommended reader behavior, an
+  unfamiliar TSRE block should be skipped without a warning where its enclosing
+  format permits it.
 - ORTS does not provide a route-file binary writer in this change. The TSRE
   author reports no existing binary TSRE extension files requiring migration.
   No speculative aliases for the former arbitrary extension numbers are added.
@@ -76,9 +102,10 @@ is deliberately not changed here. Counted collections and positional records
 also have their own rules. Add extension blocks only at compatible child-block
 boundaries, retaining required legacy fields and correct counts.
 
-Two new namespaces may intentionally use the same local ID: old readers cannot
-distinguish them, but namespace-aware readers can. The low-ID reservation helps
-older readers **ignore** extensions; it cannot make them understand extensions.
+The ORTS and TSRE namespaces may intentionally use the same local ID: old
+readers cannot distinguish them, but namespace-aware readers can. The low-ID
+reservation helps older readers **ignore** extensions; it cannot make them
+understand extensions.
 
 ## Tests
 
@@ -87,6 +114,9 @@ terrain, world and shape headers; compressed and uncompressed streams; mixed
 namespaces; high-bit IDs; Unicode/binary name agreement; unique enum values;
 the extension reservation; labels, lengths and payload flags; canonical world
 object dispatch; and unchanged unknown-child policies in terrain.
+
+Those tests preserve the current format-specific warning and strictness rules.
+Implementing the recommended namespace-aware warning policy is separate work.
 
 No proprietary route, MSTS executable, graphics device, or Windows registry is
 needed by these tests. A complete simulator build and representative route-load
