@@ -178,30 +178,16 @@ namespace Orts.Viewer3D
         }
 
         /// <summary>
-        /// Sets the particle and velocity output of this particle emitter based on a given output flow rate.
-        /// The rate of particle emission will be calculated from the volumetric rate and particle size.
+        /// Sets the particle and velocity output of this particle emitter based on a given rate of particles per second,
+        /// including the ability to change particle duration.
+        /// The velocity of particles will be calculated from the particle rate and particle size.
         /// </summary>
-        /// <param name="volumeM3pS">The cubic meter volume of particles to emit every second.</param>
-        public void SetOutputVolumetric(float volumeM3pS)
+        /// <param name="particlespS">The number of particles to emit every second.</param>
+        /// <param name="durationS">The lifespan of each particle in seconds.</param>
+        public void SetOutputRate(float particlespS, float durationS)
         {
-            Emitter.InitialSpeed = volumeM3pS / EmissionHoleM2;
-            Emitter.ParticlesPerSecond = volumeM3pS / ParticleVolumeM3;
-
-#if DEBUG_EMITTER_INPUT
-            if (InputCycle == 0)
-                Trace.TraceInformation("Emitter{0}({1:F6}m^2) V={2,7:F3}m^3/s IV={3,7:F3}m/s P={4,7:F3}p/s (V)", EmitterID, EmissionHoleM2, volumeM3pS, Emitter.XNAInitialVelocity.Length(), Emitter.ParticlesPerSecond);
-#endif
-        }
-
-        /// <summary>
-        /// Sets the particle and velocity output of this particle emitter based on a given speed.
-        /// The rate of particle emission will be calculated from the speed and particle size.
-        /// </summary>
-        /// <param name="initialVelocityMpS">The meter per second speed particles should emit with.</param>
-        public void SetOutputVelocity(float initialVelocityMpS)
-        {
-            Emitter.InitialSpeed = initialVelocityMpS;
-            Emitter.ParticlesPerSecond = initialVelocityMpS * EmissionHoleM2 / ParticleVolumeM3;
+            SetOutputRate(particlespS);
+            Emitter.ParticleDuration = durationS;
         }
 
         /// <summary>
@@ -214,28 +200,23 @@ namespace Orts.Viewer3D
         /// <param name="color">A color struct giving the color of particles to emit.</param>
         public void SetOutputRate(float particlespS, float durationS, Color color)
         {
-            SetOutputRate(particlespS);
-            Emitter.ParticleDuration = durationS;
+            SetOutputRate(particlespS, durationS);
             Emitter.ParticleColor = color;
         }
 
         /// <summary>
-        /// Sets the particle and velocity output of this particle emitter based on a given output flow rate,
-        /// including the ability to change particle duration and color.
+        /// Sets the particle and velocity output of this particle emitter based on a given output flow rate.
         /// The rate of particle emission will be calculated from the volumetric rate and particle size.
         /// </summary>
         /// <param name="volumeM3pS">The cubic meter volume of particles to emit every second.</param>
-        /// <param name="durationS">The lifespan of each particle in seconds.</param>
-        /// <param name="color">A color struct giving the color of particles to emit.</param>
-        public void SetOutputVolumetric(float volumeM3pS, float durationS, Color color)
+        public void SetOutputVolumetric(float volumeM3pS)
         {
-            SetOutputVolumetric(volumeM3pS);
-            Emitter.ParticleDuration = durationS;
-            Emitter.ParticleColor = color;
+            Emitter.InitialSpeed = volumeM3pS / EmissionHoleM2;
+            Emitter.ParticlesPerSecond = volumeM3pS / ParticleVolumeM3;
 
 #if DEBUG_EMITTER_INPUT
             if (InputCycle == 0)
-                Trace.TraceInformation("Emitter{0}({1:F6}m^3) D={2,3}s C={3} (V, D, C)", EmitterID, EmissionHoleM2, durationS, color);
+                Trace.TraceInformation("Emitter{0}({1:F6}m^2) V={2,7:F3}m^3/s IV={3,7:F3}m/s P={4,7:F3}p/s (V)", EmitterID, EmissionHoleM2, volumeM3pS, Emitter.XNAInitialVelocity.Length(), Emitter.ParticlesPerSecond);
 #endif
         }
 
@@ -255,6 +236,36 @@ namespace Orts.Viewer3D
             if (InputCycle == 0)
                 Trace.TraceInformation("Emitter{0}({1:F6}m^3) D={2,3}s C={3} (V, D, C)", EmitterID, EmissionHoleM2, durationS, color);
 #endif
+        }
+
+        /// <summary>
+        /// Sets the particle and velocity output of this particle emitter based on a given output flow rate,
+        /// including the ability to change particle duration and color.
+        /// The rate of particle emission will be calculated from the volumetric rate and particle size.
+        /// </summary>
+        /// <param name="volumeM3pS">The cubic meter volume of particles to emit every second.</param>
+        /// <param name="durationS">The lifespan of each particle in seconds.</param>
+        /// <param name="color">A color struct giving the color of particles to emit.</param>
+        public void SetOutputVolumetric(float volumeM3pS, float durationS, Color color)
+        {
+            SetOutputVolumetric(volumeM3pS, durationS);
+            Emitter.ParticleColor = color;
+
+#if DEBUG_EMITTER_INPUT
+            if (InputCycle == 0)
+                Trace.TraceInformation("Emitter{0}({1:F6}m^3) D={2,3}s C={3} (V, D, C)", EmitterID, EmissionHoleM2, durationS, color);
+#endif
+        }
+
+        /// <summary>
+        /// Sets the particle and velocity output of this particle emitter based on a given speed.
+        /// The rate of particle emission will be calculated from the speed and particle size.
+        /// </summary>
+        /// <param name="initialVelocityMpS">The meter per second speed particles should emit with.</param>
+        public void SetOutputVelocity(float initialVelocityMpS)
+        {
+            Emitter.InitialSpeed = initialVelocityMpS;
+            Emitter.ParticlesPerSecond = initialVelocityMpS * EmissionHoleM2 / ParticleVolumeM3;
         }
 
         /// <summary>
@@ -285,8 +296,7 @@ namespace Orts.Viewer3D
         /// <param name="color">A color struct giving the color of particles to emit.</param>
         public void SetOutputVelocity(float initialVelocityMpS, float durationS, Color color)
         {
-            SetOutputVelocity(initialVelocityMpS);
-            Emitter.ParticleDuration = durationS;
+            SetOutputVelocity(initialVelocityMpS, durationS);
             Emitter.ParticleColor = color;
 
 #if DEBUG_EMITTER_INPUT
@@ -328,9 +338,7 @@ namespace Orts.Viewer3D
         /// <param name="color">A color struct giving the color of particles to emit.</param>
         public void SetOutputVelocity(float initialVelocityMpS, float volumeM3pS, float durationS, Color color)
         {
-            Emitter.InitialSpeed = initialVelocityMpS;
-            Emitter.ParticlesPerSecond = volumeM3pS / ParticleVolumeM3;
-            Emitter.ParticleDuration = durationS;
+            SetOutputVelocity(initialVelocityMpS, volumeM3pS, durationS);
             Emitter.ParticleColor = color;
 
 #if DEBUG_EMITTER_INPUT
@@ -348,11 +356,11 @@ namespace Orts.Viewer3D
             switch (EmitterData.ParticleEmitterType)
             {
                 // FUTURE: Any emitters not driven by simulation variables can go here
-                case ParticleEmitterTypes.Unknown: // Default emitter: Assume 1 particle per second
-                    SetOutputRate(1.0f);
+                case ParticleEmitterTypes.Unknown: // Default emitter: Assume 10 particles per second
+                    SetOutputRate(10.0f);
                     break;
                 default: // Either the particle emitter type defined is not implemented (code mistake) or the type is invalid for the current content (content mistake)
-                    Trace.TraceWarning("Encountered unimplemented particle emitter type: " + EmitterData.ParticleEmitterType);
+                    Debug.WriteLine("Encountered unimplemented particle emitter type: " + EmitterData.ParticleEmitterType);
                     EmitterData.ParticleEmitterType = ParticleEmitterTypes.Unknown;
                     break;
             }
@@ -740,18 +748,33 @@ namespace Orts.Viewer3D
             return (EmitterData.MaxParticles - nextFree) + FirstRetiredParticle;
         }
 
-        public void Update(float currentTime, ElapsedTime elapsedTime)
+        public void Update(float currentTimeS, ElapsedTime elapsedTime)
         {
             if (ParticlesPerSecond > 0)
             {
+                float emitSpeedMpS = InitialSpeed * EmitterData.SpeedFactor;
+                Color emitColor = ParticleColor;
+                emitColor.A = (byte)(ParticleColor.A * EmitterData.Opacity);
+
                 // Limit particle spawn rate to try and prevent overfilling the particle buffer
                 // This should only be needed when the particle spawn rate is visually excessive
-                float effectiveParticlesPerSecond = Math.Min(ParticlesPerSecond, (EmitterData.MaxParticles * 0.9f) / (ParticleDuration * (1.0f + EmitterData.LifetimeVariationFactor)));
-                effectiveParticlesPerSecond *= EmitterData.RateFactor;
+                float maxParticlesPerSecond = (EmitterData.MaxParticles * 0.9f) / (ParticleDuration * (1.0f + EmitterData.LifetimeVariationFactor));
+                float effectiveParticlesPerSecond = Math.Min(ParticlesPerSecond * EmitterData.RateFactor, maxParticlesPerSecond);
 
                 // Momentary Infinity/NaN values can occur, treat these as 0
                 if (!float.IsFinite(effectiveParticlesPerSecond))
                     effectiveParticlesPerSecond = 0;
+
+                // To reduce particles appearing as individual puffs, prevent rate from going too low
+                float desiredParticlesPerSecond = Math.Min(ParticleViewer.EmissionHoleM2 / ParticleViewer.ParticleVolumeM3, maxParticlesPerSecond);
+                if (effectiveParticlesPerSecond > 0 && desiredParticlesPerSecond > effectiveParticlesPerSecond)
+                {
+                    // Emit more particles at a lower opacity to compensate (limit opacity used to no less than 1)
+                    byte adjustedOpacity = (byte)MathHelper.Max((int)(emitColor.A * effectiveParticlesPerSecond / desiredParticlesPerSecond), 1);
+                    float relativeOpacity = (float)emitColor.A / (float)adjustedOpacity;
+                    emitColor.A = adjustedOpacity;
+                    effectiveParticlesPerSecond *= relativeOpacity;
+                }
 
                 AccumulatedParticles += elapsedTime.ClockSeconds * effectiveParticlesPerSecond;
 
@@ -761,7 +784,7 @@ namespace Orts.Viewer3D
                 if (AccumulatedParticles > maxNewParticles)
                     ForceRetireParticles((int)AccumulatedParticles);
                 else // Otherwise, only clear out expired particles
-                    RetireActiveParticles(currentTime);
+                    RetireActiveParticles(currentTimeS);
                 FreeRetiredParticles();
 
                 AccumulatedParticles = Math.Min(AccumulatedParticles, GetCountFreeParticles());
@@ -779,82 +802,79 @@ namespace Orts.Viewer3D
                     rotY.Z = 0;
                     rotY.Normalize();
 
-                    float initialSpeed = InitialSpeed * EmitterData.SpeedFactor;
+                    float emitTimeS = currentTimeS - elapsedTime.ClockSeconds;
 
-                    float emitTime = currentTime - elapsedTime.ClockSeconds;
+                    float deltaTimeS = elapsedTime.ClockSeconds / AccumulatedParticles;
 
-                    float deltaTime = elapsedTime.ClockSeconds / AccumulatedParticles;
-
-                    ParticleColor.A = (byte)(ParticleColor.A * EmitterData.Opacity);
+                    // Amount by which particles initially expand depends on particle speed; faster particles expand more due to 'high pressure' at exhaust
+                    float speedIntensity = (float)Math.Sqrt(emitSpeedMpS);
+                    float initialExpansion = speedIntensity * EmitterData.InitialExpansionFactor;
 
                     for (int i = 0; i < numToBeEmitted; i++)
                     {
-                        emitTime += deltaTime;
+                        emitTimeS += deltaTimeS;
 
                         int nextFreeParticle = (FirstFreeParticle + 1) % EmitterData.MaxParticles;
                         int vertex = FirstFreeParticle * VerticesPerParticle;
                         int texture = Viewer.Random.Next(SpriteCount); // Randomizes particle texture to any texture on the sheet.
 
-                        Vector3 position = EmitterData.PositionM;
+                        Vector3 positionM = EmitterData.PositionM;
 
-                        Vector3 initialVelocity = EmitterData.InitialDirection * initialSpeed;
-                        Vector3 finalVelocity = EmitterData.FinalVelocityMpS;
+                        Vector3 initialVelocityMpS = EmitterData.InitialDirection * emitSpeedMpS;
+                        Vector3 finalVelocityMpS = EmitterData.FinalVelocityMpS;
 
-                        float rotSpeed = EmitterData.RotationVariation;
-                        float initialRot = rotSpeed > 0 ? 2.0f * (float)(Viewer.Random.NextDouble() * Math.PI) : 0;
+                        float rotSpeedRadpS = EmitterData.RotationVariation;
+                        float initialRotRad = rotSpeedRadpS > 0 ? 2.0f * (float)(Viewer.Random.NextDouble() * Math.PI) : 0;
 
-                        float duration = ParticleDuration * EmitterData.LifetimeFactor;
+                        float durationS = ParticleDuration * EmitterData.LifetimeFactor;
 
-                        float settling = EmitterData.SettlingFactor;
+                        float settlingS = EmitterData.SettlingFactor;
 
-                        position.X += ((float)Viewer.Random.NextDouble() - 0.5f) * 2.0f * EmitterData.PositionVariationM.X;
-                        position.Y += ((float)Viewer.Random.NextDouble() - 0.5f) * 2.0f * EmitterData.PositionVariationM.Y;
-                        position.Z += ((float)Viewer.Random.NextDouble() - 0.5f) * 2.0f * EmitterData.PositionVariationM.Z;
+                        // Apply randomization to particle behavior
+                        positionM.X += ((float)Viewer.Random.NextDouble() - 0.5f) * 2.0f * EmitterData.PositionVariationM.X;
+                        positionM.Y += ((float)Viewer.Random.NextDouble() - 0.5f) * 2.0f * EmitterData.PositionVariationM.Y;
+                        positionM.Z += ((float)Viewer.Random.NextDouble() - 0.5f) * 2.0f * EmitterData.PositionVariationM.Z;
 
-                        // "Chaotic" randomization: Uses random output directly, making for sudden changes
-                        initialVelocity.X += ((float)Viewer.Random.NextDouble() - 0.5f) * 2.0f * EmitterData.InitialDirectionVariation.X * initialSpeed;
-                        initialVelocity.Y += ((float)Viewer.Random.NextDouble() - 0.5f) * 2.0f * EmitterData.InitialDirectionVariation.Y * initialSpeed;
-                        initialVelocity.Z += ((float)Viewer.Random.NextDouble() - 0.5f) * 2.0f * EmitterData.InitialDirectionVariation.Z * initialSpeed;
+                        initialVelocityMpS.X += ((float)Viewer.Random.NextDouble() - 0.5f) * 2.0f * EmitterData.InitialDirectionVariation.X * emitSpeedMpS;
+                        initialVelocityMpS.Y += ((float)Viewer.Random.NextDouble() - 0.5f) * 2.0f * EmitterData.InitialDirectionVariation.Y * emitSpeedMpS;
+                        initialVelocityMpS.Z += ((float)Viewer.Random.NextDouble() - 0.5f) * 2.0f * EmitterData.InitialDirectionVariation.Z * emitSpeedMpS;
 
-                        finalVelocity.X += ((float)Viewer.Random.NextDouble() - 0.5f) * 2.0f * EmitterData.FinalVelocityVariationMpS.X;
-                        finalVelocity.Y += ((float)Viewer.Random.NextDouble() - 0.5f) * 2.0f * EmitterData.FinalVelocityVariationMpS.Y;
-                        finalVelocity.Z += ((float)Viewer.Random.NextDouble() - 0.5f) * 2.0f * EmitterData.FinalVelocityVariationMpS.Z;
+                        finalVelocityMpS.X += ((float)Viewer.Random.NextDouble() - 0.5f) * 2.0f * EmitterData.FinalVelocityVariationMpS.X;
+                        finalVelocityMpS.Y += ((float)Viewer.Random.NextDouble() - 0.5f) * 2.0f * EmitterData.FinalVelocityVariationMpS.Y;
+                        finalVelocityMpS.Z += ((float)Viewer.Random.NextDouble() - 0.5f) * 2.0f * EmitterData.FinalVelocityVariationMpS.Z;
 
-                        rotSpeed *= ((float)Viewer.Random.NextDouble() - 0.5f) * 2.0f;
+                        rotSpeedRadpS *= ((float)Viewer.Random.NextDouble() - 0.5f) * 2.0f;
 
-                        duration *= 1 + ((float)Viewer.Random.NextDouble() - 0.5f) * 2.0f * EmitterData.LifetimeVariationFactor;
+                        durationS *= 1 + ((float)Viewer.Random.NextDouble() - 0.5f) * 2.0f * EmitterData.LifetimeVariationFactor;
 
-                        settling += ((float)Viewer.Random.NextDouble() - 0.5f) * 2.0f * EmitterData.SettlingVariationFactor;
+                        settlingS += ((float)Viewer.Random.NextDouble() - 0.5f) * 2.0f * EmitterData.SettlingVariationFactor;
 
-                        position = Vector3.Transform(position, transform) + WorldPosition.XNAMatrix.Translation;
+                        positionM = Vector3.Transform(positionM, transform) + WorldPosition.XNAMatrix.Translation;
 
                         // Interpolate the position of the particle in-between frames
-                        position -= ParentVelocity * (currentTime - emitTime);
+                        positionM -= ParentVelocity * (currentTimeS - emitTimeS);
 
-                        initialVelocity = Vector3.TransformNormal(initialVelocity, transform);
-                        finalVelocity = Vector3.Transform(finalVelocity, rotY);
+                        initialVelocityMpS = Vector3.TransformNormal(initialVelocityMpS, transform);
+                        finalVelocityMpS = Vector3.Transform(finalVelocityMpS, rotY);
 
                         // Add on velocity of attached object (eg: train car)
-                        initialVelocity += ParentVelocity;
+                        initialVelocityMpS += ParentVelocity;
 
                         // Add wind speed (not randomized here)
-                        finalVelocity.X += ParticleViewer.Viewer.Simulator.Weather.WindInstantaneousSpeedMpS * ParticleViewer.Viewer.Simulator.Weather.WindInstantaneousDirection.X * EmitterData.WindEffect;
-                        finalVelocity.Z += ParticleViewer.Viewer.Simulator.Weather.WindInstantaneousSpeedMpS * ParticleViewer.Viewer.Simulator.Weather.WindInstantaneousDirection.Y * EmitterData.WindEffect;
+                        finalVelocityMpS.X += ParticleViewer.Viewer.Simulator.Weather.WindInstantaneousSpeedMpS * ParticleViewer.Viewer.Simulator.Weather.WindInstantaneousDirection.X * EmitterData.WindEffect;
+                        finalVelocityMpS.Z += ParticleViewer.Viewer.Simulator.Weather.WindInstantaneousSpeedMpS * ParticleViewer.Viewer.Simulator.Weather.WindInstantaneousDirection.Y * EmitterData.WindEffect;
 
-                        // Amount by which particles initially expand depends on particle speed; faster particles expand more due to 'high pressure' at exhaust
-                        float speedIntensity = (float)Math.Sqrt(initialSpeed);
-                        float initialExpansion = speedIntensity * EmitterData.InitialExpansionFactor;
                         // Speed at which particles slow down depends on change in particle speed; faster particles slow down faster due to 'drag' from speed difference
-                        settling /= speedIntensity / 5.0f + 1.0f; // Note: The / 5 is largely arbitrary, chosen to give results that look good
+                        settlingS /= speedIntensity / 5.0f + 1.0f; // Note: The / 5 is largely arbitrary, chosen to give results that look good
 
                         for (var j = 0; j < VerticesPerParticle; j++)
                         {
-                            Vertices[vertex + j].StartPosition_StartTime = new Vector4(position, emitTime);
-                            Vertices[vertex + j].InitialVelocity_EndTime = new Vector4(initialVelocity, emitTime + duration);
-                            Vertices[vertex + j].TargetVelocity_TargetTime = new Vector4(finalVelocity, settling);
+                            Vertices[vertex + j].StartPosition_StartTime = new Vector4(positionM, emitTimeS);
+                            Vertices[vertex + j].InitialVelocity_EndTime = new Vector4(initialVelocityMpS, emitTimeS + durationS);
+                            Vertices[vertex + j].TargetVelocity_TargetTime = new Vector4(finalVelocityMpS, settlingS);
                             Vertices[vertex + j].TileXY_Vertex_ID = new Vector4(WorldPosition.TileX, WorldPosition.TileZ, j, texture);
-                            Vertices[vertex + j].Size_Rotation = new Vector4(initialExpansion, EmitterData.ExpansionSpeed, initialRot, rotSpeed);
-                            Vertices[vertex + j].Color = ParticleColor;
+                            Vertices[vertex + j].Size_Rotation = new Vector4(initialExpansion, EmitterData.ExpansionSpeed, initialRotRad, rotSpeedRadpS);
+                            Vertices[vertex + j].Color = emitColor;
                         }
 
                         FirstFreeParticle = nextFreeParticle;
@@ -866,7 +886,7 @@ namespace Orts.Viewer3D
             }
             else // Skip most processing if emitter is currently inactive
             {
-                RetireActiveParticles(currentTime);
+                RetireActiveParticles(currentTimeS);
                 FreeRetiredParticles();
             }
         }
