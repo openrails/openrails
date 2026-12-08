@@ -8977,7 +8977,7 @@ namespace Orts.Simulation.Physics
                 if (MPManager.IsClient())
                 {
                     TrackNode thisNode = Simulator.Signals.trackDB.TrackNodes[reqSwitch.OriginalIndex];
-                    // Aider selects and throws the switch, but need to confirm by the dispatcher
+                    // Client selects and throws the switch, but need to confirm by the dispatcher
                     MPManager.Notify(new MSGSwitch(MPManager.GetUserName(),
                         thisNode.UiD.WorldTileX, thisNode.UiD.WorldTileZ, thisNode.UiD.WorldId, reqSwitch.JunctionLastRoute == 0 ? 1 : 0, true).ToString());
                     Simulator.Confirmer.Information(Simulator.Catalog.GetString("Switching Request Sent to the Server"));
@@ -10135,7 +10135,7 @@ namespace Orts.Simulation.Physics
                 if (MPManager.IsClient())
                 {
                     TrackNode thisNode = Simulator.Signals.trackDB.TrackNodes[reqSwitch.OriginalIndex];
-                    // Aider selects and throws the switch, but need to confirm by the dispatcher
+                    // Client selects and throws the switch, but need to confirm by the dispatcher
                     MPManager.Notify(new MSGSwitch(MPManager.GetUserName(),
                         thisNode.UiD.WorldTileX, thisNode.UiD.WorldTileZ, thisNode.UiD.WorldId, reqSwitch.JunctionLastRoute == 0 ? 1 : 0, true).ToString());
                     Simulator.Confirmer.Information(Simulator.Catalog.GetString("Switching Request Sent to the Server"));
