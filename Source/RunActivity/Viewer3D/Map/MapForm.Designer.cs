@@ -602,7 +602,7 @@
             chkAllowUserSwitch.Name = "chkAllowUserSwitch";
             chkAllowUserSwitch.Size = new System.Drawing.Size(136, 19);
             chkAllowUserSwitch.TabIndex = 3;
-            chkAllowUserSwitch.Text = "Allow manual switch";
+            chkAllowUserSwitch.Text = "Allow manually throwing switches";
             chkAllowUserSwitch.UseVisualStyleBackColor = true;
             chkAllowUserSwitch.CheckedChanged += chkAllowUserSwitch_CheckedChanged;
             // 
