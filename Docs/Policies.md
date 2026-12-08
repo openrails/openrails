@@ -1,4 +1,4 @@
-# Project Policies
+# Policies for Open Rails
 
 This document records the policies currently in place under which the Project Team operates.
 
@@ -9,6 +9,14 @@ The [GNU Public License](http://www.gnu.org/licenses/licenses.html) allows a use
 ## Liability
 
 Open Rails is intended for entertainment purposes only and, to avoid liability, is not suitable for professional applications.
+
+## AI Policy
+
+Open Rails has the following rules for AI usage:
+
+* At every point of interaction (pull request authors/reviewers, forum posters, etc.) we must be communicating with a real person.
+* The real person is 100% responsible for everything they post (code, comments, forum posts, etc.).
+* The real person is allowed to use language translation tools for both sending and receiving communications.
 
 ## Code Submissions
 
