@@ -1,4 +1,4 @@
-# Open Rails Architecture
+# Architecture of Open Rails
 
 This document describes the overall structure of Open Rails and how we expect different areas of the program to work together.
 
