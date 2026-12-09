@@ -5116,10 +5116,14 @@ namespace Orts.Simulation.Signalling
             {
                 TrackNode thisNode = trackDB.TrackNodes[switchSection.OriginalIndex];
                 // Client selects and throws the switch, but need to confirm by the dispatcher
-                MPManager.Notify(new MSGSwitch(MPManager.GetUserName(),
-                    thisNode.UiD.WorldTileX, thisNode.UiD.WorldTileZ, thisNode.UiD.WorldId, switchSection.JunctionLastRoute == 0 ? 1 : 0, true).ToString());
-                Simulator.Confirmer.Information(Simulator.Catalog.GetString("Switching Request Sent to the Server"));
-                switchSet = true;
+                var msg = new MSGSwitch(MPManager.GetUserName(),
+                    thisNode.UiD.WorldTileX, thisNode.UiD.WorldTileZ, thisNode.UiD.WorldId, switchSection.JunctionLastRoute == 0 ? 1 : 0, true);
+                if (msg.OK)
+                {
+                    MPManager.Notify(msg.ToString());
+                    Simulator.Confirmer.Information(Simulator.Catalog.GetString("Switching Request Sent to the Server"));
+                    switchSet = true;
+                }
             }
 
             else if (!switchSection.CircuitState.HasTrainsOccupying() && thisTrain == null)
