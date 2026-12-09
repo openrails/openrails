@@ -861,7 +861,7 @@ namespace Orts.MultiPlayer
         public string user;
         public int TileX, TileZ, WorldID, Selection;
         public bool HandThrown;
-        bool OK = true;
+        public bool OK = true;
 
         public MSGSwitch(string m)
         {
