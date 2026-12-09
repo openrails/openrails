@@ -101,7 +101,7 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerSupplies
                     else
                     {
                         ChargerDieselEngine = -1;
-                        Trace.TraceWarning("Battery can only be charged from an invalid diesel engine number");
+                        Trace.TraceWarning("Battery cannot be charged from an invalid diesel engine number");
                     }
                 }
                 else
