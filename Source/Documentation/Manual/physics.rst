@@ -136,6 +136,8 @@ Coupler Slack
 Slack action for couplers is introduced and calculated the same way as in
 MSTS.
 
+.. _physics-hot-wheel-bearing:
+
 Hot Wheel Bearings
 ------------------
 
@@ -162,8 +164,10 @@ the typical outcomes for bearing temperature heating or cooling effects.
   a hotbox will only be activiated in the first 12 minutes of the activity, if 
   it has been initialised.
 
-A special smoke effect,  ``BearingHotboxFX``, can be added adjacent to the wagon hot box. 
-This will be triggered if the bearing overheats.
+A special smoke effect,  ``BearingHotboxFX``, can be added adjacent to the wagon hot box,
+see the :ref:`Special Visual Effects for Locomotives and Wagons <features-visual-effects>`
+section for details on implementing smoke effects. This effect will only be triggered if
+the bearing overheats.
 
 Derailment Coefficient
 ----------------------
@@ -463,8 +467,8 @@ This will apply for all steam locomotives with only one steam engine.
 ``CounterPressureBraking`` - for locomotives with multiple steam engines on the same locomotive (such as a rack locomotive) then this value is set to true 
 within the steam engine block that provides the counter pressure braking.
 
-Two steam effects are provided to model the exhaust steam from the counter pressure braking. These effects can be enabled by adding ``CounterPressureBrake1FX``
- and  ``CounterPressureBrake2FX`` to the locomotive steam effects.
+The steam special effect ``CounterPressureBrakeFX`` is provided to allow visually depicting the steam exhaust from the counter pressure brake.
+See the :ref:`Special Visual Effects for Locomotives and Wagons <features-visual-effects>` section for details on implementing steam effects.
 
 Steam effects can be added to the locomotive by using sound trigger 323 to turn the sounds ON, and 324 to turn the sounds OFF.
 
@@ -692,8 +696,8 @@ is enabled.
 |                                          |                                                           |
 |     IdleExhaust ( 5 )                    | Number of exhaust particles per second at IdleRPM         |
 |     MaxExhaust ( 50 )                    | Number of exhaust particles per second at MaxRPM          |
-|     IdleExhaustMagnitude ( 1.4 )         | Lifespan of exhaust particles at IdleRPM (default seconds)|
-|     MaxExhaustMagnitude ( 2.8 )          | Lifespan of exhaust particles at MaxRPM (default seconds) |
+|     IdleExhaustMagnitude ( 1.4 )         | Initial expansion rate of exhaust particles at IdleRPM    |
+|     MaxExhaustMagnitude ( 2.8 )          | Initial expansion rate of exhaust particles at MaxRPM     |
 |     ExhaustDynamics ( 3 )                | Exhaust particle per second multiplier at increasing RPM  |
 |     ExhaustDynamicsDown ( 0.5 )          | Exhaust particle per second multiplier at decreasing RPM  |
 |     ExhaustTransientColor ( ff000000 )   | Exhaust color at increasing RPM                           |
@@ -1021,6 +1025,8 @@ Proper setting of fuel consumption helps the diesel engine model
 behave more accurately, and better informs players of the efficiency
 of their driving style.
 
+.. _physics-diesel-engine-exhaust:
+
 Diesel Exhaust
 ..............
 
@@ -1031,9 +1037,10 @@ adjusted to create a variety of exhaust styles.
 
 When the engine is at ``IdleRPM``, ``IdleExhaust`` determines the
 number of exhaust particles emitted per second and ``IdleExhaustMagnitude``
-determines how long these particles stay on screen. At ``MaxRPM``,
-the ``MaxExhaust`` and ``MaxExhaustMagnitude`` parameters do the
-same thing, but preferably are set to higher values to replicate
+determines how rapidly these particles expand (relative to their
+initial size). At ``MaxRPM``, the ``MaxExhaust`` and
+``MaxExhaustMagnitude`` parameters do the same thing, but
+preferably are set to higher values to replicate
 the larger amount of exhaust emitted at higher RPMs. Between
 ``IdleRPM`` and ``MaxRPM``, these values are interpolated to
 provide a smooth transition in the amount of exhaust emitted.
@@ -1045,19 +1052,19 @@ speed, the color of exhaust particles is set by ``ExhaustColor``.
 When engine RPM increases, this requires a substantial increase
 in fuel injection, and thus leads to more visible exhaust due to richer
 air-fuel ratio. ``ExhaustDynamics`` multiplies the number of
-exhaust particles per second by the given value to represent
-the extra exhaust emitted, as long as the entered value
-is greater than 1. ``ExhaustTransientColor`` sets the color
-of the exhaust when engine RPM increases, which should traditionally
-be a darker color than ``ExhaustColor``.
+exhaust particles per second and the expansion rate of the particles
+by the given value to represent the extra exhaust emitted, as
+long as the entered value is greater than 1. ``ExhaustTransientColor``
+sets the color of the exhaust when engine RPM increases, which
+should traditionally be a darker color than ``ExhaustColor``.
 
 Conversely, when engine RPM is decreasing much less fuel injection
 is needed, which should lead to much cleaner exhaust. ``ExhaustDynamicsDown``
-multiplies the number of exhaust particles per second by the given value,
-which should be between 0 and 1, to reduce the number of exhaust particles.
-And ``ExhaustDecelColor`` is used to set the exhaust color in this situation.
-A lighter or more transparent color should be used in this situation
-to represent the reduced fuel burn.
+multiplies the number of exhaust particles per second and the expansion
+rate of the particles by the given value, which should be between 0 and 1,
+to reduce the number of exhaust particles. And ``ExhaustDecelColor`` is used
+to set the exhaust color in this situation. A lighter or more transparent color
+should be used in this situation to represent the reduced fuel burn.
 
 When entering a color parameter, the format of the *color* value is
 ( aarrggbb ) where:
@@ -1978,26 +1985,9 @@ can be used::
 ``AuxiliarySteamEngineType`` - the purpose of the steam engine can be defined by entering 
 one of Adhesion, Rack or Booster.
 
-The following steam effects are defined for the 2nd multuple engine:
-
-i) Steam Exhausts - these are the exhausts from the two steam cylinders, and would be 
-located wherever the steam exhausted out of the cylinders, 
-``CylinderSteamExhaust2_1FX``, ``CylinderSteamExhaust2_2FX``, where "x_yFX", 
-x = engine number and y = cylinder number.
-
-ii) Cylinder Cocks Exhaust - the exhaust out of the cylinder drainage cocks, 
-``Cylinders2_11FX``, ``Cylinders2_12FX``, ``Cylinders2_21FX``, ``Cylinders2_22FX``, 
-where "x_yzFX", x = engine number, y = cylinder number and z = cylinder position.
-
-The following steam effects are defined for the Booster Engine:
-
-i) Steam Exhausts - these are the exhausts from the two steam cylinders, and would be 
-located wherever the steam exhausted out of the cylinders, 
-``BoosterCylinderSteamExhaust01FX``, ``BoosterCylinderSteamExhaust02FX``
-
-ii) Cylinder Cocks Exhaust - the exhaust out of the cylinder drainage cocks, 
-``BoosterCylinders11FX``, ``BoosterCylinders12FX``, ``BoosterCylinders21FX``, 
-``BoosterCylinders22FX``, where "xyFX", x = cylinder number, and y = cylinder position.
+Additional steam special effects (cylinder cocks and steam cylinder exhaust) can be added
+for both additional engines and for the booster. See the :ref:`steam locomotive special effects
+<physics-steam-locomotive-effects>` section of the manual for details.
 
 The following CAB controls have been defined, ``STEAM_BOOSTER_AIR``, ``STEAM_BOOSTER_IDLE``,
  ``STEAM_BOOSTER_LATCH``, ``STEAM_BOOSTER_PRESSURE``.
@@ -2458,6 +2448,8 @@ iv.  *Steam Heating* -- to offset the above heat losses, steam was piped
 Carriage Heating Implementation in Open Rails
 .............................................
 
+.. _physics-steam-heat:
+
 .. index::
    single: MaxSteamHeatingPressure
 
@@ -2535,6 +2527,7 @@ The passenger (or other heated cars) can be adjusted with the following paramete
 
 - ``ORTSHeatingConnectingHoseInnerDiameter`` - inner diameter of the connecting hose between carriages.
 
+.. _physics-steam-heating-boiler:
 
 .. index::
    single: ORTSWagonSpecialType
@@ -2558,7 +2551,7 @@ to set the parameters of the steam heating boiler:
 
 
 Special effects can also be added to support the steam heating model, see the section 
-:ref:`Special Visual Effects for Locomotives or Wagons <visual-effects>` for more information.
+:ref:`Special Visual Effects for Locomotives and Wagons <features-visual-effects>` for more information.
 
 
 Steam Locomotives -- Physics Parameters for Optimal Operation
@@ -2855,103 +2848,6 @@ iii. `Testing Resources for Open Rails Steam Locomotives
 |                                                           |                   |Leave out if       |                   |
 |                                                           |                   |unused             |                   |
 +-----------------------------------------------------------+-------------------+-------------------+-------------------+
-
-.. _visual-effects:
-
-`Special Visual Effects for Locomotives or Wagons`
-''''''''''''''''''''''''''''''''''''''''''''''''''
-Steam exhausts on a steam locomotive, and other special visual effects can be modelled in OR by defining
-appropriate visual effects in the ``SteamSpecialEffects`` section of the steam locomotive ENG file, the
-``DieselSpecialEffects`` section of the diesel locomotive ENG file, or the ``SpecialEffects`` section
-of a relevant wagon (including diesel, steam or electric locomotives.
-
-OR supports the following special visual effects in a steam locomotive:
-
-- Steam cylinder cocks (named ``Cylinders11FX``, ``Cylinders12FX``, ``Cylinders21FX``, 
-  ``Cylinders22FX``, ``Cylinders31FX``, ``Cylinders32FX``, ``Cylinders41FX``, 
-  ``Cylinders42FX``) -- these effects are provided which will represent the steam 
-  exhausted when the steam cylinder cocks are opened.  The effects are provided to 
-  represent the steam exhausted at the front and rear of each piston stroke. The 
-  numbers in the value names represent firstly the cylinder and the second the 
-  cylinder position, ie "11" = cylinder 1, front stroke, "12" = cylinder 1, backward 
-  stroke. These effects will appear whenever the cylinder cocks are opened, and 
-  there is sufficient steam pressure at the cylinder to cause the steam to exhaust, 
-  typically when the regulator is open (> 0%). Note: ``CylindersFX`` and ``Cylinders2FX`` 
-  should now be considered legacy parameters and ideally should not be  used.
-- Cylinder Exhaust (named ``CylinderSteamExhaust1FX``, ``CylinderSteamExhaust2FX``, 
-  ``CylinderSteamExhaust3FX``, ``CylinderSteamExhaust4FX``) -- these effects represent 
-  the steam exhausted from the cylinders at the end of each stroke. Typically this 
-  steam is feed back through a blast pipe up the smoke stack to improve draught in the 
-  firebox and bolier. The above parameters represent up to 4 individual steam cylinders.
-- Stack (named ``StackFX``) -- represents the smoke stack emissions. This
-  effect will appear all the time in different forms depending upon the firing
-  and steaming conditions of the locomotive.
-- Compressor (named ``CompressorFX``) -- represents a steam leak from the air
-  compressor. Will only appear when the compressor is operating.
-- Generator (named ``GeneratorFX``) -- represents the emission from the
-  turbo-generator of the locomotive. This effect operates continually. If a
-  turbo-generator is not fitted to the locomotive it is recommended that this
-  effect is left out of the effects section which will ensure that it is not
-  displayed in OR.
-- Safety valves (named ``SafetyValvesFX, SafetyValves2FX, SafetyValves3FX, SafetyValves4FX``) 
--- represents the discharge of the steam valves if the maximum boiler pressure is exceeded. 
-They will appear whenever the relevant safety valve operates.
-- Whistle (named ``WhistleFX``) -- represents the steam discharge from the
-  whistle.
-- Injectors (named ``Injectors1FX`` and ``Injectors2FX``) -- represents the
-  steam discharge from the steam overflow pipe of the injectors. They will
-  appear whenever the respective injectors operate.
-- Ejectors (named ``SmallEjectorFX`` and ``LargeEjectorFX``) -- represents the
-  steam discharge from the steam ejectors associated with vacuum braking. They will
-  appear whenever the respective ejectors operate.  
-- Boiler blowdown valves (named ``BlowdownFX``) -- represents the discharge of the
-  steam boiler blowdown valve. It will appear whenever the blowdown valve operates.
-
-OR supports the following special visual effects in a diesel locomotive:
-
-- Exhaust (named ``Exhaustnumber``, eg: ``Exhaust2``) -- is a diesel exhaust. Multiple
-  exhausts can be defined, simply by adjusting the numerical value of the number after
-  the key word Exhaust.
-
-OR supports the following special visual effects in a wagon (also the wagon section of
-an ENG file):
-
-- Steam Heating Boiler (named ``HeatingSteamBoilerFX``) -- represents the exhaust for
-  a steam heating boiler. Typically this will be set up on a diesel or electric train
-  as steam heating was provided directly from a steam locomotive.
-
-- Wagon Generator (named ``WagonGeneratorFX``) -- represents the exhaust for a generator.
-  This generator was used to provide additional auxiliary power for the train, and
-  could have been used for air conditioning, heating lighting, etc.
-
-- Wagon Smoke (named ``WagonSmokeFX``) -- represents the smoke coming from say a wood fire. This might have been a heating unit located in the guards van of the train.
-
-- Heating Hose (named ``HeatingHoseFX``) -- represents the steam escaping from a steam pipe connection between wagons.
-
-- Heating Compartment Steam Trap (named ``HeatingCompartmentSteamTrapFX``) -- represents the steam escaping from the steam trap under a passenger compartment.
-
-- Heating Main Pipe Steam Trap (named ``HeatingMainPipeSteamTrapFX``) -- represents the steam escaping from a steam trap in the main steam pipe running under the passenger car.
-
-NB: If a steam effect is not defined in the ``SteamSpecialEffects``,  ``DieselSpecialEffects``, or the
-``SpecialEffects`` section of an ENG/WAG file, then it will not be displayed  in the simulation.
-Similarly if any of the co-ordinates are zero, then the effect will not be displayed.
-
-Each effect is defined by inserting a code block into the ENG/WAG file similar to
-the one shown below::
-
-    Cylinders11FX (
-        -1.0485 1.0 2.8
-        -1  0  0
-        0.1
-    )
-
-The code block consists of the following elements:
-
-- Effect name -- as described above,
-- Effect location on the locomotive (given as an x, y, z offset in metres
-  from the origin of the wagon shape)
-- Effect direction of emission (given as a normal x, y and z)
-- Effect nozzle width (in metres)
 
 Auxiliary Water Tenders
 '''''''''''''''''''''''
@@ -4439,6 +4335,8 @@ The following values, in the wagon section of the file need to be set for a manu
 
 The manual brake can be increased by pressing *Alt-]*, and decreased by pressing *Alt-[*.
 
+.. _physics-steam-brake:
+
 Steam Brakes
 ------------
 
@@ -4452,7 +4350,9 @@ To control the application and release rates on the brake use the ``EngineBrakes
 ``EngineBrakesControllerMaxReleaseRate`` parameters.
 
 The ``SteamBrakeFX`` special effect, if added to the wagon, will turn on and off with the brake operation 
-and can be used to model steam leakage of the steam brake cylinder, etc.
+and can be used to model steam leakage of the steam brake cylinder, etc. See the
+:ref:`Special Visual Effects for Locomotives and Wagons <features-visual-effects>` section for details on
+implementing steam effects.
 
 Wheel Slide Protection
 ----------------------
@@ -5334,6 +5234,8 @@ does not need to specify steam or air consumption, but should specify sand consu
    single: ORTSMaxTrackSanderSteamConsumptionForward
    single: ORTSMaxTrackSanderSteamConsumptionReverse
 
+.. _physics-steam-sanding:
+
 **Steam Consumption**
 
 If the sanding system type is set to ``SandingSystemType ( "Steam" )``, steam from the steam
@@ -5367,6 +5269,9 @@ can be added by using one or both of the following aparmeters.
 ``SanderSteamExhaustForwardFX`` - steam effect when travelling forward, ie in front of wheel.
 
 ``SanderSteamExhaustReverseFX`` - steam effect when travelling in reverse, ie in behind the wheel.
+
+See the :ref:`Special Visual Effects for Locomotives and Wagons <features-visual-effects>`
+section for details on implementing steam effects.
 
 .. index::
    single: ORTSMaxTrackSanderAirConsumption
