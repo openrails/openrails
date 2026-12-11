@@ -2472,18 +2472,6 @@ might be called within the script as follows:
 which would return the aspect of the second normal signal in front of 
 the player train.
 
-However it is quite impossible to foresee all needs that a TCS script has 
-and to provide a method for everyone of these needs. For this reason 
-following method is available:
-
-.. code-block:: csharp
-
-    public Func<MSTSLocomotive> Locomotive;
-
-which returns a handle for the player locomotive instance of the MSTSLocomotive 
-class. Through such handle all public classes, methods and variables of 
-the OR Simulation environment can be accessed within the script. 
-
 The Train Control System class provides the ETCSStatus field, which controls the information
 to be displayed in the ETCS DMI. For example, the following block orders the DMI to show the circular speed gauge in yellow colour as the train approaches a speed restriction:
 
