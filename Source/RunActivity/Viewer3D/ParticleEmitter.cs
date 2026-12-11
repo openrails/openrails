@@ -28,6 +28,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Orts.Simulation;
 using Orts.Simulation.RollingStocks;
+using Orts.Simulation.RollingStocks.SubSystems.PowerSupplies;
 using Orts.Viewer3D.RollingStock;
 using ORTS.Common;
 using static Orts.Simulation.ParticleEmitterData;
@@ -162,189 +163,125 @@ namespace Orts.Viewer3D
         }
 
         /// <summary>
-        /// Sets the particle and velocity output of this particle emitter based on a given rate of particles per second.
+        /// (Optionally) changes particle duration, magnitude, momentum, and color.
+        /// Any value not specified, or set to null, will be left unchanged.
+        /// </summary>
+        /// <param name="durationS">The (optional) lifespan of each particle in seconds.</param>
+        /// <param name="magnitude">The (optional) magnitude (amount of expansion) of each particle. (Set to -1 to calculate automatically.)</param>
+        /// <param name="momentum">The (optional) time for each particle to reach its final speed in seconds.</param>
+        /// <param name="color">An (optional) color struct giving the color of particles to emit.</param>
+        public void SetOutputSettings(float? durationS = null, float? magnitude = null, float? momentum = null, Color? color = null)
+        {
+            // Only change the value of optional settings if something has been explicitly specified!
+            // Otherwise, leave settings at whatever value they were previously set to.
+            if (durationS.HasValue)
+            {
+                Emitter.ParticleDuration = durationS.Value;
+            }
+            if (magnitude.HasValue)
+            {
+                if (magnitude.Value >= 0)
+                {
+                    Emitter.ParticleMagnitude = magnitude.Value;
+                }
+                else // Set a negative magnitude to indicate it should be calculated automatically
+                {
+                    // Scale magnitude with speed of particles, with diminishing returns
+                    float speedFactor = (float)Math.Sqrt(Emitter.InitialSpeed * Emitter.EmitterData.SpeedFactor);
+                    Emitter.ParticleMagnitude = speedFactor;
+                }
+            }
+            if (momentum.HasValue)
+            {
+                if (momentum.Value >= 0)
+                {
+                    Emitter.ParticleMomentum = momentum.Value;
+                }
+                else // Set a negative momentum to indicate it should be calculated automatically
+                {
+                    // Scale momentum inversely with speed of particles
+                    float speedFactor = (float)Math.Sqrt(Emitter.InitialSpeed * Emitter.EmitterData.SpeedFactor);
+                    Emitter.ParticleMomentum = 5.0f / (speedFactor + 5.0f); // Note: The constant of 5 is largely arbitrary, chosen to give results that look good
+                }
+            }
+            if (color.HasValue)
+            {
+                Emitter.ParticleColor = color.Value;
+            }
+        }
+
+        /// <summary>
+        /// Sets the particle and velocity output of this particle emitter based on a given rate of particles per second,
+        /// including the (optional) abilities to change particle duration, magnitude, momentum, and color.
         /// The velocity of particles will be calculated from the particle rate and particle size.
         /// </summary>
         /// <param name="particlespS">The number of particles to emit every second.</param>
-        public void SetOutputRate(float particlespS)
+        /// <param name="durationS">The (optional) lifespan of each particle in seconds.</param>
+        /// <param name="magnitude">The (optional) magnitude (amount of expansion) of each particle. (Set to -1 to calculate automatically.)</param>
+        /// <param name="momentum">The (optional) time for each particle to reach its final speed in seconds.</param>
+        /// <param name="color">An (optional) color struct giving the color of particles to emit.</param>
+        public void SetOutputRate(float particlespS, float? durationS = null, float? magnitude = null, float? momentum = null, Color? color = null)
         {
             Emitter.ParticlesPerSecond = particlespS;
             Emitter.InitialSpeed = ParticleVolumeM3 * particlespS / EmissionHoleM2;
 
-#if DEBUG_EMITTER_INPUT
-            if (InputCycle == 0)
-                Trace.TraceInformation("Emitter{0}({1:F6}m^2) V={2,7:F3}m^3/s IV={3,7:F3}m/s P={4,7:F3}p/s (V)", EmitterID, EmissionHoleM2, volumeM3pS, Emitter.XNAInitialVelocity.Length(), Emitter.ParticlesPerSecond);
-#endif
+            SetOutputSettings(durationS, magnitude, momentum, color);
         }
 
         /// <summary>
-        /// Sets the particle and velocity output of this particle emitter based on a given rate of particles per second,
-        /// including the ability to change particle duration.
-        /// The velocity of particles will be calculated from the particle rate and particle size.
-        /// </summary>
-        /// <param name="particlespS">The number of particles to emit every second.</param>
-        /// <param name="durationS">The lifespan of each particle in seconds.</param>
-        public void SetOutputRate(float particlespS, float durationS)
-        {
-            SetOutputRate(particlespS);
-            Emitter.ParticleDuration = durationS;
-        }
-
-        /// <summary>
-        /// Sets the particle and velocity output of this particle emitter based on a given rate of particles per second,
-        /// including the ability to change particle duration and color.
-        /// The velocity of particles will be calculated from the particle rate and particle size.
-        /// </summary>
-        /// <param name="particlespS">The number of particles to emit every second.</param>
-        /// <param name="durationS">The lifespan of each particle in seconds.</param>
-        /// <param name="color">A color struct giving the color of particles to emit.</param>
-        public void SetOutputRate(float particlespS, float durationS, Color color)
-        {
-            SetOutputRate(particlespS, durationS);
-            Emitter.ParticleColor = color;
-        }
-
-        /// <summary>
-        /// Sets the particle and velocity output of this particle emitter based on a given output flow rate.
+        /// Sets the particle and velocity output of this particle emitter based on a given output flow rate,
+        /// including the (optional) abilities to change particle duration, magnitude, momentum, and color.
         /// The rate of particle emission will be calculated from the volumetric rate and particle size.
         /// </summary>
         /// <param name="volumeM3pS">The cubic meter volume of particles to emit every second.</param>
-        public void SetOutputVolumetric(float volumeM3pS)
+        /// <param name="durationS">The (optional) lifespan of each particle in seconds.</param>
+        /// <param name="magnitude">The (optional) magnitude (amount of expansion) of each particle. (Set to -1 to calculate automatically.)</param>
+        /// <param name="momentum">The (optional) time for each particle to reach its final speed in seconds.</param>
+        /// <param name="color">An (optional) color struct giving the color of particles to emit.</param>
+        public void SetOutputVolumetric(float volumeM3pS, float? durationS = null, float? magnitude = null, float? momentum = null, Color? color = null)
         {
             Emitter.InitialSpeed = volumeM3pS / EmissionHoleM2;
             Emitter.ParticlesPerSecond = volumeM3pS / ParticleVolumeM3;
 
-#if DEBUG_EMITTER_INPUT
-            if (InputCycle == 0)
-                Trace.TraceInformation("Emitter{0}({1:F6}m^2) V={2,7:F3}m^3/s IV={3,7:F3}m/s P={4,7:F3}p/s (V)", EmitterID, EmissionHoleM2, volumeM3pS, Emitter.XNAInitialVelocity.Length(), Emitter.ParticlesPerSecond);
-#endif
+            SetOutputSettings(durationS, magnitude, momentum, color);
         }
 
         /// <summary>
-        /// Sets the particle and velocity output of this particle emitter based on a given output flow rate,
-        /// including the ability to change particle duration.
-        /// The rate of particle emission will be calculated from the volumetric rate and particle size.
-        /// </summary>
-        /// <param name="volumeM3pS">The cubic meter volume of particles to emit every second.</param>
-        /// <param name="durationS">The lifespan of each particle in seconds.</param>
-        public void SetOutputVolumetric(float volumeM3pS, float durationS)
-        {
-            SetOutputVolumetric(volumeM3pS);
-            Emitter.ParticleDuration = durationS;
-
-#if DEBUG_EMITTER_INPUT
-            if (InputCycle == 0)
-                Trace.TraceInformation("Emitter{0}({1:F6}m^3) D={2,3}s C={3} (V, D, C)", EmitterID, EmissionHoleM2, durationS, color);
-#endif
-        }
-
-        /// <summary>
-        /// Sets the particle and velocity output of this particle emitter based on a given output flow rate,
-        /// including the ability to change particle duration and color.
-        /// The rate of particle emission will be calculated from the volumetric rate and particle size.
-        /// </summary>
-        /// <param name="volumeM3pS">The cubic meter volume of particles to emit every second.</param>
-        /// <param name="durationS">The lifespan of each particle in seconds.</param>
-        /// <param name="color">A color struct giving the color of particles to emit.</param>
-        public void SetOutputVolumetric(float volumeM3pS, float durationS, Color color)
-        {
-            SetOutputVolumetric(volumeM3pS, durationS);
-            Emitter.ParticleColor = color;
-
-#if DEBUG_EMITTER_INPUT
-            if (InputCycle == 0)
-                Trace.TraceInformation("Emitter{0}({1:F6}m^3) D={2,3}s C={3} (V, D, C)", EmitterID, EmissionHoleM2, durationS, color);
-#endif
-        }
-
-        /// <summary>
-        /// Sets the particle and velocity output of this particle emitter based on a given speed.
+        /// Sets the particle and velocity output of this particle emitter based on a given speed,
+        /// including the (optional) abilities to change particle duration, magnitude, momentum, and color.
         /// The rate of particle emission will be calculated from the speed and particle size.
         /// </summary>
         /// <param name="initialVelocityMpS">The meter per second speed particles should emit with.</param>
-        public void SetOutputVelocity(float initialVelocityMpS)
+        /// <param name="durationS">The (optional) lifespan of each particle in seconds.</param>
+        /// <param name="magnitude">The (optional) magnitude (amount of expansion) of each particle. (Set to -1 to calculate automatically.)</param>
+        /// <param name="momentum">The (optional) time for each particle to reach its final speed in seconds.</param>
+        /// <param name="color">An (optional) color struct giving the color of particles to emit.</param>
+        public void SetOutputVelocity(float initialVelocityMpS, float? durationS = null, float? magnitude = null, float? momentum = null, Color? color = null)
         {
             Emitter.InitialSpeed = initialVelocityMpS;
             Emitter.ParticlesPerSecond = initialVelocityMpS * EmissionHoleM2 / ParticleVolumeM3;
-        }
 
-        /// <summary>
-        /// Sets the particle and velocity output of this particle emitter based on a given speed,
-        /// including the ability to change particle duration.
-        /// The rate of particle emission will be calculated from the speed and particle size.
-        /// </summary>
-        /// <param name="initialVelocityMpS">The meter per second speed particles should emit with.</param>
-        /// <param name="durationS">The lifespan of each particle in seconds.</param>
-        public void SetOutputVelocity(float initialVelocityMpS, float durationS)
-        {
-            SetOutputVelocity(initialVelocityMpS);
-            Emitter.ParticleDuration = durationS;
-
-#if DEBUG_EMITTER_INPUT
-            if (InputCycle == 0)
-                Trace.TraceInformation("Emitter{0}({1:F6}m^2) IV={2,7:F3}m/s V={3,7:F3}m^3/s P={4,7:F3}p/s (IV, V)", EmitterID, EmissionHoleM2, initialVelocityMpS, volumeM3pS, Emitter.ParticlesPerSecond);
-#endif
-        }
-
-        /// <summary>
-        /// Sets the particle and velocity output of this particle emitter based on a given speed,
-        /// including the ability to change particle duration and color.
-        /// The rate of particle emission will be calculated from the speed and particle size.
-        /// </summary>
-        /// <param name="initialVelocityMpS">The meter per second speed particles should emit with.</param>
-        /// <param name="durationS">The lifespan of each particle in seconds.</param>
-        /// <param name="color">A color struct giving the color of particles to emit.</param>
-        public void SetOutputVelocity(float initialVelocityMpS, float durationS, Color color)
-        {
-            SetOutputVelocity(initialVelocityMpS, durationS);
-            Emitter.ParticleColor = color;
-
-#if DEBUG_EMITTER_INPUT
-            if (InputCycle == 0)
-                Trace.TraceInformation("Emitter{0}({1:F6}m^2) IV={2,7:F3}m/s V={3,7:F3}m^3/s P={4,7:F3}p/s D={5,3}s C={6} (IV, V, D, C)", EmitterID, EmissionHoleM2, initialVelocityMpS, volumeM3pS, Emitter.ParticlesPerSecond, durationS, color);
-#endif
+            SetOutputSettings(durationS, magnitude, momentum, color);
         }
 
         /// <summary>
         /// Sets the particle and velocity output of this particle emitter based on a given speed and emission rate,
-        /// including the ability to change particle duration.
+        /// including the (optional) abilities to change particle duration, magnitude, momentum, and color.
         /// Neither the speed nor emission rate will be automatically calculated, which may lead to displeasing results.
         /// In most cases, other SetOutput methods will do better at matching particle speed and the number of particles.
         /// </summary>
         /// <param name="initialVelocityMpS">The meter per second speed particles should emit with.</param>
         /// <param name="volumeM3pS">The cubic meter volume of particles to emit every second.</param>
-        /// <param name="durationS">The lifespan of each particle in seconds.</param>
-        public void SetOutputVelocity(float initialVelocityMpS, float volumeM3pS, float durationS)
+        /// <param name="durationS">The (optional) lifespan of each particle in seconds.</param>
+        /// <param name="magnitude">The (optional) magnitude (amount of expansion) of each particle. (Set to -1 to calculate automatically.)</param>
+        /// <param name="momentum">The (optional) time for each particle to reach its final speed in seconds.</param>
+        /// <param name="color">An (optional) color struct giving the color of particles to emit.</param>
+        public void SetOutputVolumetricVelocity(float initialVelocityMpS, float volumeM3pS, float? durationS = null, float? magnitude = null, float? momentum = null, Color? color = null)
         {
             Emitter.InitialSpeed = initialVelocityMpS;
             Emitter.ParticlesPerSecond = volumeM3pS / ParticleVolumeM3;
-            Emitter.ParticleDuration = durationS;
 
-#if DEBUG_EMITTER_INPUT
-            if (InputCycle == 0)
-                Trace.TraceInformation("Emitter{0}({1:F6}m^2) IV={2,7:F3}m/s V={3,7:F3}m^3/s P={4,7:F3}p/s (IV, V)", EmitterID, EmissionHoleM2, initialVelocityMpS, volumeM3pS, Emitter.ParticlesPerSecond);
-#endif
-        }
-
-        /// <summary>
-        /// Sets the particle and velocity output of this particle emitter based on a given speed and emission rate,
-        /// including the ability to change particle duration and color.
-        /// Neither the speed nor emission rate will be automatically calculated, which may lead to displeasing results.
-        /// In most cases, other SetOutput methods will do better at matching particle speed and the number of particles.
-        /// </summary>
-        /// <param name="initialVelocityMpS">The meter per second speed particles should emit with.</param>
-        /// <param name="volumeM3pS">The cubic meter volume of particles to emit every second.</param>
-        /// <param name="durationS">The lifespan of each particle in seconds.</param>
-        /// <param name="color">A color struct giving the color of particles to emit.</param>
-        public void SetOutputVelocity(float initialVelocityMpS, float volumeM3pS, float durationS, Color color)
-        {
-            SetOutputVelocity(initialVelocityMpS, volumeM3pS, durationS);
-            Emitter.ParticleColor = color;
-
-#if DEBUG_EMITTER_INPUT
-            if (InputCycle == 0)
-                Trace.TraceInformation("Emitter{0}({1:F6}m^2) IV={2,7:F3}m/s V={3,7:F3}m^3/s P={4,7:F3}p/s D={5,3}s C={6} (IV, V, D, C)", EmitterID, EmissionHoleM2, initialVelocityMpS, volumeM3pS, Emitter.ParticlesPerSecond, durationS, color);
-#endif
+            SetOutputSettings(durationS, magnitude, momentum, color);
         }
 
         /// <summary>
@@ -379,39 +316,39 @@ namespace Orts.Viewer3D
             {
                 // Wagon type agnostic emitter types
                 case ParticleEmitterTypes.HeatingSteamBoiler:
-                    SetOutputVolumetric(wagon.HeatingSteamBoilerVolumeM3pS, wagon.HeatingSteamBoilerDurationS, wagon.HeatingSteamBoilerSteadyColor);
+                    SetOutputVolumetric(wagon.HeatingSteamBoilerVolumeM3pS, wagon.HeatingSteamBoilerDurationS, -1, -1, wagon.HeatingSteamBoilerSteadyColor);
                     break;
                 case ParticleEmitterTypes.HeatingHose:
-                    SetOutputVelocity(wagon.HeatingHoseSteamVelocityMpS, wagon.HeatingHoseParticleDurationS);
+                    SetOutputVelocity(wagon.HeatingHoseSteamVelocityMpS, wagon.HeatingHoseParticleDurationS, -1, -1);
                     break;
                 case ParticleEmitterTypes.HeatingMainPipeSteamTrap:
-                    SetOutputVelocity(wagon.HeatingMainPipeSteamTrapVelocityMpS, wagon.HeatingMainPipeSteamTrapDurationS);
+                    SetOutputVelocity(wagon.HeatingMainPipeSteamTrapVelocityMpS, wagon.HeatingMainPipeSteamTrapDurationS, -1, -1);
                     break;
                 case ParticleEmitterTypes.HeatingCompartmentSteamTrap:
-                    SetOutputVelocity(wagon.HeatingCompartmentSteamTrapVelocityMpS, wagon.HeatingCompartmentSteamTrapParticleDurationS);
+                    SetOutputVelocity(wagon.HeatingCompartmentSteamTrapVelocityMpS, wagon.HeatingCompartmentSteamTrapParticleDurationS, -1, -1);
                     break;
                 case ParticleEmitterTypes.WagonGenerator:
-                    SetOutputVolumetric(wagon.WagonGeneratorVolumeM3pS, wagon.WagonGeneratorDurationS, wagon.WagonGeneratorSteadyColor);
+                    SetOutputVolumetric(wagon.WagonGeneratorVolumeM3pS, wagon.WagonGeneratorDurationS, -1, -1, wagon.WagonGeneratorSteadyColor);
                     break;
                 case ParticleEmitterTypes.WagonSmoke:
-                    SetOutputVelocity(wagon.WagonSmokeVelocityMpS, wagon.WagonSmokeDurationS, wagon.WagonSmokeSteadyColor);
+                    SetOutputVelocity(wagon.WagonSmokeVelocityMpS, wagon.WagonSmokeDurationS, -1, -1, wagon.WagonSmokeSteadyColor);
                     break;
                 case ParticleEmitterTypes.BearingHotBox:
-                    SetOutputVelocity(wagon.BearingHotBoxSmokeVelocityMpS, wagon.BearingHotBoxSmokeDurationS, wagon.BearingHotBoxSmokeSteadyColor);
+                    SetOutputVelocity(wagon.BearingHotBoxSmokeVelocityMpS, wagon.BearingHotBoxSmokeDurationS, -1, -1, wagon.BearingHotBoxSmokeSteadyColor);
                     break;
                 case ParticleEmitterTypes.WaterScoopForward:
                     if (wagon.Direction == Direction.Forward)
-                        SetOutputVelocity(wagon.WaterScoopWaterVelocityMpS, wagon.WaterScoopParticleDurationS);
+                        SetOutputVelocity(wagon.WaterScoopWaterVelocityMpS, wagon.WaterScoopParticleDurationS, -1, -1);
                     break;
                 case ParticleEmitterTypes.WaterScoopReverse:
                     if (wagon.Direction == Direction.Reverse)
-                        SetOutputVelocity(wagon.WaterScoopWaterVelocityMpS, wagon.WaterScoopParticleDurationS);
+                        SetOutputVelocity(wagon.WaterScoopWaterVelocityMpS, wagon.WaterScoopParticleDurationS, -1, -1);
                     break;
                 case ParticleEmitterTypes.TenderWaterOverflow:
-                    SetOutputVelocity(wagon.TenderWaterOverflowVelocityMpS, wagon.TenderWaterOverflowParticleDurationS);
+                    SetOutputVelocity(wagon.TenderWaterOverflowVelocityMpS, wagon.TenderWaterOverflowParticleDurationS, -1, -1);
                     break;
                 case ParticleEmitterTypes.SteamBrake:
-                    SetOutputVelocity(wagon.SteamBrakeLeaksVelocityMpS, wagon.SteamBrakeLeaksDurationS);
+                    SetOutputVelocity(wagon.SteamBrakeLeaksVelocityMpS, wagon.SteamBrakeLeaksDurationS, -1, -1);
                     break;
                 default: // This emitter type is not wagon-specific, but may still be a generic emitter type
                     UpdateOutput();
@@ -437,70 +374,72 @@ namespace Orts.Viewer3D
                     {
                         float maxCylinderCockSteamVolumeM3pS = Math.Max(steamLoco.FrontCylinderCockSteamVolumeM3pS[bothCylinderCockData.PrimaryIndex, bothCylinderCockData.SecondaryIndex],
                             steamLoco.RearCylinderCockSteamVolumeM3pS[bothCylinderCockData.PrimaryIndex, bothCylinderCockData.SecondaryIndex]);
-                        SetOutputVolumetric(maxCylinderCockSteamVolumeM3pS, steamLoco.CylinderCockParticleDurationS);
+                        SetOutputVolumetric(maxCylinderCockSteamVolumeM3pS, steamLoco.CylinderCockParticleDurationS, -1, -1);
                     }
                     break;
                 case ParticleEmitterTypes.FrontCylinderCock:
                 case ParticleEmitterTypes.FrontBoosterCylinderCock:
                     // EmitterData must be a Indexable2DParticleEmitterData type for cylinder cocks emitters
                     if (EmitterData is Indexable2DParticleEmitterData frontCylinderCockData)
-                        SetOutputVolumetric(steamLoco.FrontCylinderCockSteamVolumeM3pS[frontCylinderCockData.PrimaryIndex, frontCylinderCockData.SecondaryIndex], steamLoco.CylinderCockParticleDurationS);
+                        SetOutputVolumetric(steamLoco.FrontCylinderCockSteamVolumeM3pS[frontCylinderCockData.PrimaryIndex, frontCylinderCockData.SecondaryIndex], steamLoco.CylinderCockParticleDurationS, -1, -1);
                     break;
                 case ParticleEmitterTypes.RearBoosterCylinderCock:
                 case ParticleEmitterTypes.RearCylinderCock:
                     // EmitterData must be a Indexable2DParticleEmitterData type for cylinder cocks emitters
                     if (EmitterData is Indexable2DParticleEmitterData rearCylinderCockData)
-                        SetOutputVolumetric(steamLoco.RearCylinderCockSteamVolumeM3pS[rearCylinderCockData.PrimaryIndex, rearCylinderCockData.SecondaryIndex], steamLoco.CylinderCockParticleDurationS);
+                        SetOutputVolumetric(steamLoco.RearCylinderCockSteamVolumeM3pS[rearCylinderCockData.PrimaryIndex, rearCylinderCockData.SecondaryIndex], steamLoco.CylinderCockParticleDurationS, -1, -1);
                     break;
                 case ParticleEmitterTypes.BoosterCylinderSteamExhaust:
                 case ParticleEmitterTypes.CylinderSteamExhaust:
                     // EmitterData must be a Indexable2DParticleEmitterData type for cylinder exhaust emitters
                     if (EmitterData is Indexable2DParticleEmitterData cylinderExhaustData)
-                        SetOutputVolumetric(steamLoco.CylinderSteamExhaustSteamVolumeM3pS[cylinderExhaustData.PrimaryIndex, cylinderExhaustData.SecondaryIndex], steamLoco.CylinderCockParticleDurationS);
+                        SetOutputVolumetric(steamLoco.CylinderSteamExhaustSteamVolumeM3pS[cylinderExhaustData.PrimaryIndex, cylinderExhaustData.SecondaryIndex], steamLoco.CylinderCockParticleDurationS, -1, -1);
                     break;
                 case ParticleEmitterTypes.SanderSteamExhaustForward:
-                    SetOutputVelocity(steamLoco.SanderSteamExhaustForwardVelocityMpS, steamLoco.SanderSteamExhaustParticleDurationS);
+                    SetOutputVelocity(steamLoco.SanderSteamExhaustForwardVelocityMpS, steamLoco.SanderSteamExhaustParticleDurationS, -1, -1);
                     break;
                 case ParticleEmitterTypes.SanderSteamExhaustReverse:
-                    SetOutputVelocity(steamLoco.SanderSteamExhaustReverseVelocityMpS, steamLoco.SanderSteamExhaustParticleDurationS);
+                    SetOutputVelocity(steamLoco.SanderSteamExhaustReverseVelocityMpS, steamLoco.SanderSteamExhaustParticleDurationS, -1, -1);
                     break;
                 case ParticleEmitterTypes.Blowdown:
-                    SetOutputVolumetric(steamLoco.BlowdownSteamVolumeM3pS, steamLoco.BlowdownParticleDurationS);
+                    SetOutputVolumetric(steamLoco.BlowdownSteamVolumeM3pS, steamLoco.BlowdownParticleDurationS, -1, -1);
                     break;
                 case ParticleEmitterTypes.Drainpipe:
-                    SetOutputVelocity(steamLoco.DrainpipeSteamVelocityMpS, steamLoco.DrainpipeParticleDurationS);
+                    SetOutputVelocity(steamLoco.DrainpipeSteamVelocityMpS, steamLoco.DrainpipeParticleDurationS, -1, -1);
                     break;
                 case ParticleEmitterTypes.Injector:
                     // EmitterData must be an IndexableParticleEmitterData type for injector emitters
                     if (EmitterData is IndexableParticleEmitterData injectorData)
-                        SetOutputVelocity(steamLoco.InjectorSteamVelocityMpS[injectorData.PrimaryIndex], steamLoco.InjectorParticleDurationS);
+                        SetOutputVelocity(steamLoco.InjectorSteamVelocityMpS[injectorData.PrimaryIndex], steamLoco.InjectorParticleDurationS, -1, -1);
                     break;
                 case ParticleEmitterTypes.SmallEjector:
-                    SetOutputVelocity(steamLoco.SmallEjectorSteamVelocityMpS, steamLoco.SmallEjectorParticleDurationS);
+                    SetOutputVelocity(steamLoco.SmallEjectorSteamVelocityMpS, steamLoco.SmallEjectorParticleDurationS, -1, -1);
                     break;
                 case ParticleEmitterTypes.LargeEjector:
-                    SetOutputVelocity(steamLoco.LargeEjectorSteamVelocityMpS, steamLoco.LargeEjectorParticleDurationS);
+                    SetOutputVelocity(steamLoco.LargeEjectorSteamVelocityMpS, steamLoco.LargeEjectorParticleDurationS, -1, -1);
                     break;
                 case ParticleEmitterTypes.CounterPressureBrake:
-                    SetOutputVolumetric(steamLoco.CounterPressureBrakeSteamVolumeM3pS, steamLoco.CounterPressureBrakeParticleDurationS);
+                    SetOutputVolumetric(steamLoco.CounterPressureBrakeSteamVolumeM3pS, steamLoco.CounterPressureBrakeParticleDurationS, -1, -1);
                     break;
                 case ParticleEmitterTypes.Compressor:
-                    SetOutputVelocity(steamLoco.CompressorSteamVelocityMpS, steamLoco.CompressorParticleDurationS);
+                    SetOutputVelocity(steamLoco.CompressorSteamVelocityMpS, steamLoco.CompressorParticleDurationS, -1, -1);
                     break;
                 case ParticleEmitterTypes.Generator:
-                    SetOutputVelocity(steamLoco.GeneratorSteamVelocityMpS, steamLoco.GeneratorParticleDurationS);
+                    SetOutputVelocity(steamLoco.GeneratorSteamVelocityMpS, steamLoco.GeneratorParticleDurationS, -1, -1);
                     break;
                 case ParticleEmitterTypes.SafetyValve:
                     // EmitterData must be an IndexableParticleEmitterData type for safety valve emitters
                     if (EmitterData is IndexableParticleEmitterData safetyData)
-                        SetOutputVolumetric(steamLoco.SafetyValveSteamVolumeM3pS[safetyData.PrimaryIndex], steamLoco.SafetyValvesParticleDurationS);
+                        SetOutputVolumetric(steamLoco.SafetyValveSteamVolumeM3pS[safetyData.PrimaryIndex], steamLoco.SafetyValvesParticleDurationS, -1, -1);
                     break;
                 case ParticleEmitterTypes.Stack:
                     float colorIntensity = steamLoco.SmokeColor.SmoothedValue;
-                    SetOutputVolumetric(steamLoco.StackSteamVolumeM3pS, steamLoco.StackParticleDurationS, new Color(colorIntensity, colorIntensity, colorIntensity));
+                    Color stackColor = new Color(colorIntensity, colorIntensity, colorIntensity);
+
+                    SetOutputVolumetric(steamLoco.StackSteamVolumeM3pS, steamLoco.StackParticleDurationS, -1, -1, stackColor);
                     break;
                 case ParticleEmitterTypes.Whistle:
-                    SetOutputVelocity(steamLoco.WhistleSteamVelocityMpS, steamLoco.WhistleParticleDurationS);
+                    SetOutputVelocity(steamLoco.WhistleSteamVelocityMpS, steamLoco.WhistleParticleDurationS, -1, -1);
                     break;
                 default: // This emitter type is not steam-locomotive specific, but may still be a wagon emitter type
                     UpdateOutput(steamLocoViewer as MSTSWagonViewer);
@@ -522,12 +461,21 @@ namespace Orts.Viewer3D
                 case ParticleEmitterTypes.DieselExhaust:
                     // EmitterData must be an IndexableParticleEmitterData type for engine exhaust emitters
                     if (EmitterData is IndexableParticleEmitterData dieselEmitterData)
-                        SetOutputRate(dieselLoco.DieselEngines[dieselEmitterData.PrimaryIndex].ExhaustParticlesSmoothed.SmoothedValue,
-                            dieselLoco.DieselEngines[dieselEmitterData.PrimaryIndex].ExhaustMagnitudeSmoothed.SmoothedValue,
-                            new Color((byte)dieselLoco.DieselEngines[dieselEmitterData.PrimaryIndex].ExhaustColorR.SmoothedValue,
-                                (byte)dieselLoco.DieselEngines[dieselEmitterData.PrimaryIndex].ExhaustColorG.SmoothedValue,
-                                (byte)dieselLoco.DieselEngines[dieselEmitterData.PrimaryIndex].ExhaustColorB.SmoothedValue,
-                                (byte)dieselLoco.DieselEngines[dieselEmitterData.PrimaryIndex].ExhaustColorA.SmoothedValue));
+                    {
+                        DieselEngine emitterEngine = dieselLoco.DieselEngines[dieselEmitterData.PrimaryIndex];
+
+                        float particlespS = emitterEngine.ExhaustParticlesSmoothed.SmoothedValue;
+                        float magnitude = emitterEngine.ExhaustMagnitudeSmoothed.SmoothedValue;
+                        // Higher magnitudes give longer lifespan, but with diminishing returns (to prevent excessive particle clouds)
+                        float durationS = (float)Math.Sqrt(magnitude);
+                        Color color = new Color(
+                            (byte)emitterEngine.ExhaustColorR.SmoothedValue,
+                            (byte)emitterEngine.ExhaustColorG.SmoothedValue,
+                            (byte)emitterEngine.ExhaustColorB.SmoothedValue,
+                            (byte)emitterEngine.ExhaustColorA.SmoothedValue);
+
+                        SetOutputRate(particlespS, durationS, magnitude, null, color);
+                    }
                     break;
                 default: // This emitter type is not diesel-locomotive specific, but may still be a wagon emitter type
                     UpdateOutput(dieselLocoViewer as MSTSWagonViewer);
@@ -613,6 +561,8 @@ namespace Orts.Viewer3D
         internal float InitialSpeed;
         internal float ParticlesPerSecond;
         internal float ParticleDuration;
+        internal float ParticleMagnitude;
+        internal float ParticleMomentum;
         internal Color ParticleColor;
 
         internal int SpriteCount;
@@ -648,6 +598,8 @@ namespace Orts.Viewer3D
             InitialSpeed = data.InitialDirection.Length();
             ParticlesPerSecond = 0;
             ParticleDuration = 3;
+            ParticleMagnitude = 1;
+            ParticleMomentum = 1;
             ParticleColor = data.Color;
 
             SpriteCount = EmitterData.AtlasHorizontalTiles * EmitterData.AtlasVerticalTiles;
@@ -806,9 +758,7 @@ namespace Orts.Viewer3D
 
                     float deltaTimeS = elapsedTime.ClockSeconds / AccumulatedParticles;
 
-                    // Amount by which particles initially expand depends on particle speed; faster particles expand more due to 'high pressure' at exhaust
-                    float speedIntensity = (float)Math.Sqrt(emitSpeedMpS);
-                    float initialExpansion = speedIntensity * EmitterData.InitialExpansionFactor;
+                    float initialExpansion = ParticleMagnitude * EmitterData.InitialExpansionFactor;
 
                     for (int i = 0; i < numToBeEmitted; i++)
                     {
@@ -828,7 +778,7 @@ namespace Orts.Viewer3D
 
                         float durationS = ParticleDuration * EmitterData.LifetimeFactor;
 
-                        float settlingS = EmitterData.SettlingFactor;
+                        float settlingS = ParticleMomentum * EmitterData.SettlingFactor;
 
                         // Apply randomization to particle behavior
                         positionM.X += ((float)Viewer.Random.NextDouble() - 0.5f) * 2.0f * EmitterData.PositionVariationM.X;
@@ -847,7 +797,7 @@ namespace Orts.Viewer3D
 
                         durationS *= 1 + ((float)Viewer.Random.NextDouble() - 0.5f) * 2.0f * EmitterData.LifetimeVariationFactor;
 
-                        settlingS += ((float)Viewer.Random.NextDouble() - 0.5f) * 2.0f * EmitterData.SettlingVariationFactor;
+                        settlingS *= 1 + ((float)Viewer.Random.NextDouble() - 0.5f) * 2.0f * EmitterData.SettlingVariationFactor;
 
                         positionM = Vector3.Transform(positionM, transform) + WorldPosition.XNAMatrix.Translation;
 
@@ -863,9 +813,6 @@ namespace Orts.Viewer3D
                         // Add wind speed (not randomized here)
                         finalVelocityMpS.X += ParticleViewer.Viewer.Simulator.Weather.WindInstantaneousSpeedMpS * ParticleViewer.Viewer.Simulator.Weather.WindInstantaneousDirection.X * EmitterData.WindEffect;
                         finalVelocityMpS.Z += ParticleViewer.Viewer.Simulator.Weather.WindInstantaneousSpeedMpS * ParticleViewer.Viewer.Simulator.Weather.WindInstantaneousDirection.Y * EmitterData.WindEffect;
-
-                        // Speed at which particles slow down depends on change in particle speed; faster particles slow down faster due to 'drag' from speed difference
-                        settlingS /= speedIntensity / 5.0f + 1.0f; // Note: The / 5 is largely arbitrary, chosen to give results that look good
 
                         for (var j = 0; j < VerticesPerParticle; j++)
                         {

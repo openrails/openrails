@@ -696,8 +696,8 @@ is enabled.
 |                                          |                                                           |
 |     IdleExhaust ( 5 )                    | Number of exhaust particles per second at IdleRPM         |
 |     MaxExhaust ( 50 )                    | Number of exhaust particles per second at MaxRPM          |
-|     IdleExhaustMagnitude ( 1.4 )         | Lifespan of exhaust particles at IdleRPM (default seconds)|
-|     MaxExhaustMagnitude ( 2.8 )          | Lifespan of exhaust particles at MaxRPM (default seconds) |
+|     IdleExhaustMagnitude ( 1.4 )         | Initial expansion rate of exhaust particles at IdleRPM    |
+|     MaxExhaustMagnitude ( 2.8 )          | Initial expansion rate of exhaust particles at MaxRPM     |
 |     ExhaustDynamics ( 3 )                | Exhaust particle per second multiplier at increasing RPM  |
 |     ExhaustDynamicsDown ( 0.5 )          | Exhaust particle per second multiplier at decreasing RPM  |
 |     ExhaustTransientColor ( ff000000 )   | Exhaust color at increasing RPM                           |
@@ -1037,9 +1037,10 @@ adjusted to create a variety of exhaust styles.
 
 When the engine is at ``IdleRPM``, ``IdleExhaust`` determines the
 number of exhaust particles emitted per second and ``IdleExhaustMagnitude``
-determines how long these particles stay on screen. At ``MaxRPM``,
-the ``MaxExhaust`` and ``MaxExhaustMagnitude`` parameters do the
-same thing, but preferably are set to higher values to replicate
+determines how rapidly these particles expand (relative to their
+initial size). At ``MaxRPM``, the ``MaxExhaust`` and
+``MaxExhaustMagnitude`` parameters do the same thing, but
+preferably are set to higher values to replicate
 the larger amount of exhaust emitted at higher RPMs. Between
 ``IdleRPM`` and ``MaxRPM``, these values are interpolated to
 provide a smooth transition in the amount of exhaust emitted.
@@ -1051,19 +1052,19 @@ speed, the color of exhaust particles is set by ``ExhaustColor``.
 When engine RPM increases, this requires a substantial increase
 in fuel injection, and thus leads to more visible exhaust due to richer
 air-fuel ratio. ``ExhaustDynamics`` multiplies the number of
-exhaust particles per second by the given value to represent
-the extra exhaust emitted, as long as the entered value
-is greater than 1. ``ExhaustTransientColor`` sets the color
-of the exhaust when engine RPM increases, which should traditionally
-be a darker color than ``ExhaustColor``.
+exhaust particles per second and the expansion rate of the particles
+by the given value to represent the extra exhaust emitted, as
+long as the entered value is greater than 1. ``ExhaustTransientColor``
+sets the color of the exhaust when engine RPM increases, which
+should traditionally be a darker color than ``ExhaustColor``.
 
 Conversely, when engine RPM is decreasing much less fuel injection
 is needed, which should lead to much cleaner exhaust. ``ExhaustDynamicsDown``
-multiplies the number of exhaust particles per second by the given value,
-which should be between 0 and 1, to reduce the number of exhaust particles.
-And ``ExhaustDecelColor`` is used to set the exhaust color in this situation.
-A lighter or more transparent color should be used in this situation
-to represent the reduced fuel burn.
+multiplies the number of exhaust particles per second and the expansion
+rate of the particles by the given value, which should be between 0 and 1,
+to reduce the number of exhaust particles. And ``ExhaustDecelColor`` is used
+to set the exhaust color in this situation. A lighter or more transparent color
+should be used in this situation to represent the reduced fuel burn.
 
 When entering a color parameter, the format of the *color* value is
 ( aarrggbb ) where:
