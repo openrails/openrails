@@ -178,6 +178,11 @@ namespace Orts.Simulation.RollingStocks.SubSystems
         const float GravityMpS2 = 9.80665f;
         const float GenericItemDistance = 400.0f;
 
+        /// <summary>
+        /// Supports the compatibility with some old scripts.
+        /// </summary>
+        CompatibilityLocomotive CompatibilityLocomotiveObject;
+
         public ScriptedTrainControlSystem() { }
 
         public ScriptedTrainControlSystem(MSTSLocomotive locomotive)
@@ -191,6 +196,8 @@ namespace Orts.Simulation.RollingStocks.SubSystems
             TractionAuthorization = true;
             DynamicBrakingAuthorization = true;
             FullDynamicBrakingOrder = false;
+
+            CompatibilityLocomotiveObject = new CompatibilityLocomotive(locomotive);
         }
 
         public void Parse(string lowercasetoken, STFReader stf)
@@ -547,9 +554,32 @@ namespace Orts.Simulation.RollingStocks.SubSystems
                 Script.GetFloatParameter = (arg1, arg2, arg3) => LoadParameter<float>(arg1, arg2, arg3);
                 Script.GetStringParameter = (arg1, arg2, arg3) => LoadParameter<string>(arg1, arg2, arg3);
 
+                Script.Locomotive = () => CompatibilityLocomotiveObject;
+
                 Script.AttachToHost(this);
                 Script.Initialize();
                 Activated = true;
+            }
+        }
+
+        public class CompatibilityLocomotive
+        {
+            public CompatibilityTrain Train { get; } = new();
+
+            public CompatibilityLocomotive(MSTSLocomotive mstsLocomotive)
+            {
+                Train.FrontTDBTraveller.Traveller = () => mstsLocomotive.Train.FrontTDBTraveller;
+            }
+
+            public class CompatibilityTrain
+            {
+                public CompatibilityTraveller FrontTDBTraveller { get; } = new();
+
+                public class CompatibilityTraveller
+                {
+                    internal Func<Traveller> Traveller;
+                    public float TrackNodeOffset => Traveller().TrackNodeOffset;
+                }
             }
         }
 
