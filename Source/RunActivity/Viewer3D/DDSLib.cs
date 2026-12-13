@@ -1240,14 +1240,12 @@ namespace Orts.Viewer3D
 
             byte[][][] mipDataArray = null; // Used for non-compatible textures since we have to read all faces and mipmaps data before creating the texture.
 
+            if (numMips == 0)
+                numMips = 1;
+
             if (isCubeMap)
             {
                 TextureCube tex = null;
-
-                if (numMips == 0)
-                {
-                    numMips = 1;
-                }
 
                 if (isMonoGameCompatibleSurfaceFormat)
                 {
