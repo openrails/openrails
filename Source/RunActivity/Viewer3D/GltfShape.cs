@@ -1393,7 +1393,7 @@ namespace Orts.Viewer3D
 
                 if (distanceLevel.MaterialVariants?.Length > 0)
                 {
-                    var weather = Helpers.GetTextureFile(shape.Viewer.Simulator, (Helpers.TextureFlags)int.MaxValue, "", "").Trim('\\');
+                    var weather = Helpers.GetTextureFile(shape.Viewer.Simulator, ~(Helpers.TextureFlags.Snow | Helpers.TextureFlags.SnowTrack), "", "").Trim('\\', '/');
                     var variant = shape.ReferencePath ?? "";
                     var variantIndex = Array.FindIndex(distanceLevel.MaterialVariants, v => v.Name == $"{variant}/{weather}");
                     if (variantIndex != -1 && MaterialVariantsMappings.FirstOrDefault(m => m.Variants.Contains(variantIndex)) is var mapping1 && mapping1?.Material is int mi)

@@ -623,6 +623,7 @@ namespace Orts.Viewer3D
         readonly SoundSource Sound;
         readonly LevelCrossing Crossing;
         readonly float ClosingDelay;
+        readonly float OpeningDelay; // The train detection at cruise control train is not very accurate, need to compensate that.
 
         readonly AnimatedPart AnimatedPartOpenLoop;
         readonly AnimatedPart AnimatedPartCloseWarning;
@@ -630,7 +631,8 @@ namespace Orts.Viewer3D
         readonly AnimatedPart AnimatedPartClosedLoop;
 
         bool Opening = true;
-        float ActualDelay;
+        float ActualClosingDelay;
+        float ActualOpeningDelay;
 
         public LevelCrossingShape(Viewer viewer, string path, WorldPosition position, ShapeFlags shapeFlags, LevelCrossingObj crossingObj)
             : base(viewer, path, position, shapeFlags)
@@ -683,7 +685,7 @@ namespace Orts.Viewer3D
 
                 // If no names in the shape file, fall back to the original behaviour.
                 //
-                // LOOPED COSSINGS (animTiming < 0)
+                // LOOPED CROSSINGS (animTiming < 0)
                 //     MSTS plays through all the frames of the animation for "closed" and sits on frame 0 for "open". The
                 //     speed of animation is the normal speed (frame rate at 30FPS) scaled by the timing value. Since the
                 //     timing value is negative, the animation actually plays in reverse.
@@ -714,7 +716,7 @@ namespace Orts.Viewer3D
                     AnimatedPartCloseWarning.SetMstsSpeed(speed, AnimatedPart.MstsOptions.SpeedFromFrameRate);
                 }
 
-                // glTF animations are less restricted, they can be easily configured individually so the animTiming is used as an overally scale factor, normally left at 1.0
+                // glTF animations are less restricted, they can be configured individually so the animTiming is used as an overall scale factor, normally left at 1.0
                 AnimatedPartOpenLoop.SetGltfSpeed(speed);
                 AnimatedPartClosedLoop.SetGltfSpeed(speed);
                 AnimatedPartClosing.SetGltfSpeed(speed);
@@ -743,13 +745,27 @@ namespace Orts.Viewer3D
                 Sound?.HandleEvent(Opening ? Event.CrossingOpening : Event.CrossingClosing);
             }
 
-            if (Crossing.HasTrain)
-                ActualDelay += elapsedTime.ClockSeconds;
-            else
-                ActualDelay = 0;
-
             // CLOSING: delayed by the initialTiming, at opening is played backwards.
-            AnimatedPartClosing?.UpdateState(Crossing.HasTrain && ActualDelay > ClosingDelay ? 1 : 0, elapsedTime);
+            if (Crossing.HasTrain)
+            {
+                ActualClosingDelay += elapsedTime.ClockSeconds;
+
+                if (ActualClosingDelay > ClosingDelay)
+                {
+                    AnimatedPartClosing?.UpdateState(1, elapsedTime);
+                    ActualOpeningDelay = 0;
+                }
+            }
+            else
+            {
+                ActualOpeningDelay += elapsedTime.ClockSeconds;
+
+                if (ActualOpeningDelay > OpeningDelay)
+                {
+                    AnimatedPartClosing?.UpdateState(0, elapsedTime);
+                    ActualClosingDelay = 0;
+                }
+            }
 
             if (Crossing.HasTrain || AnimatedPartClosing?.AnimationKeyFraction() > 0.1f)
             {
@@ -762,7 +778,7 @@ namespace Orts.Viewer3D
             }
             else
             {
-                // CLEARING animation (amber or yellow + continuous red phase): similar to CLOSING, but at opening it is dropped immediately to 0.
+                // CLOSE_WARNING animation (amber or yellow + continuous red phase): similar to CLOSING, but at opening it is dropped immediately to 0.
                 AnimatedPartCloseWarning?.SetState(0);
                 AnimatedPartClosedLoop?.SetState(0);
                 AnimatedPartOpenLoop?.UpdateLoop(1, elapsedTime);
