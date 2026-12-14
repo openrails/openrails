@@ -30,7 +30,7 @@ namespace ORTS.Scripting.Api
     public abstract class TrainControlSystem : AbstractTrainScriptClass
     {
         internal ScriptedTrainControlSystem Host;
-        internal MSTSLocomotive HostLocomotive => Host.Locomotive;
+        internal MSTSLocomotive Locomotive => Host.Locomotive;
         internal Simulator Simulator => Host.Simulator;
 
         internal void AttachToHost(ScriptedTrainControlSystem host)
@@ -276,7 +276,7 @@ namespace ORTS.Scripting.Api
         /// <summary>
         /// True if dynamic brake must be cut if the emergency brake is applied.
         /// </summary>
-        public bool EmergencyBrakeCutsDynamicBrake => HostLocomotive.EmergencyBrakeCutsDynamicBrake;
+        public bool EmergencyBrakeCutsDynamicBrake => Locomotive.EmergencyBrakeCutsDynamicBrake;
         /// <summary>
         /// State of the train brake controller.
         /// </summary>
@@ -377,12 +377,12 @@ namespace ORTS.Scripting.Api
         {
             get
             {
-                if (HostLocomotive.CruiseControl?.SpeedRegMode == CruiseControl.SpeedRegulatorMode.Auto) return HostLocomotive.CruiseControl.SetSpeedMpS;
+                if (Locomotive.CruiseControl?.SpeedRegMode == CruiseControl.SpeedRegulatorMode.Auto) return Locomotive.CruiseControl.SetSpeedMpS;
                 return null;
             }
             set
             {
-                if (HostLocomotive.CruiseControl != null) HostLocomotive.CruiseControl.ASCSetSpeedMpS = value;
+                if (Locomotive.CruiseControl != null) Locomotive.CruiseControl.ASCSetSpeedMpS = value;
             }
         }
         /// <summary>
@@ -392,11 +392,11 @@ namespace ORTS.Scripting.Api
         {
             get
             {
-                return HostLocomotive?.CruiseControl.ASCAccelerationMpSS ?? 0;
+                return Locomotive?.CruiseControl.ASCAccelerationMpSS ?? 0;
             }
             set
             {
-                if (HostLocomotive.CruiseControl != null) HostLocomotive.CruiseControl.ASCAccelerationMpSS = value;
+                if (Locomotive.CruiseControl != null) Locomotive.CruiseControl.ASCAccelerationMpSS = value;
             }
         }
         /// <summary>
@@ -578,19 +578,12 @@ namespace ORTS.Scripting.Api
 
 
         /// <summary>
-        /// DEPRECATED: Compatibility helper object for old scripts. Do not use, and remove from existing scripts!
-        /// Known existing script using this: TCS_Belgium_V1_M5Bdx.txt
-        /// </summary>
-        public Func<ScriptedTrainControlSystem.CompatibilityLocomotive> Locomotive;
-
-
-        /// <summary>
         /// Sends an event to the power supply
         /// </summary>
         /// <param name="evt">The event to send</param>
         public void SignalEventToPowerSupply(PowerSupplyEvent evt)
         {
-            HostLocomotive.LocomotivePowerSupply.HandleEventFromTcs(evt);
+            Locomotive.LocomotivePowerSupply.HandleEventFromTcs(evt);
         }
 
         /// <summary>
@@ -600,7 +593,7 @@ namespace ORTS.Scripting.Api
         /// <param name="id">Additional id for the event</param>
         public void SignalEventToPowerSupply(PowerSupplyEvent evt, int id)
         {
-            HostLocomotive.LocomotivePowerSupply.HandleEventFromTcs(evt, id);
+            Locomotive.LocomotivePowerSupply.HandleEventFromTcs(evt, id);
         }
 
         /// <summary>
@@ -610,7 +603,7 @@ namespace ORTS.Scripting.Api
         /// <param name="message">The message to send</param>
         public void SignalEventToPowerSupply(PowerSupplyEvent evt, string message)
         {
-            HostLocomotive.LocomotivePowerSupply.HandleEventFromTcs(evt, message);
+            Locomotive.LocomotivePowerSupply.HandleEventFromTcs(evt, message);
         }
 
         /// <summary>
