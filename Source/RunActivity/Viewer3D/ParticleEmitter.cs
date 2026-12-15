@@ -467,7 +467,7 @@ namespace Orts.Viewer3D
                         float particlespS = emitterEngine.ExhaustParticlesSmoothed.SmoothedValue;
                         float magnitude = emitterEngine.ExhaustMagnitudeSmoothed.SmoothedValue;
                         // Higher magnitudes give longer lifespan, but with diminishing returns (to prevent excessive particle clouds)
-                        float durationS = (float)Math.Sqrt(magnitude);
+                        float durationS = (float)Math.Sqrt(magnitude) + 0.5f;
                         Color color = new Color(
                             (byte)emitterEngine.ExhaustColorR.SmoothedValue,
                             (byte)emitterEngine.ExhaustColorG.SmoothedValue,
@@ -765,8 +765,8 @@ namespace Orts.Viewer3D
                         emitTimeS += deltaTimeS;
 
                         int nextFreeParticle = (FirstFreeParticle + 1) % EmitterData.MaxParticles;
-                        int vertex = FirstFreeParticle * VerticesPerParticle;
-                        int texture = Viewer.Random.Next(SpriteCount); // Randomizes particle texture to any texture on the sheet.
+                        int vertexIdx = FirstFreeParticle * VerticesPerParticle;
+                        int textureIdx = Viewer.Random.Next(SpriteCount); // Randomizes particle texture to any texture on the sheet.
 
                         Vector3 positionM = EmitterData.PositionM;
 
@@ -816,12 +816,12 @@ namespace Orts.Viewer3D
 
                         for (var j = 0; j < VerticesPerParticle; j++)
                         {
-                            Vertices[vertex + j].StartPosition_StartTime = new Vector4(positionM, emitTimeS);
-                            Vertices[vertex + j].InitialVelocity_EndTime = new Vector4(initialVelocityMpS, emitTimeS + durationS);
-                            Vertices[vertex + j].TargetVelocity_TargetTime = new Vector4(finalVelocityMpS, settlingS);
-                            Vertices[vertex + j].TileXY_Vertex_ID = new Vector4(WorldPosition.TileX, WorldPosition.TileZ, j, texture);
-                            Vertices[vertex + j].Size_Rotation = new Vector4(initialExpansion, EmitterData.ExpansionSpeed, initialRotRad, rotSpeedRadpS);
-                            Vertices[vertex + j].Color = emitColor;
+                            Vertices[vertexIdx + j].StartPosition_StartTime = new Vector4(positionM, emitTimeS);
+                            Vertices[vertexIdx + j].InitialVelocity_EndTime = new Vector4(initialVelocityMpS, emitTimeS + durationS);
+                            Vertices[vertexIdx + j].TargetVelocity_TargetTime = new Vector4(finalVelocityMpS, settlingS);
+                            Vertices[vertexIdx + j].TileXY_Vertex_ID = new Vector4(WorldPosition.TileX, WorldPosition.TileZ, j, textureIdx);
+                            Vertices[vertexIdx + j].Size_Rotation = new Vector4(initialExpansion, EmitterData.ExpansionSpeed, initialRotRad, rotSpeedRadpS);
+                            Vertices[vertexIdx + j].Color = emitColor;
                         }
 
                         FirstFreeParticle = nextFreeParticle;

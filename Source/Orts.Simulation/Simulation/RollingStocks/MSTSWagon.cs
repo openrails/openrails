@@ -179,11 +179,6 @@ namespace Orts.Simulation.RollingStocks
 
         public Axles LocomotiveAxles;
 
-        // Colours for smoke and steam effects
-        public Color ExhaustTransientColor = Color.Black;
-        public Color ExhaustDecelColor = new Color(Color.WhiteSmoke, 63);
-        public Color ExhaustSteadyColor = new Color(Color.Gray, 127);
-
         // Wagon steam leaks
         public float HeatingHoseParticleDurationS;
         public float HeatingHoseSteamVelocityMpS;
@@ -220,8 +215,7 @@ namespace Orts.Simulation.RollingStocks
         public bool HeatingBoilerSet = false;
 
         // Wagon Smoke
-        public float WagonSmokeDurationS;
-        float InitialWagonSmokeDurationS = 1.0f;
+        public float WagonSmokeDurationS = 1.0f;
         public float WagonSmokeVelocityMpS = 1.5f;
         public Color WagonSmokeSteadyColor = Color.Gray;
 
@@ -2203,7 +2197,7 @@ namespace Orts.Simulation.RollingStocks
 
             UpdateLocomotiveLoadPhysics(); // Updates the load physics characteristics of locomotives
 
-            UpdateSpecialEffects(elapsedClockSeconds); // Updates the wagon special effects
+            UpdateSpecialEffects(); // Updates the wagon special effects
 
             // Update Aux Tender Information
 
@@ -3526,36 +3520,33 @@ namespace Orts.Simulation.RollingStocks
             }
         }
 
-        private void UpdateSpecialEffects(float elapsedClockSeconds)
-        // This section updates the special effects
+        /// <summary>
+        /// Updates the output of all particle emitter values driven by the train simulation
+        /// </summary>
+        private void UpdateSpecialEffects()
         {
-
-            var LocomotiveParameters = Simulator.PlayerLocomotive as MSTSLocomotive;
-
-            if (LocomotiveParameters != null)
+            if (Simulator.PlayerLocomotive is MSTSLocomotive playerLocomotive)
             {
-
                 // if this is a heating steam boiler car then adjust steam pressure
                 // Don't turn steam heat on until pressure valve has been opened, water and fuel capacity also needs to be present, steam heating shouldn't already be present on diesel or steam locomotive
-                if (IsPlayerTrain && WagonSpecialType == MSTSWagon.WagonSpecialTypes.HeatingBoiler && !LocomotiveParameters.IsSteamHeatFitted && LocomotiveParameters.SteamHeatController.CurrentValue > 0.05 && CurrentCarSteamHeatBoilerWaterCapacityL > 0 && CurrentSteamHeatBoilerFuelCapacityL > 0 && !IsSteamHeatBoilerLockedOut)
+                if (IsPlayerTrain && WagonSpecialType == MSTSWagon.WagonSpecialTypes.HeatingBoiler && !playerLocomotive.IsSteamHeatFitted && playerLocomotive.SteamHeatController.CurrentValue > 0.05 && CurrentCarSteamHeatBoilerWaterCapacityL > 0 && CurrentSteamHeatBoilerFuelCapacityL > 0 && !IsSteamHeatBoilerLockedOut)
                 {
-                    //   LocomotiveParameters.CurrentSteamHeatPressurePSI = LocomotiveParameters.SteamHeatController.CurrentValue * 100;
-                    LocomotiveParameters.CurrentSteamHeatPressurePSI = 60.0f;
+                    playerLocomotive.CurrentSteamHeatPressurePSI = 60.0f;
                     Train.CarSteamHeatOn = true; // turn on steam effects on wagons
                 }
                 else if (IsPlayerTrain && WagonSpecialType == MSTSWagon.WagonSpecialTypes.HeatingBoiler)
                 {
-                    LocomotiveParameters.CurrentSteamHeatPressurePSI = 0.0f;
+                    playerLocomotive.CurrentSteamHeatPressurePSI = 0.0f;
                     Train.CarSteamHeatOn = false; // turn off steam effects on wagons
                     SteamHeatingBoilerOn = false;
                 }
 
                 // Turn on Heating steam boiler
-                if (Train.CarSteamHeatOn && LocomotiveParameters.SteamHeatController.CurrentValue > 0)
+                if (Train.CarSteamHeatOn && playerLocomotive.SteamHeatController.CurrentValue > 0)
                 {
                     // Turn heating boiler on 
-                    HeatingSteamBoilerDurationS = 1.0f * LocomotiveParameters.SteamHeatController.CurrentValue;
-                    HeatingSteamBoilerVolumeM3pS = 1.5f * LocomotiveParameters.SteamHeatController.CurrentValue;
+                    HeatingSteamBoilerDurationS = 1.0f * playerLocomotive.SteamHeatController.CurrentValue;
+                    HeatingSteamBoilerVolumeM3pS = 1.5f * playerLocomotive.SteamHeatController.CurrentValue;
                 }
                 else
                 {
@@ -3608,7 +3599,7 @@ namespace Orts.Simulation.RollingStocks
 
                 // Update Water Scoop Spray Information when scoop is down and filling from trough
 
-                bool ProcessWaterEffects = false; // Initialise test flag to see whether this wagon will have water sccop effects active
+                bool processWaterEffects = false; // Initialise test flag to see whether this wagon will have water scoop effects active
 
                 if (WagonType == WagonTypes.Tender || WagonType == WagonTypes.Engine)
                 {
@@ -3618,35 +3609,36 @@ namespace Orts.Simulation.RollingStocks
                         // Find the associated steam locomotive for this tender
                         if (TendersSteamLocomotive == null) FindTendersSteamLocomotive();
 
-                        if (TendersSteamLocomotive == LocomotiveParameters && TendersSteamLocomotive.HasWaterScoop)
+                        if (TendersSteamLocomotive == playerLocomotive && TendersSteamLocomotive.HasWaterScoop)
                         {
-                            ProcessWaterEffects = true; // Set flag if this tender is attached to player locomotive
+                            processWaterEffects = true; // Set flag if this tender is attached to player locomotive
                         }
 
                     }
-                    else if (Simulator.PlayerLocomotive == this && LocomotiveParameters.HasWaterScoop)
+                    else if (Simulator.PlayerLocomotive == this && playerLocomotive.HasWaterScoop)
                     {
-                        ProcessWaterEffects = true; // Allow water effects to be processed
+                        processWaterEffects = true; // Allow water effects to be processed
                     }
                     else
                     {
-                        ProcessWaterEffects = false; // Default off
+                        processWaterEffects = false; // Default off
                     }
 
                     // Tender Water overflow control
-                    if (LocomotiveParameters.RefillingFromTrough && ProcessWaterEffects)
+                    if (playerLocomotive.RefillingFromTrough && processWaterEffects)
                     {
-                        float SpeedRatio = AbsSpeedMpS / MpS.FromMpH(100); // Ratio to reduce water disturbance with speed - an arbitary value of 100mph has been chosen as the reference
-
                         // Turn tender water overflow on if water level is greater then 100% nominally and minimum water scoop speed is reached
-                        if (LocomotiveParameters.TenderWaterLevelFraction >= 0.9999 && AbsSpeedMpS > LocomotiveParameters.WaterScoopMinSpeedMpS)
+                        if (playerLocomotive.TenderWaterLevelFraction >= 0.9999f && AbsSpeedMpS > playerLocomotive.WaterScoopMinSpeedMpS)
                         {
-                            float InitialTenderWaterOverflowParticleDurationS = 1.25f;
-                            float InitialTenderWaterOverflowVelocityMpS = 50.0f;
+                            // Ratio to reduce water disturbance with speed - an arbitrary value of 100mph has been chosen as the reference
+                            float speedRatio = AbsSpeedMpS / MpS.FromMpH(100); 
+
+                            float initialTenderWaterOverflowParticleDurationS = 3.00f;
+                            float initialTenderWaterOverflowVelocityMpS = 50.0f;
 
                             // Turn tender water overflow on - changes due to speed of train
-                            TenderWaterOverflowParticleDurationS = InitialTenderWaterOverflowParticleDurationS * SpeedRatio;
-                            TenderWaterOverflowVelocityMpS = InitialTenderWaterOverflowVelocityMpS * SpeedRatio;
+                            TenderWaterOverflowParticleDurationS = initialTenderWaterOverflowParticleDurationS * speedRatio;
+                            TenderWaterOverflowVelocityMpS = initialTenderWaterOverflowVelocityMpS * speedRatio;
                         }
                     }
                     else
@@ -3657,55 +3649,50 @@ namespace Orts.Simulation.RollingStocks
                     }
 
                     // Water scoop spray effects control - always on when scoop over trough, regardless of whether above minimum speed or not
-                    if (ProcessWaterEffects && LocomotiveParameters.IsWaterScoopDown && IsOverTrough && AbsSpeedMpS > 0.1)
+                    if (processWaterEffects && playerLocomotive.IsWaterScoopDown && IsOverTrough && AbsSpeedMpS > 0.1)
                     {
-                        float SpeedRatio = AbsSpeedMpS / MpS.FromMpH(100); // Ratio to reduce water disturbance with speed - an arbitary value of 100mph has been chosen as the reference
-
-                        float InitialWaterScoopParticleDurationS = 1.25f;
-                        float InitialWaterScoopWaterVelocityMpS = 50.0f;
-
                         // Turn water scoop spray effects on
-                        if (AbsSpeedMpS <= MpS.FromMpH(10))
-                        {
-                            float SprayDecay = (MpS.FromMpH(25) / MpS.FromMpH(100)) / MpS.FromMpH(10); // Linear decay factor - based upon previous level starts @ a value @ 25mph
-                            SpeedRatio = (SprayDecay * AbsSpeedMpS) / MpS.FromMpH(100); // Decrease the water scoop spray effect to minimum level of visibility
-                            WaterScoopParticleDurationS = InitialWaterScoopParticleDurationS * SpeedRatio;
-                            WaterScoopWaterVelocityMpS = InitialWaterScoopWaterVelocityMpS * SpeedRatio;
 
-                        }
-                        // Below 25mph effect does not vary, above 25mph effect varies according to speed
-                        else if (AbsSpeedMpS < MpS.FromMpH(25) && AbsSpeedMpS > MpS.FromMpH(10))
+                        // Ratio to reduce water disturbance with speed - an arbitrary value of 100mph has been chosen as the reference
+                        float speedRatio; 
+
+                        if (AbsSpeedMpS <= MpS.FromMpH(10)) // Below 10 mph effect quickly ramps up to a visible minimum
                         {
-                            SpeedRatio = MpS.FromMpH(25) / MpS.FromMpH(100); // Hold the water scoop spray effect to a minimum level of visibility
-                            WaterScoopParticleDurationS = InitialWaterScoopParticleDurationS * SpeedRatio;
-                            WaterScoopWaterVelocityMpS = InitialWaterScoopWaterVelocityMpS * SpeedRatio;
+                            speedRatio = (AbsSpeedMpS / MpS.FromMpH(10)) * (25.0f / 100.0f);
                         }
-                        else
+                        else if (AbsSpeedMpS <= MpS.FromMpH(25)) // Between 10mph and 25mph effect does not vary
                         {
-                            // Allow water sccop spray effect to vary with speed
-                            WaterScoopParticleDurationS = InitialWaterScoopParticleDurationS * SpeedRatio;
-                            WaterScoopWaterVelocityMpS = InitialWaterScoopWaterVelocityMpS * SpeedRatio;
+                            speedRatio = 25.0f / 100.0f;
                         }
+                        else // Above 25mph, allow water scoop spray effect to vary with speed
+                        {
+                            speedRatio = AbsSpeedMpS / MpS.FromMpH(100);
+                        }
+
+                        float initialWaterScoopParticleDurationS = 3.0f;
+                        float initialWaterScoopWaterVelocityMpS = 50.0f;
+
+                        WaterScoopParticleDurationS = initialWaterScoopParticleDurationS * speedRatio;
+                        WaterScoopWaterVelocityMpS = initialWaterScoopWaterVelocityMpS * speedRatio;
                     }
                     else
                     {
                         // Turn water scoop spray effects off 
                         WaterScoopParticleDurationS = 0.0f;
                         WaterScoopWaterVelocityMpS = 0.0f;
-
                     }
 
                     // Update Steam Brake leaks Information
-                    if (LocomotiveParameters.EngineBrakeFitted && LocomotiveParameters.SteamEngineBrakeFitted && (WagonType == WagonTypes.Tender || WagonType == WagonTypes.Engine))
+                    if (playerLocomotive.EngineBrakeFitted && playerLocomotive.SteamEngineBrakeFitted && (WagonType == WagonTypes.Tender || WagonType == WagonTypes.Engine))
                     {
                         // Find the steam leakage rate based upon valve opening and current boiler pressure
-                        float SteamBrakeLeakRate = LocomotiveParameters.EngineBrakeController.CurrentValue * (LocomotiveParameters.BoilerPressurePSI / LocomotiveParameters.MaxBoilerPressurePSI);
+                        float steamBrakeLeakRate = playerLocomotive.EngineBrakeController.CurrentValue * (playerLocomotive.BoilerPressurePSI / playerLocomotive.MaxBoilerPressurePSI);
 
-                        if (Simulator.PlayerLocomotive == this && LocomotiveParameters.EngineBrakeController.CurrentValue > 0)
+                        if (Simulator.PlayerLocomotive == this && playerLocomotive.EngineBrakeController.CurrentValue > 0)
                         {
                             // Turn steam brake leaks on 
                             SteamBrakeLeaksDurationS = 0.75f;
-                            SteamBrakeLeaksVelocityMpS = 3.0f * SteamBrakeLeakRate;
+                            SteamBrakeLeaksVelocityMpS = 3.0f * steamBrakeLeakRate;
                         }
                         else
                         {
@@ -3720,11 +3707,11 @@ namespace Orts.Simulation.RollingStocks
                             if (TendersSteamLocomotive == null) FindTendersSteamLocomotive();
 
                             // Turn steam brake effect on or off
-                            if (TendersSteamLocomotive == LocomotiveParameters && LocomotiveParameters.EngineBrakeController.CurrentValue > 0)
+                            if (TendersSteamLocomotive == playerLocomotive && playerLocomotive.EngineBrakeController.CurrentValue > 0)
                             {
                                 // Turn steam brake leaks on 
                                 SteamBrakeLeaksDurationS = 0.75f;
-                                SteamBrakeLeaksVelocityMpS = 3.0f * SteamBrakeLeakRate;
+                                SteamBrakeLeaksVelocityMpS = 3.0f * steamBrakeLeakRate;
                             }
                             else
                             {
@@ -3736,8 +3723,6 @@ namespace Orts.Simulation.RollingStocks
                     }
                 }
             }
-
-            WagonSmokeDurationS = InitialWagonSmokeDurationS;
         }
 
         public override void SignalEvent(Event evt)

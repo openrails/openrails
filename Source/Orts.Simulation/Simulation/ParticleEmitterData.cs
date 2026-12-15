@@ -83,7 +83,7 @@ namespace Orts.Simulation
         public Vector3 InitialDirection; // Unitless value, particle initial speed is multiplied by this to get particle initial velocity
         public Vector3 InitialDirectionVariation = new Vector3(0.1f); // Randomization of initial velocity is relative to initial speed
 
-        public Vector3 FinalVelocityMpS = Vector3.Zero;
+        public Vector3 FinalVelocityMpS = Vector3.Up * 0.5f;
         public Vector3 FinalVelocityVariationMpS = new Vector3(0.75f);
 
         public float NozzleDiameterM = 0.1f;
@@ -93,7 +93,7 @@ namespace Orts.Simulation
         public float SpeedFactor = 1.0f;
         public float LifetimeFactor = 1.0f;
         public float LifetimeVariationFactor = 0.5f;
-        public float SettlingFactor = 1.0f;
+        public float SettlingFactor = 2.0f;
         public float SettlingVariationFactor = 0.1f;
         public float ExpansionSpeed = 4.0f;
         public float InitialExpansionFactor = 1.0f;
@@ -104,7 +104,7 @@ namespace Orts.Simulation
         public int MaxParticles = 2048;
 
         public float Opacity = 1.0f;
-        public string Graphic;
+        public string Graphic = "smokemain.ace"; // Steam texture by default
         public int AtlasHorizontalTiles = 4;
         public int AtlasVerticalTiles = 4;
         public Color Color = Color.White;
@@ -173,7 +173,22 @@ namespace Orts.Simulation
         public static ParticleEmitterData NewDieselParticleEmitterData(ParticleEmitterTypes type) => new(type)
         {
             // Variables are only set at creation, may be overwritten during parsing
-            Graphic = "dieselsmoke.ace"
+            Graphic = "dieselsmoke.ace",
+            Color = Color.Black
+        };
+
+        /// <summary>
+        /// Creates a new particle emitter data object of the given type,
+        /// using the given data index,
+        /// with the default texture set to the diesel smoke texture.
+        /// </summary>
+        public static IndexableParticleEmitterData NewDieselParticleEmitterData(ParticleEmitterTypes type, int index) => new(type, index)
+        {
+            // Variables are only set at creation, may be overwritten during parsing
+            Graphic = "dieselsmoke.ace",
+            Color = Color.Black,
+            // Make effects from diesel engines a bit more chaotic and spread out
+            InitialDirectionVariation = new Vector3(0.25f)
         };
 
         /// <summary>
@@ -182,8 +197,27 @@ namespace Orts.Simulation
         /// </summary>
         public static ParticleEmitterData NewSteamParticleEmitterData(ParticleEmitterTypes type) => new(type)
         {
-            // Variables are only set at creation, may be overwritten during parsing
-            Graphic = "smokemain.ace"
+            // Use standard default values
+        };
+
+        /// <summary>
+        /// Creates a new particle emitter data object of the given type,
+        /// using the given data index,
+        /// with the default texture set to the steam texture.
+        /// </summary>
+        public static IndexableParticleEmitterData NewSteamParticleEmitterData(ParticleEmitterTypes type, int index) => new(type, index)
+        {
+            // Use standard default values
+        };
+
+        /// <summary>
+        /// Creates a new particle emitter data object of the given type,
+        /// using the two given data indices,
+        /// with the default texture set to the steam texture.
+        /// </summary>
+        public static Indexable2DParticleEmitterData NewSteamParticleEmitterData(ParticleEmitterTypes type, int index1, int index2) => new(type, index1, index2)
+        {
+            // Use standard default values
         };
 
         /// <summary>
@@ -195,59 +229,13 @@ namespace Orts.Simulation
         public static ParticleEmitterData NewSteamStackParticleEmitterData(ParticleEmitterTypes type) => new(type)
         {
             // Variables are only set at creation, may be overwritten during parsing
-            Graphic = "smokemain.ace",
-            // Steam exhaust effects are generally very intense and need to be reduced to appear as desired
-            RateFactor = 0.1f,
+            // Steam exhaust effects are generally very intense,
+            // default settings are configured to give the illusion of voluminous steam without excessive lag
+            RateFactor = 0.2f,
             SpeedFactor = 0.5f,
-        };
-
-        /// <summary>
-        /// Creates a new particle emitter data object of the given type,
-        /// with the default texture set to the steam texture and default,
-        /// and default settings adjusted to be suitable for effects that
-        /// represent water.
-        /// </summary>
-        public static ParticleEmitterData NewWaterParticleEmitterData(ParticleEmitterTypes type) => new(type)
-        {
-            // Variables are only set at creation, may be overwritten during parsing
-            Graphic = "smokemain.ace",
-            // Water should appear blue and should fall under gravity
-            Color = Color.LightBlue,
-            FinalVelocityMpS = Vector3.Down * 2.0f,
-            RateFactor = 0.5f
-        };
-
-        /// <summary>
-        /// Creates a new particle emitter data object of the given type,
-        /// using the given data index,
-        /// with the default texture set to the diesel smoke texture.
-        /// </summary>
-        public static IndexableParticleEmitterData NewDieselParticleEmitterData(ParticleEmitterTypes type, int index) => new(type, index)
-        {
-            // Variables are only set at creation, may be overwritten during parsing
-            Graphic = "dieselsmoke.ace"
-        };
-
-        /// <summary>
-        /// Creates a new particle emitter data object of the given type,
-        /// using the given data index,
-        /// with the default texture set to the steam texture.
-        /// </summary>
-        public static IndexableParticleEmitterData NewSteamParticleEmitterData(ParticleEmitterTypes type, int index) => new(type, index)
-        {
-            // Variables are only set at creation, may be overwritten during parsing
-            Graphic = "smokemain.ace"
-        };
-
-        /// <summary>
-        /// Creates a new particle emitter data object of the given type,
-        /// using the two given data indices,
-        /// with the default texture set to the steam texture.
-        /// </summary>
-        public static Indexable2DParticleEmitterData NewSteamParticleEmitterData(ParticleEmitterTypes type, int index1, int index2) => new(type, index1, index2)
-        {
-            // Variables are only set at creation, may be overwritten during parsing
-            Graphic = "smokemain.ace"
+            SettlingFactor = 1.0f,
+            InitialExpansionFactor = 2.0f,
+            ExpansionSpeed = 0.5f
         };
 
         /// <summary>
@@ -260,10 +248,45 @@ namespace Orts.Simulation
         public static Indexable2DParticleEmitterData NewSteamStackParticleEmitterData(ParticleEmitterTypes type, int index1, int index2) => new(type, index1, index2)
         {
             // Variables are only set at creation, may be overwritten during parsing
-            Graphic = "smokemain.ace",
-            // Steam exhaust effects are generally very intense and need to be reduced to appear as desired
-            RateFactor = 0.1f,
+            // Steam exhaust effects are generally very intense,
+            // default settings are configured to give the illusion of voluminous steam without excessive lag
+            RateFactor = 0.2f,
             SpeedFactor = 0.5f,
+            SettlingFactor = 1.0f,
+            InitialExpansionFactor = 2.0f,
+            ExpansionSpeed = 0.5f
+        };
+
+        /// <summary>
+        /// Creates a new particle emitter data object of the given type,
+        /// with the default texture set to the steam texture and default,
+        /// and default settings adjusted to be suitable for effects that
+        /// represent water.
+        /// </summary>
+        public static ParticleEmitterData NewWaterParticleEmitterData(ParticleEmitterTypes type) => new(type)
+        {
+            // Variables are only set at creation, may be overwritten during parsing
+            // Water should appear blue and should fall under gravity
+            Color = Color.LightBlue,
+            FinalVelocityMpS = Vector3.Down * 2.0f,
+            RateFactor = 0.5f,
+            SettlingFactor = 4.0f,
+            WindEffect = 0.5f,
+            ExpansionSpeed = 1.0f
+        };
+
+        /// <summary>
+        /// Creates a new particle emitter data object of the given type,
+        /// using the two given data indices,
+        /// with the default texture set to the steam texture,
+        /// and default settings adjusted to be suitable for effects
+        /// that represent steam from a steam locomotive's cylinder cocks.
+        /// </summary>
+        public static Indexable2DParticleEmitterData NewSteamCylinderCockEmitterData(ParticleEmitterTypes type, int index1, int index2) => new(type, index1, index2)
+        {
+            // Variables are only set at creation, may be overwritten during parsing
+            // Cylinder cocks are generally close to the ground, and should not be blown around much by wind
+            WindEffect = 0.1f
         };
 
         /// <summary>
@@ -317,11 +340,11 @@ namespace Orts.Simulation
                     cylinderCockCylinderIndex--;
 
                     if (cylinderValveIndex == 0) // Both cylinder cocks
-                        return NewSteamParticleEmitterData(ParticleEmitterTypes.CylinderCocks, cylinderCockEngineIndex, cylinderCockCylinderIndex);
+                        return NewSteamCylinderCockEmitterData(ParticleEmitterTypes.CylinderCocks, cylinderCockEngineIndex, cylinderCockCylinderIndex);
                     else if (cylinderValveIndex == 1) // Front cylinder cock only
-                        return NewSteamParticleEmitterData(ParticleEmitterTypes.FrontCylinderCock, cylinderCockEngineIndex, cylinderCockCylinderIndex);
+                        return NewSteamCylinderCockEmitterData(ParticleEmitterTypes.FrontCylinderCock, cylinderCockEngineIndex, cylinderCockCylinderIndex);
                     else // Rear cylinder cock only
-                        return NewSteamParticleEmitterData(ParticleEmitterTypes.RearCylinderCock, cylinderCockEngineIndex, cylinderCockCylinderIndex);
+                        return NewSteamCylinderCockEmitterData(ParticleEmitterTypes.RearCylinderCock, cylinderCockEngineIndex, cylinderCockCylinderIndex);
 
                 case string s when s.StartsWith("boostercylindersteamexhaust") && s.EndsWith("fx"): // Values in the format "BoosterCylinderSteamExhaustZFX" are accepted, where Z is the cylinder number
                     // Determine which cylinder this emitter is using based on structure of the text
@@ -342,11 +365,11 @@ namespace Orts.Simulation
 
                     // Note: An engine index of -1 is passed to the emitter data, this will be set to the index of the booster engine during initialization
                     if (boosterValveIndex == 0) // Both cylinder cocks
-                        return NewSteamParticleEmitterData(ParticleEmitterTypes.BoosterCylinderCocks, -1, boosterCylinderCockCylinderIndex);
+                        return NewSteamCylinderCockEmitterData(ParticleEmitterTypes.BoosterCylinderCocks, -1, boosterCylinderCockCylinderIndex);
                     else if (boosterValveIndex == 1) // Front cylinder cock only
-                        return NewSteamParticleEmitterData(ParticleEmitterTypes.FrontBoosterCylinderCock, -1, boosterCylinderCockCylinderIndex);
+                        return NewSteamCylinderCockEmitterData(ParticleEmitterTypes.FrontBoosterCylinderCock, -1, boosterCylinderCockCylinderIndex);
                     else // Rear cylinder cock only
-                        return NewSteamParticleEmitterData(ParticleEmitterTypes.RearBoosterCylinderCock, -1, boosterCylinderCockCylinderIndex);
+                        return NewSteamCylinderCockEmitterData(ParticleEmitterTypes.RearBoosterCylinderCock, -1, boosterCylinderCockCylinderIndex);
 
                 case "sandersteamexhaustforwardfx": return NewSteamParticleEmitterData(ParticleEmitterTypes.SanderSteamExhaustForward);
                 case "sandersteamexhaustreversefx": return NewSteamParticleEmitterData(ParticleEmitterTypes.SanderSteamExhaustReverse);

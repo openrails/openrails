@@ -3406,7 +3406,7 @@ namespace Orts.Simulation.RollingStocks
                 float exhaustDutyCycle = ((1 - SteamEngines[i].CylinderExhaustOpenFactor) + (1 - SteamEngines[i].CylinderCompressionCloseFactor));
 
                 float rotationTime;
-                if (isBooster)
+                if (isBooster && !BoosterGearsEngaged)
                     rotationTime = 60.0f / BoosterEngineSpeedRpM;
                 else
                     rotationTime = 1.0f / SteamEngines[i].DriveWheelRevRpS;
@@ -3593,11 +3593,18 @@ namespace Orts.Simulation.RollingStocks
 
             float throttle = ThrottlePercent > 0 ? ThrottlePercent / 10f : 0f;
 
+            // Add the steam exhaust from each steam engine to the stack exhaust to synchronize cylinder exhaust and stack emitters
             float cylinderExhaustFlowM3pS = 0;
+            for (int i = 0; i < CylinderSteamExhaustSteamVolumeM3pS.GetLength(0); i++)
+            {
+                float engineExhaust = 0;
+                for (int j = 0; j < CylinderSteamExhaustSteamVolumeM3pS.GetLength(1); j++)
+                    if (CylinderSteamExhaustSteamVolumeM3pS[i, j] > engineExhaust)
+                        engineExhaust = CylinderSteamExhaustSteamVolumeM3pS[i, j];
 
-            foreach (float exhaust in CylinderSteamExhaustSteamVolumeM3pS)
+                cylinderExhaustFlowM3pS += engineExhaust;
+            }
 
-            cylinderExhaustFlowM3pS += exhaust;
             StackSteamVolumeM3pS = Kg.FromLb(BlowerSteamUsageLBpS + RadiationSteamLossLBpS + CompSteamUsageLBpS + GeneratorSteamUsageLBpS) *
                 SaturatedSteam10BarSpecificVolM3pKG + cylinderExhaustFlowM3pS;
             StackParticleDurationS = throttle + FireRatio;

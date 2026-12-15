@@ -57,21 +57,22 @@ sampler ParticleSamp = sampler_state
 
 struct VERTEX_INPUT
 {
-	float4 StartPosition_StartTime : POSITION0;
-	float4 InitialVelocity_EndTime : POSITION1;
-	float4 TargetVelocity_TargetTime : POSITION2;
-	float4 TileXY_Vertex_ID : POSITION3;
-    float4 Expansion_Rotation : POSITION4;
-	float4 Color : POSITION5;
+	float4 StartPosition_StartTime : POSITION0;     // First 3 values (x, y, z) are initial position, fourth value (w) is spawning time
+	float4 InitialVelocity_EndTime : POSITION1;     // First 3 values (x, y, z) are initial velocity, fourth value (w) is expiry time
+	float4 TargetVelocity_TargetTime : POSITION2;   // First 3 values (x, y, z) are final velocity, fourth value (w) is time to reach final velocity
+	float4 TileXY_Vertex_ID : POSITION3;            // First 2 values (x, y) are world tile indicies of the initial position, third value (z) is the vertex index, fourth value (w) is the texture sheet index
+    float4 Expansion_Rotation : POSITION4;          // First value (x) is initial particle expansion, second value (y) is constant rate of expansion, third value (z) is initial rotation, fourth value (w) is constant rotation speed
+	float4 Color : POSITION5;                       // Self explanatory, full RGBA color value
 };
 
 ////////////////////    V E R T E X   O U T P U T S    /////////////////////////
 
 struct VERTEX_OUTPUT
 {
-	float4 Position	: POSITION;
+	float4 Position	: POSITION;     
 	float2 TexCoord : TEXCOORD0;
 	float4 Color : TEXCOORD1;
+    float2 StartEndTime : TEXCOORD2;
 };
 
 struct PIXEL_INPUT
@@ -143,6 +144,8 @@ VERTEX_OUTPUT VSParticles(in VERTEX_INPUT In)
 	
 	Out.Position = mul(float4(In.StartPosition_StartTime.xyz, 1), worldViewProjection);
 	
+    Out.StartEndTime = float2(In.StartPosition_StartTime.w, In.InitialVelocity_EndTime.w);
+
 	Out.TexCoord = texCoords[vertIdx];
 	float texAtlasPosition = In.TileXY_Vertex_ID.w;
 	int atlasX = texAtlasPosition % texAtlasSize.x;
@@ -188,8 +191,10 @@ void _PSApplyDay2Night(inout float3 Color)
 
 float4 PSParticles(in VERTEX_OUTPUT In) : COLOR0
 {
-    // Don't render any pixel if calculated alpha is greater than 1 (indicates particle spawned too soon)
-    clip(1 - In.Color.a);
+    // Don't render any pixel if the start time has not been reached yet
+    clip(currentTime - In.StartEndTime.x);
+    // Don't render any pixel if beyond the end time
+    clip(In.StartEndTime.y - currentTime);
 	
 	float4 tex = tex2D(ParticleSamp, In.TexCoord);
 	tex.rgb *= In.Color.rgb;

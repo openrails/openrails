@@ -1778,21 +1778,21 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerSupplies
 
             if (ExhaustSteadyColor == Color.Transparent)
             {
-                ExhaustSteadyColor = Locomotive.ExhaustSteadyColor;
+                ExhaustSteadyColor = new Color(Color.Gray, 191);
                 if (DieselEngineConfigured && Locomotive.Simulator.Settings.VerboseConfigurationMessages)
                     Trace.TraceInformation("ExhaustColor not found in Diesel Engine Config, set to default value = {0}", ExhaustSteadyColor);
             }
 
             if (ExhaustTransientColor == Color.Transparent)
             {
-                ExhaustTransientColor = Locomotive.ExhaustTransientColor;
+                ExhaustTransientColor = Color.Black;
                 if (DieselEngineConfigured && Locomotive.Simulator.Settings.VerboseConfigurationMessages)
                     Trace.TraceInformation("ExhaustTransientColor not found in Diesel Engine Config, set to default value = {0}", ExhaustTransientColor);
             }
 
             if (ExhaustDecelColor == Color.Transparent)
             {
-                ExhaustDecelColor = Locomotive.ExhaustDecelColor;
+                ExhaustDecelColor = new Color(Color.WhiteSmoke, 127);
                 if (DieselEngineConfigured && Locomotive.Simulator.Settings.VerboseConfigurationMessages)
                     Trace.TraceInformation("ExhaustDecelColor not found in Diesel Engine Config, set to default value = {0}", ExhaustDecelColor);
             }
