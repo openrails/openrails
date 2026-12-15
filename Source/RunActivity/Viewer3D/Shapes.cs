@@ -1646,6 +1646,9 @@ namespace Orts.Viewer3D
 
         public virtual void Animate(int iMatrix, float key, Matrix[] animatedMatrices)
         {
+            if (!(Animations?.FirstOrDefault()?.anim_nodes?.ElementAtOrDefault(iMatrix)?.controllers?.Count > 0))
+                return;
+
             // Start with the intial pose in the shape file.
             var xnaPose = Matrices[iMatrix];
 
