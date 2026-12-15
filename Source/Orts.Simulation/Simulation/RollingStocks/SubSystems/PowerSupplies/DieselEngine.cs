@@ -1026,8 +1026,8 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerSupplies
                     case "providesetspower": ProvidesETS = stf.ReadBoolBlock(true); break;
                     case "idleexhaust": InitialExhaust = stf.ReadFloatBlock(STFReader.UNITS.None, 0); break;
                     case "maxexhaust": MaxExhaust = stf.ReadFloatBlock(STFReader.UNITS.None, 0); break;
-                    case "idleexhaustmagnitude": InitialMagnitude = stf.ReadFloatBlock(STFReader.UNITS.Time, 0); break;
-                    case "maxexhaustmagnitude": MaxMagnitude = stf.ReadFloatBlock(STFReader.UNITS.Time, 0); break;
+                    case "idleexhaustmagnitude": InitialMagnitude = stf.ReadFloatBlock(STFReader.UNITS.None, 0); break;
+                    case "maxexhaustmagnitude": MaxMagnitude = stf.ReadFloatBlock(STFReader.UNITS.None, 0); break;
                     case "exhaustdynamics": ExhaustAccelIncrease = stf.ReadFloatBlock(STFReader.UNITS.None, 0); break;
                     case "exhaustdynamicsdown": ExhaustDecelReduction = stf.ReadFloatBlock(STFReader.UNITS.None, null); break;
                     case "exhaustcolour":
