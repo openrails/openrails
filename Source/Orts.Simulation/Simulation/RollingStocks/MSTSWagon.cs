@@ -1686,9 +1686,9 @@ namespace Orts.Simulation.RollingStocks
                                 PowerSupply = new ScriptedPowerVanPowerSupply(this);
                             }
                             else
-                    {
-                        PowerSupply = new ScriptedPassengerCarPowerSupply(this);
-                    }
+                            {
+                                PowerSupply = new ScriptedPassengerCarPowerSupply(this);
+                            }
                         }
                         PowerSupply?.Parse(lowercasetoken, stf);
                     }
