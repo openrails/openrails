@@ -35,6 +35,11 @@ namespace GNU.Gettext.Msgfmt
 		public bool Verbose { get; set; }
 		public bool ShowUsage { get; set; }
 		public bool DebugMode { get; set; }
+		/// <summary>
+		/// Batch mode (--update-dir): root folder containing one subfolder per resource
+		/// base name, each with one &lt;locale&gt;.po file per language.
+		/// </summary>
+		public string UpdateDir { get; set; }
 		public bool HasNamespace
 		{
 			get { return !String.IsNullOrEmpty(BaseName); }
@@ -60,7 +65,8 @@ namespace GNU.Gettext.Msgfmt
 					new LongOpt("compiler-name", Argument.Required, null, '5'),
 					new LongOpt("debug", Argument.No, null, 4),
 					new LongOpt("check-format", Argument.No, null, 2),
-					new LongOpt("csharp-resources", Argument.No, null, 3)
+					new LongOpt("csharp-resources", Argument.No, null, 3),
+					new LongOpt("update-dir", Argument.Required, null, 6)
 				};
 				return lopts;
 			}
@@ -87,6 +93,8 @@ namespace GNU.Gettext.Msgfmt
                 PrintUsage();
 				return 0;
 			}
+			if (!String.IsNullOrEmpty(options.UpdateDir))
+				return RunUpdateDir(options);
 			if (!AnalyseOptions(options, out message))
 			{
 				Console.WriteLine(message.ToString());
@@ -149,6 +157,9 @@ namespace GNU.Gettext.Msgfmt
 				case 4:
 					options.DebugMode = true;
 					Trace.WriteLine("Debug mode is ON");
+					break;
+				case 6:
+					options.UpdateDir = getopt.Optarg;
 					break;
                 case '5':
                     options.CompilerName = getopt.Optarg;
@@ -276,6 +287,94 @@ namespace GNU.Gettext.Msgfmt
             return true;
         }
 
+		/// <summary>
+		/// Batch mode: compiles every &lt;UpdateDir&gt;\&lt;BaseName&gt;\&lt;locale&gt;.po file into
+		/// &lt;OutDir&gt;\&lt;locale&gt;\&lt;BaseName&gt;.Messages.resources.dll, in a single process and in
+		/// parallel. Same result as running the tool once per .po file, much faster on .NET,
+		/// where starting the runtime and the Roslyn compiler dominates the cost of each run.
+		/// </summary>
+		/// <returns>0 if all files were compiled, 1 otherwise.</returns>
+		public static int RunUpdateDir(Options options)
+		{
+			if (!Directory.Exists(options.UpdateDir))
+			{
+				Console.WriteLine("Directory {0} not found", options.UpdateDir);
+				return 1;
+			}
+			if (String.IsNullOrEmpty(options.OutDir))
+			{
+				Console.WriteLine("Output directory name required (-d)");
+				return 1;
+			}
+
+			List<KeyValuePair<string, string>> jobs = new List<KeyValuePair<string, string>>(); // base name, .po path
+			foreach (string dir in Directory.GetDirectories(options.UpdateDir))
+			{
+				string baseName = Path.GetFileName(dir);
+				foreach (string po in Directory.GetFiles(dir, "*.po"))
+					jobs.Add(new KeyValuePair<string, string>(baseName, po));
+			}
+			jobs.Sort((a, b) => String.Compare(a.Value, b.Value, StringComparison.OrdinalIgnoreCase));
+
+			Stopwatch watch = Stopwatch.StartNew();
+			object consoleLock = new object();
+			List<string> errors = new List<string>();
+			int done = 0;
+
+			System.Threading.Tasks.Parallel.ForEach(jobs,
+				new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount },
+				job =>
+				{
+					string locale = Path.GetFileNameWithoutExtension(job.Value);
+					string name = String.Format("{0}{1}{2}.po", job.Key, Path.DirectorySeparatorChar, locale);
+					string error = null;
+					try
+					{
+						Options jobOptions = new Options
+						{
+							Mode = Mode.SateliteAssembly,
+							BaseName = job.Key,
+							OutDir = options.OutDir,
+							LibDir = options.LibDir,
+							LocaleStr = locale,
+							Locale = new CultureInfo(locale),
+							CheckFormat = options.CheckFormat,
+							Verbose = options.Verbose,
+							DebugMode = options.DebugMode,
+						};
+						jobOptions.InputFiles.Add(job.Value);
+						new AssemblyGen(jobOptions).Run();
+					}
+					catch (Exception ex)
+					{
+						error = ex.Message;
+					}
+					lock (consoleLock)
+					{
+						done++;
+						if (error == null)
+							Console.WriteLine("[{0}/{1}] {2}: Generated OK", done, jobs.Count, name);
+						else
+						{
+							Console.WriteLine("[{0}/{1}] {2}: Error during execution: {3}", done, jobs.Count, name, error);
+							errors.Add(String.Format("{0}: {1}", name, error));
+						}
+					}
+				});
+
+			Console.WriteLine();
+			Console.WriteLine("{0} of {1} files compiled in {2:0.0} s", jobs.Count - errors.Count, jobs.Count, watch.Elapsed.TotalSeconds);
+			if (errors.Count > 0)
+			{
+				errors.Sort(StringComparer.OrdinalIgnoreCase);
+				Console.WriteLine("Failed:");
+				foreach (string e in errors)
+					Console.WriteLine("  " + e);
+				return 1;
+			}
+			return 0;
+		}
+
         private static void PrintUsage()
         {
             Console.WriteLine("Msgfmt (Gettext.NET tools)");
@@ -298,6 +397,9 @@ namespace GNU.Gettext.Msgfmt
             	"                                       On Windows you should check if compiler directory is in PATH environment variable\n\n" +
             	"   --check-format                      Verify C# format strings and raise error if invalid format is detected\n\n" +
             	"   --csharp-resources                  Convert a PO file to a .resources file instead of satellite assembly\n\n" +
+            	"   --update-dir=directory              Batch mode: compile every directory\\<base name>\\<locale>.po file\n" +
+            	"                                       into satellite assemblies under -d, in one run and in parallel.\n" +
+            	"                                       No input files, -r or -l are needed\n\n" +
             	"   -v, --verbose                       Verbose output\n\n" +
             	"   -h, --help                          Display this help and exit",
 				GettextResourceManager.ResourceNameSuffix
