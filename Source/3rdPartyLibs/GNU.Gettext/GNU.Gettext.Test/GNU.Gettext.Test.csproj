@@ -1,111 +1,37 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<Project DefaultTargets="Build" ToolsVersion="12.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProductVersion>10.0.0</ProductVersion>
-    <SchemaVersion>2.0</SchemaVersion>
-    <ProjectGuid>{40A18DF7-3926-4AC4-8726-581F5C39082D}</ProjectGuid>
-    <OutputType>Exe</OutputType>
+    <!-- -windows + WinForms: ObjectPropertiesStoreTest uses GNU.Gettext.WinForms -->
+    <TargetFramework>net6.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
     <RootNamespace>GNU.Gettext.Test</RootNamespace>
     <AssemblyName>GNU.Gettext.Test</AssemblyName>
-    <StartupObject>GNU.Gettext.Test.MainClass</StartupObject>
-    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
-    <TargetFrameworkProfile />
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-    <DebugSymbols>true</DebugSymbols>
-    <DebugType>full</DebugType>
-    <Optimize>false</Optimize>
-    <OutputPath>bin\Debug</OutputPath>
-    <DefineConstants>DEBUG;</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-    <ConsolePause>false</ConsolePause>
-    <Prefer32Bit>false</Prefer32Bit>
     <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <IsPublishable>False</IsPublishable>
+    <!-- Keep the local bin\<Configuration> folder: the tests use paths relative to it
+         (e.g. ../../../Examples.Hello/po/fr.po), overriding Directory.Build.props (..\Program) -->
+    <OutputPath>bin\$(Configuration)\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <Platforms>AnyCPU</Platforms>
   </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-    <DebugType>none</DebugType>
-    <Optimize>false</Optimize>
-    <OutputPath>bin\Release</OutputPath>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-    <ConsolePause>false</ConsolePause>
-    <Prefer32Bit>false</Prefer32Bit>
-  </PropertyGroup>
   <ItemGroup>
-    <Reference Include="nunit.core, Version=2.6.4.14350, Culture=neutral, PublicKeyToken=96d09a1eb7f44a77, processorArchitecture=MSIL">
-      <HintPath>..\packages\NUnitTestAdapter.WithFramework.2.0.0\lib\nunit.core.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="nunit.core.interfaces, Version=2.6.4.14350, Culture=neutral, PublicKeyToken=96d09a1eb7f44a77, processorArchitecture=MSIL">
-      <HintPath>..\packages\NUnitTestAdapter.WithFramework.2.0.0\lib\nunit.core.interfaces.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="nunit.framework, Version=2.6.4.14350, Culture=neutral, PublicKeyToken=96d09a1eb7f44a77, processorArchitecture=MSIL">
-      <HintPath>..\packages\NUnitTestAdapter.WithFramework.2.0.0\lib\nunit.framework.dll</HintPath>
-    </Reference>
-    <Reference Include="nunit.util, Version=2.6.4.14350, Culture=neutral, PublicKeyToken=96d09a1eb7f44a77, processorArchitecture=MSIL">
-      <HintPath>..\packages\NUnitTestAdapter.WithFramework.2.0.0\lib\nunit.util.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="NUnit.VisualStudio.TestAdapter, Version=2.0.0.0, Culture=neutral, PublicKeyToken=4cb40d35494691ac, processorArchitecture=MSIL">
-      <HintPath>..\packages\NUnitTestAdapter.WithFramework.2.0.0\lib\NUnit.VisualStudio.TestAdapter.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="System" />
-    <Reference Include="System.Windows.Forms" />
+    <!-- NUnit 3 replaces the NUnit 2.6.4 copy in ..\packages (not usable on .NET 6) -->
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.4.1" />
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.5.0" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="GettextResourceManagerTest.cs" />
-    <Compile Include="CatalogTest.cs" />
-    <Compile Include="MsgfmtTest.cs" />
-    <Compile Include="GetoptTest.cs" />
-    <Compile Include="Program.cs" />
-    <Compile Include="XgettextTest.cs" />
-    <Compile Include="PluralFormsTest.cs" />
-    <Compile Include="UtilsTest.cs" />
-    <Compile Include="FormatValidatorTest.cs" />
-    <Compile Include="ObjectPropertiesStoreTest.cs" />
-  </ItemGroup>
-  <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
-  <ItemGroup>
-    <ProjectReference Include="..\GNU.Gettext\GNU.Gettext.csproj">
-      <Project>{6996D99C-2E0F-4EDA-9FF0-BB45F81EADC8}</Project>
-      <Name>GNU.Gettext</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\GNU.Gettext.Msgfmt\GNU.Gettext.Msgfmt.csproj">
-      <Project>{2E98861E-D84B-4F9D-9000-EC9744770769}</Project>
-      <Name>GNU.Gettext.Msgfmt</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\..\GNU.Getopt\GNU.Getopt.csproj">
-      <Project>{24BE81B3-C22E-448B-A892-AAF95AB28747}</Project>
-      <Name>GNU.Getopt</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\GNU.Gettext.Xgettext\GNU.Gettext.Xgettext.csproj">
-      <Project>{69B39E65-093E-417A-BFC9-B1CF7B981680}</Project>
-      <Name>GNU.Gettext.Xgettext</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\GNU.Gettext.WinForms\GNU.Gettext.WinForms.csproj">
-      <Project>{A458C869-B3C4-4130-8D3F-00F44548DD5C}</Project>
-      <Name>GNU.Gettext.WinForms</Name>
-    </ProjectReference>
-  </ItemGroup>
-  <ItemGroup />
-  <ItemGroup>
-    <Content Include="Data\Test01.po">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
+    <ProjectReference Include="..\GNU.Gettext\GNU.Gettext.csproj" />
+    <ProjectReference Include="..\GNU.Gettext.Msgfmt\GNU.Gettext.Msgfmt.csproj" />
+    <ProjectReference Include="..\..\GNU.Getopt\GNU.Getopt.csproj" />
+    <ProjectReference Include="..\GNU.Gettext.Xgettext\GNU.Gettext.Xgettext.csproj" />
+    <ProjectReference Include="..\GNU.Gettext.WinForms\GNU.Gettext.WinForms.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="app.config" />
-    <None Include="Data\UtilsTest.txt">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Include="packages.config" />
-  </ItemGroup>
-  <ItemGroup>
+    <Content Include="Data\Test01.po" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Data\UtilsTest.txt" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="Data\XgettextTest.txt" />
   </ItemGroup>
 </Project>
