@@ -476,8 +476,8 @@ Trigger       Function
 Steam Locomotive Cylinder Exhaust ("Chuff") Sounds
 --------------------------------------------------
 
-On a steam locomotive the steam cylinder exhausts occur twice every wheel rotation so linking "chuff" sounds to a wheel rpm value rather then speed provides a better 
-generic way of calculating when the chuff sounds will occur, as OR calculates the rpm based upon the drive wheel radiu, and removes the need for the user to make 
+On a steam locomotive the steam cylinder exhausts occur twice every wheel rotation so linking "chuff" sounds to a wheel rpm value rather than speed provides a better 
+generic way of calculating when the chuff sounds will occur, as OR calculates the rpm based upon the drive wheel radius, and removes the need for the user to make 
 independent calculations. 
 
 Also the chuff sound on a steam locomotive will vary depending upon the final steam pressure in the cylinder, this pressure is influenced by a combination of the 
