@@ -358,9 +358,6 @@ namespace Orts.Formats.Msts
                 case ControlType.DriveWheelRPM:
                     // TODO: Currently there is no STF unit type for rotation speed
                     return STFReader.UNITS.None;
-                case ControlType.SteamLocomotiveNormalisedMEP:
-                    // TODO: Currently there is no STF unit type for normalised mean effective pressure
-                    return STFReader.UNITS.None;
                 case ControlType.EngineTorque:
                     // TODO: Currently there is no STF unit type for torque
                     return STFReader.UNITS.None;
