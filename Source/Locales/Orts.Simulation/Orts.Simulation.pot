@@ -1,0 +1,3365 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"POT-Creation-Date: 2026-12-17 22:17:15+0500\n"
+"PO-Revision-Date: 2026-12-17 22:17:16+0500\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: MonoDevelop Gettext addin\n"
+
+
+#: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:380
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/AirSinglePipe.cs:185
+msgid "Release"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:381
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:244
+msgid "Quick Release"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:383
+msgid "Neutral"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:384
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/AirSinglePipe.cs:184
+msgid "Apply"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:385
+msgid "EPApply"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:386
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/AirSinglePipe.cs:186
+msgid "Emergency"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:387
+msgid "Self Lap"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:388
+#: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:389
+msgid "Service"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:390
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/AirSinglePipe.cs:183
+msgid "Lap"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:391
+msgid "Suppression"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:392
+msgid "Cont. Service"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:393
+msgid "Full Service"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:394
+msgid "Minimum Reduction"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:395
+msgid "Hold"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:396
+msgid "Str. Brk. Release On:"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:397
+msgid "Str. Brk. Release Off:"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:398
+msgid "Str. Brk. Release:"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:399
+msgid "Str. Brk. Lap:"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:400
+msgid "Str. Brk. Apply:"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:401
+msgid "Str. Brk. Apply All:"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:402
+msgid "Str. Brk. Emerg:"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:403
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:245
+msgid "Overcharge"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:404
+msgid "Emergency Braking Push Button"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:405
+msgid "TCS Emergency Braking"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:406
+msgid "TCS Full Service Braking"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:407
+msgid "Vac. Cont. Service"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:408
+msgid "Vac. Apply Cont. Service"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:409
+msgid "Manual Braking"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:410
+msgid "Notch"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:411
+msgid "EP Service"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:412
+msgid "EP Full Service"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:413
+msgid "Slow service"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:414
+msgid "SME Service"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:415
+msgid "SME Full Service"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:416
+msgid "SME Self Lap"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:417
+msgid "SME Release Start"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:418
+msgid "Hold Engine"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:419
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:239
+msgid "Bail Off"
+msgstr ""
+
+#. Context: Brake Controller
+#: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:382
+msgctxt "Brake Controller"
+msgid "Running"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/PowerSupply/CircuitBreaker.cs:67
+#: ../../Orts.Simulation/Common/Scripting/PowerSupply/PowerSupply.cs:231
+#: ../../Orts.Simulation/Common/Scripting/PowerSupply/PowerSupply.cs:239
+#: ../../Orts.Simulation/Common/Scripting/PowerSupply/PowerSupply.cs:248
+#: ../../Orts.Simulation/Common/Scripting/PowerSupply/TractionCutOffRelay.cs:58
+msgid "Unavailable"
+msgstr ""
+
+#. Context: CircuitBreaker
+#: ../../Orts.Simulation/Common/Scripting/PowerSupply/CircuitBreaker.cs:68
+msgctxt "CircuitBreaker"
+msgid "Open"
+msgstr ""
+
+#. Context: CircuitBreaker
+#: ../../Orts.Simulation/Common/Scripting/PowerSupply/CircuitBreaker.cs:69
+msgctxt "CircuitBreaker"
+msgid "Closing"
+msgstr ""
+
+#. Context: CircuitBreaker
+#: ../../Orts.Simulation/Common/Scripting/PowerSupply/CircuitBreaker.cs:70
+msgctxt "CircuitBreaker"
+msgid "Closed"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/PowerSupply/PowerSupply.cs:257
+msgid "PowerOff"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/PowerSupply/PowerSupply.cs:258
+msgid "Sink"
+msgstr ""
+
+#: ../../Orts.Simulation/Common/Scripting/PowerSupply/PowerSupply.cs:259
+msgid "Source"
+msgstr ""
+
+#. Context: PowerSupply
+#: ../../Orts.Simulation/Common/Scripting/PowerSupply/PowerSupply.cs:220
+msgctxt "PowerSupply"
+msgid "Steam"
+msgstr ""
+
+#. Context: PowerSupply
+#: ../../Orts.Simulation/Common/Scripting/PowerSupply/PowerSupply.cs:221
+msgctxt "PowerSupply"
+msgid "DieselMechanical"
+msgstr ""
+
+#. Context: PowerSupply
+#: ../../Orts.Simulation/Common/Scripting/PowerSupply/PowerSupply.cs:222
+msgctxt "PowerSupply"
+msgid "DieselHydraulic"
+msgstr ""
+
+#. Context: PowerSupply
+#: ../../Orts.Simulation/Common/Scripting/PowerSupply/PowerSupply.cs:223
+msgctxt "PowerSupply"
+msgid "DieselElectric"
+msgstr ""
+
+#. Context: PowerSupply
+#: ../../Orts.Simulation/Common/Scripting/PowerSupply/PowerSupply.cs:224
+msgctxt "PowerSupply"
+msgid "Electric"
+msgstr ""
+
+#. Context: PowerSupply
+#: ../../Orts.Simulation/Common/Scripting/PowerSupply/PowerSupply.cs:225
+msgctxt "PowerSupply"
+msgid "DualMode"
+msgstr ""
+
+#. Context: PowerSupply
+#: ../../Orts.Simulation/Common/Scripting/PowerSupply/PowerSupply.cs:226
+msgctxt "PowerSupply"
+msgid "ControlCar"
+msgstr ""
+
+#. Context: PowerSupply
+#: ../../Orts.Simulation/Common/Scripting/PowerSupply/PowerSupply.cs:232
+msgctxt "PowerSupply"
+msgid "Off"
+msgstr ""
+
+#. Context: PowerSupply
+#: ../../Orts.Simulation/Common/Scripting/PowerSupply/PowerSupply.cs:233
+msgctxt "PowerSupply"
+msgid "On ongoing"
+msgstr ""
+
+#. Context: PowerSupply
+#: ../../Orts.Simulation/Common/Scripting/PowerSupply/PowerSupply.cs:234
+msgctxt "PowerSupply"
+msgid "On"
+msgstr ""
+
+#. Context: Pantograph
+#: ../../Orts.Simulation/Common/Scripting/PowerSupply/PowerSupply.cs:240
+msgctxt "Pantograph"
+msgid "Down"
+msgstr ""
+
+#. Context: Pantograph
+#: ../../Orts.Simulation/Common/Scripting/PowerSupply/PowerSupply.cs:241
+msgctxt "Pantograph"
+msgid "Lowering"
+msgstr ""
+
+#. Context: Pantograph
+#: ../../Orts.Simulation/Common/Scripting/PowerSupply/PowerSupply.cs:242
+msgctxt "Pantograph"
+msgid "Raising"
+msgstr ""
+
+#. Context: Pantograph
+#: ../../Orts.Simulation/Common/Scripting/PowerSupply/PowerSupply.cs:243
+msgctxt "Pantograph"
+msgid "Up"
+msgstr ""
+
+#. Context: Engine
+#: ../../Orts.Simulation/Common/Scripting/PowerSupply/PowerSupply.cs:249
+msgctxt "Engine"
+msgid "Stopped"
+msgstr ""
+
+#. Context: Engine
+#: ../../Orts.Simulation/Common/Scripting/PowerSupply/PowerSupply.cs:250
+msgctxt "Engine"
+msgid "Stopping"
+msgstr ""
+
+#. Context: Engine
+#: ../../Orts.Simulation/Common/Scripting/PowerSupply/PowerSupply.cs:251
+msgctxt "Engine"
+msgid "Starting"
+msgstr ""
+
+#. Context: Engine
+#: ../../Orts.Simulation/Common/Scripting/PowerSupply/PowerSupply.cs:252
+msgctxt "Engine"
+msgid "Running"
+msgstr ""
+
+#. Context: TractionCutOffRelay
+#: ../../Orts.Simulation/Common/Scripting/PowerSupply/TractionCutOffRelay.cs:59
+msgctxt "TractionCutOffRelay"
+msgid "Open"
+msgstr ""
+
+#. Context: TractionCutOffRelay
+#: ../../Orts.Simulation/Common/Scripting/PowerSupply/TractionCutOffRelay.cs:60
+msgctxt "TractionCutOffRelay"
+msgid "Closing"
+msgstr ""
+
+#. Context: TractionCutOffRelay
+#: ../../Orts.Simulation/Common/Scripting/PowerSupply/TractionCutOffRelay.cs:61
+msgctxt "TractionCutOffRelay"
+msgid "Closed"
+msgstr ""
+
+#: ../../Orts.Simulation/MultiPlayer/ClientComm.cs:129
+#: ../../Orts.Simulation/MultiPlayer/ClientComm.cs:140
+msgid "Connection to the server is lost, will play as single mode"
+msgstr ""
+
+#: ../../Orts.Simulation/MultiPlayer/ClientComm.cs:157
+msgid "Alt-E to gain control of your train"
+msgstr ""
+
+#: ../../Orts.Simulation/MultiPlayer/Message.cs:858
+msgid "Dispatcher does not allow hand throw at this time"
+msgstr ""
+
+#: ../../Orts.Simulation/MultiPlayer/Message.cs:901
+msgid "main route"
+msgstr ""
+
+#: ../../Orts.Simulation/MultiPlayer/Message.cs:901
+msgid "side route"
+msgstr ""
+
+#: ../../Orts.Simulation/MultiPlayer/Message.cs:1721
+msgid "You are the new dispatcher. Enjoy!"
+msgstr ""
+
+#: ../../Orts.Simulation/MultiPlayer/Message.cs:1852
+msgid "Name conflicted with people in the game, will play in single mode"
+msgstr ""
+
+#: ../../Orts.Simulation/MultiPlayer/Message.cs:1932
+#: ../../Orts.Simulation/MultiPlayer/MPManager.cs:188
+msgid "You gained back the control of your train"
+msgstr ""
+
+#: ../../Orts.Simulation/MultiPlayer/Message.cs:2178
+msgid "Server quits, will play as single mode"
+msgstr ""
+
+#: ../../Orts.Simulation/MultiPlayer/Message.cs:2459
+#: ../../Orts.Simulation/MultiPlayer/Message.cs:2715
+msgid "Trains uncoupled, gain back control by Alt-E"
+msgstr ""
+
+#: ../../Orts.Simulation/MultiPlayer/Message.cs:2860
+#: ../../Orts.Simulation/MultiPlayer/Message.cs:2988
+msgid "Trains coupled, hit \\ then Shift-? to release brakes"
+msgstr ""
+
+#: ../../Orts.Simulation/MultiPlayer/Message.cs:3492
+msgid "You are an assistant now, will be able to handle switches and signals."
+msgstr ""
+
+#: ../../Orts.Simulation/MultiPlayer/Message.cs:3498
+msgid "You are no longer an assistant."
+msgstr ""
+
+#: ../../Orts.Simulation/MultiPlayer/Message.cs:900
+#, csharp-format
+msgid "Switched, current route is {0}"
+msgstr ""
+
+#: ../../Orts.Simulation/MultiPlayer/Message.cs:1729
+#, csharp-format
+msgid "New dispatcher is {0}"
+msgstr ""
+
+#: ../../Orts.Simulation/MultiPlayer/Message.cs:2189
+#: ../../Orts.Simulation/MultiPlayer/OnlinePlayer.cs:175
+#, csharp-format
+msgid "{0} quit."
+msgstr ""
+
+#: ../../Orts.Simulation/MultiPlayer/Message.cs:2261
+#, csharp-format
+msgid "{0} lost."
+msgstr ""
+
+#: ../../Orts.Simulation/MultiPlayer/Message.cs:3378
+#, csharp-format
+msgid " From {0}: {1}"
+msgstr ""
+
+#: ../../Orts.Simulation/MultiPlayer/MPManager.cs:838
+msgid "Missing car, have substituted with other one."
+msgstr ""
+
+#: ../../Orts.Simulation/MultiPlayer/MPManager.cs:456
+#, csharp-format
+msgid "Cannot decouple: train has {0} player, need to completely stop."
+msgid_plural "Cannot decouple: train has {0} players, need to completely stop."
+msgstr[0] ""
+msgstr[1] ""
+
+#: ../../Orts.Simulation/Simulation/Activity.cs:1005
+#: ../../Orts.Simulation/Simulation/AIs/AITrain.cs:6472
+#: ../../Orts.Simulation/Simulation/Timetables/TTTrain.cs:4031
+#: ../../Orts.Simulation/Simulation/Timetables/TTTrain.cs:10693
+msgid "Passenger boarding completed. Waiting for signal ahead to clear."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Activity.cs:1010
+#: ../../Orts.Simulation/Simulation/AIs/AITrain.cs:6477
+#: ../../Orts.Simulation/Simulation/Timetables/TTTrain.cs:10707
+msgid "Passenger boarding completed. You may depart now."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Activity.cs:994
+#: ../../Orts.Simulation/Simulation/AIs/AITrain.cs:6484
+#: ../../Orts.Simulation/Simulation/Timetables/TTTrain.cs:3795
+#: ../../Orts.Simulation/Simulation/Timetables/TTTrain.cs:10718
+#, csharp-format
+msgid "Passenger boarding completes in {0:D2}:{1:D2}"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:26
+msgid "None"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:27
+msgid "Information"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:28
+msgid "Warning"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:29
+msgid "Error"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:30
+msgid "MSG"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:188
+msgid "<none>"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:190
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:209
+msgid "reverse"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:190
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:209
+msgid "neutral"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:190
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:209
+msgid "forward"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:190
+msgid "locked. Close throttle, release dynamic brake, stop train then re-try."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:191
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1193
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1207
+msgid "Throttle"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:191
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:199
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:200
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:207
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:210
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:211
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:212
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:213
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:216
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:217
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:221
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:222
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:225
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:263
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:264
+msgid "close"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:191
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:199
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:200
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:207
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:210
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:211
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:212
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:213
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:216
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:217
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:221
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:222
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:225
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:263
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:264
+msgid "open"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:191
+msgid "locked. Release dynamic brake then re-try."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:192
+msgid "Wheel-slip"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:192
+msgid "over"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:192
+msgid "occurring. Tractive power greatly reduced."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:192
+msgid "warning"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:194
+msgid "Power"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:194
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:203
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:204
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:211
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:212
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:219
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:237
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:242
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:244
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:245
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:247
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:249
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:250
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:251
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:252
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:253
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:254
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:257
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:258
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:261
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:281
+msgid "off"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:194
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:203
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:204
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:211
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:212
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:219
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:242
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:244
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:245
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:247
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:253
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:254
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:257
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:258
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:261
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:281
+msgid "on"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:195
+msgid "Pantograph 1"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:195
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:196
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:197
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:198
+msgid "lower"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:195
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:196
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:197
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:198
+msgid "raise"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:196
+msgid "Pantograph 2"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:197
+msgid "Pantograph 3"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:198
+msgid "Pantograph 4"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:199
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:200
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSControlTrailerCar.cs:237
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:382
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:397
+msgid "Circuit breaker"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:201
+msgid "Circuit breaker closing authorization"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:201
+msgid "remove"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:201
+msgid "give"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:203
+msgid "Player Diesel Power"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:203
+msgid "locked. Close throttle then re-try."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:204
+msgid "Helper Diesel Power"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:205
+msgid "Diesel Tank"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:205
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:206
+msgid "re-fueled"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:205
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:206
+msgid "level"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:206
+msgid "Boiler Water Tank"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:207
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSControlTrailerCar.cs:249
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:927
+msgid "Traction cut-off relay"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:209
+msgid "locked. Close throttle, stop train then re-try."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:210
+msgid "Regulator"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:211
+msgid "Injector 1"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:212
+msgid "Injector 2"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:213
+msgid "Blowdown Valve"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:214
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8863
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8892
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8925
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8956
+msgid "Blower"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:214
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:215
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:218
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:226
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:227
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:237
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:260
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:272
+msgid "decrease"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:214
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:215
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:218
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:226
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:227
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:237
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:260
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:272
+msgid "increase"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:215
+msgid "SteamHeat"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:216
+msgid "Damper"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:217
+msgid "Firebox Door"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:218
+msgid "Firing Rate"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:219
+msgid "Manual Firing"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:220
+msgid "Fire"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:220
+msgid "add shovel-full"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:221
+msgid "Cylinder Cocks"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:222
+msgid "Steam Booster Air Valve"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:223
+msgid "Steam Booster Idle Valve"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:223
+msgid "idle"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:223
+msgid "run"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:224
+msgid "Steam Booster Latch"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:224
+msgid "opened"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:224
+msgid "locked"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:225
+msgid "Cylinder Compound"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:226
+msgid "LargeEjector"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:227
+msgid "SmallEjector"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:228
+msgid "VacuumExhauster"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:228
+msgid "normal"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:228
+msgid "fast"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:229
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:230
+msgid "Tender"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:229
+msgid "Fuel re-filled"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:229
+msgid "Fuel level"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:230
+msgid "Water re-filled"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:230
+msgid "Water level"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:232
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9847
+msgid "Water Scoop"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:232
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:276
+msgid "up"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:232
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:276
+msgid "down"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:234
+msgid "Train Brake"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:234
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:235
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:236
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:238
+msgid "release"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:234
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:235
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:236
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:238
+msgid "apply"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:235
+msgid "Engine Brake"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:236
+msgid "Brakeman Brake"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:237
+msgid "Dynamic Brake"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:237
+msgid "setup"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:237
+msgid "locked. Move reverser then retry."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:238
+msgid "Emergency Brake"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:239
+msgid "disengage"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:239
+msgid "engage"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:240
+msgid "Brakes"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:240
+msgid "initialize"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:240
+msgid "cannot initialize. Stop train then re-try."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:241
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/AirSinglePipe.cs:336
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/EPBrakeSystem.cs:228
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/SingleTransferPipe.cs:93
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/SingleTransferPipe.cs:102
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/SMEBrakeSystem.cs:103
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/VacuumSinglePipe.cs:151
+msgid "Handbrake"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:241
+msgid "none"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:241
+msgid "full"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:242
+msgid "Retainers"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:242
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/BrakeSystem.cs:116
+msgid "Exhaust"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:242
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/BrakeSystem.cs:117
+msgid "High Pressure"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:242
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/BrakeSystem.cs:118
+msgid "Low Pressure"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:242
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/BrakeSystem.cs:119
+msgid "Slow Direct"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:243
+msgid "Brake Hose"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:243
+msgid "disconnect"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:243
+msgid "connect"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:247
+msgid "Sander"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:248
+msgid "Alerter"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:248
+msgid "acknowledge"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:249
+msgid "Horn"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:250
+msgid "Whistle"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:250
+msgid "blow"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:251
+msgid "Bell"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:251
+msgid "ring"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:252
+msgid "Headlight"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:252
+msgid "dim"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:252
+msgid "bright"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:253
+msgid "Cab Light"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:254
+msgid "Wipers"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:255
+msgid "Cab"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:255
+msgid "changing is not available"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:255
+msgid ""
+"changing disabled. Close throttle, set reverser to neutral, stop train then "
+"re-try."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:256
+msgid "Odometer"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:257
+msgid "Battery"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:258
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSControlTrailerCar.cs:225
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:924
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:379
+msgid "Master key"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:260
+msgid "Max acceleration"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:261
+msgid "Restricted speed zone"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:263
+msgid "Doors Left"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:264
+msgid "Doors Right"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:265
+msgid "Mirror"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:265
+msgid "retract"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:265
+msgid "extend"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:266
+msgid "Window Left"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:266
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:267
+msgid "closing"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:266
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:267
+msgid "opening"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:267
+msgid "Window Right"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:269
+msgid "Switch Ahead"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:269
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:270
+msgid "locked. Use Control+M to change signals to manual mode then re-try."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:270
+msgid "Switch Behind"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:272
+msgid "Simulation Speed"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:272
+msgid "reset"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:273
+msgid "Uncouple After"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:274
+msgid "Activity"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:274
+msgid "quit"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:274
+msgid "resume"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:275
+msgid "Replay"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:275
+msgid "Overriding camera replay. Press Escape to resume camera replay."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:276
+msgid "Gearbox"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:276
+msgid "locked. Use shaft before changing gear."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:277
+msgid "Signal mode"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:277
+msgid "manual"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:277
+msgid "auto"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:277
+msgid "locked. Stop train, then re-try."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:279
+msgid "Wagon"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:279
+msgid "Wagon fully unloaded"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:279
+msgid "Wagon fully loaded"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:279
+msgid "Freight load"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:281
+msgid "Cab Radio"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:291
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:300
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:338
+#, csharp-format
+msgid "{0} {1}"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:295
+#, csharp-format
+msgid "{0}"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:305
+#, csharp-format
+msgid "{0} to {1:0}%"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:310
+#, csharp-format
+msgid "{0} {1:0}% {2}"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:315
+#, csharp-format
+msgid "{0:0}% {1}"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:320
+#, csharp-format
+msgid "{0:0}%"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:328
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:333
+#, csharp-format
+msgid "{0} {1:0}%"
+msgstr ""
+
+#. Context: NonSteam
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:190
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1194
+msgctxt "NonSteam"
+msgid "Reverser"
+msgstr ""
+
+#. Context: Steam
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:209
+msgctxt "Steam"
+msgid "Reverser"
+msgstr ""
+
+#. Context: Alerter
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:248
+msgctxt "Alerter"
+msgid "sound"
+msgstr ""
+
+#. Context: Horn
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:249
+msgctxt "Horn"
+msgid "sound"
+msgstr ""
+
+#. Context: Cab
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:255
+msgctxt "Cab"
+msgid "change"
+msgstr ""
+
+#. Context: Odometer
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:256
+msgctxt "Odometer"
+msgid "reset"
+msgstr ""
+
+#. Context: Odometer
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:256
+msgctxt "Odometer"
+msgid "counting down"
+msgstr ""
+
+#. Context: Odometer
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:256
+msgctxt "Odometer"
+msgid "counting up"
+msgstr ""
+
+#. Context: Switch
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:269
+#: ../../Orts.Simulation/Simulation/Confirmer.cs:270
+msgctxt "Switch"
+msgid "change"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Container.cs:1052
+msgid "No suitable position to unload"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Container.cs:1104
+msgid "No suitable container to load"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Container.cs:723
+#, csharp-format
+msgid "Wagon out of range: move wagon towards crane by {0} metres"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Simulator.cs:2152
+msgid "Train can't be switched if in manual mode"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Simulator.cs:2161
+msgid "Train can't be suspended with speed not equal 0"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Simulator.cs:2289
+msgid "To return to static train speed must be = 0"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Simulator.cs:1027
+#: ../../Orts.Simulation/Simulation/AIs/AITrain.cs:4379
+#, csharp-format
+msgid ""
+"Player train has been included into train {0} service {1}, that automatically "
+"becomes the new player train"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Simulator.cs:1431
+#, csharp-format
+msgid "Train collision at {0}! {1} car(s) derailed."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Transfertables.cs:277
+#: ../../Orts.Simulation/Simulation/Turntables.cs:625
+msgid "Rotation can't start: check throttle, speed, direction and control mode"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Transfertables.cs:296
+msgid "Train partially on transfertable, can't transfer"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Transfertables.cs:327
+msgid "Transfertable starting transferring train"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Transfertables.cs:396
+#: ../../Orts.Simulation/Simulation/Transfertables.cs:412
+msgid "Transfertable connected"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Turntables.cs:211
+msgid "turntable"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Turntables.cs:211
+msgid "transfertable"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Turntables.cs:230
+#: ../../Orts.Simulation/Simulation/Turntables.cs:271
+#, csharp-format
+msgid "Train slipped into non aligned {0}"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Turntables.cs:237
+#, csharp-format
+msgid "Train front on {0}"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Turntables.cs:245
+#, csharp-format
+msgid "Train front outside {0}"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Turntables.cs:278
+#, csharp-format
+msgid "Train rear on {0}"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Turntables.cs:286
+#, csharp-format
+msgid "Train rear outside {0}"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Turntables.cs:647
+msgid "Turntable is at its bound, can't rotate"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Turntables.cs:656
+msgid "Train partially on turntable, can't rotate"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Turntables.cs:668
+msgid "Turntable starting rotation with train"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Turntables.cs:785
+#: ../../Orts.Simulation/Simulation/Turntables.cs:816
+msgid "Turntable forward connected"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Turntables.cs:798
+#: ../../Orts.Simulation/Simulation/Turntables.cs:829
+msgid "Turntable backward connected"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/AIs/AITrain.cs:4927
+#, csharp-format
+msgid ""
+"Join success: Train {0} service {1} has been incorporated into train {2} "
+"service {3}"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Physics/Train.cs:2211
+msgid "Coupler broken!"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Physics/Train.cs:2214
+msgid "Coupler overloaded!"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Physics/Train.cs:2655
+msgid ""
+"The steam usage has exceeded the capacity of the steam boiler. Steam boiler "
+"locked out."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Physics/Train.cs:7260
+#: ../../Orts.Simulation/Simulation/Physics/Train.cs:7265
+msgid "Other train is blocking path"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Physics/Train.cs:8118
+msgid "Stopped due to errors in route setting"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Physics/Train.cs:8840
+#: ../../Orts.Simulation/Simulation/Physics/Train.cs:10046
+msgid "No signal in train's path"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Physics/Train.cs:8848
+msgid "Next signal already allocated to other train"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Physics/Train.cs:8909
+msgid "Request to clear signal cannot be processed"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Physics/Train.cs:8992
+#: ../../Orts.Simulation/Simulation/Physics/Train.cs:10153
+#: ../../Orts.Simulation/Simulation/Signalling/Signals.cs:5124
+msgid "Switching Request Sent to the Server"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Physics/Train.cs:9028
+#: ../../Orts.Simulation/Simulation/Physics/Train.cs:10178
+msgid "No switch found"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Physics/Train.cs:10532
+msgid "You cannot enter manual mode when autopiloted"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Physics/Train.cs:10537
+msgid "You cannot use this command for pathless trains"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Physics/Train.cs:10549
+msgid "Train is not back on original route"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Physics/Train.cs:10558
+msgid ""
+"Original route is reverse from present direction, stop train before switching"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Physics/Train.cs:10571
+msgid "Cannot change to Manual Mode while in Explorer Mode"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Physics/Train.cs:10576
+msgid ""
+"Cannot change to Manual Mode. Use the Reset Out Of Control Mode command to "
+"release brakes"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Physics/Train.cs:10665
+msgid "Reversal required and rear of train not on required route"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Physics/Train.cs:10939
+msgid "Cannot clear signal behind train while in AUTO mode"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Physics/Train.cs:11284
+msgid "Out of control mode reset"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Physics/Train.cs:11289
+msgid ""
+"You can only reset if you passed a signal at danger or if you passed a "
+"misaligned switch."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Physics/Train.cs:16983
+msgid "Car "
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Physics/Train.cs:17055
+#: ../../Orts.Simulation/Simulation/Physics/Train.cs:17060
+msgid "Locomotive "
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Physics/Train.cs:2603
+#, csharp-format
+msgid "Carriage {0} temperature is too cold, the passengers are freezing."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Physics/Train.cs:2607
+#, csharp-format
+msgid "Car {0} temperature is too cold for the freight."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Physics/Train.cs:11204
+#, csharp-format
+msgid "Derailment! Car {0} derailed ({1})."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Physics/Train.cs:11244
+#, csharp-format
+msgid "Collision with end of track at {0}! {1} car(s) derailed."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Physics/Train.cs:11582
+#, csharp-format
+msgid "Train stopped due to problems with other train: train {0} , reason: {1}"
+msgstr ""
+
+#. Context: TrainControl
+#: ../../Orts.Simulation/Simulation/Physics/Train.cs:315
+msgctxt "TrainControl"
+msgid "Auto Signal"
+msgstr ""
+
+#. Context: TrainControl
+#: ../../Orts.Simulation/Simulation/Physics/Train.cs:316
+msgctxt "TrainControl"
+msgid "Auto Node"
+msgstr ""
+
+#. Context: TrainControl
+#: ../../Orts.Simulation/Simulation/Physics/Train.cs:317
+msgctxt "TrainControl"
+msgid "Manual"
+msgstr ""
+
+#. Context: TrainControl
+#: ../../Orts.Simulation/Simulation/Physics/Train.cs:318
+msgctxt "TrainControl"
+msgid "Explorer"
+msgstr ""
+
+#. Context: TrainControl
+#: ../../Orts.Simulation/Simulation/Physics/Train.cs:319
+msgctxt "TrainControl"
+msgid "Out of Control"
+msgstr ""
+
+#. Context: TrainControl
+#: ../../Orts.Simulation/Simulation/Physics/Train.cs:320
+msgctxt "TrainControl"
+msgid "Inactive"
+msgstr ""
+
+#. Context: TrainControl
+#: ../../Orts.Simulation/Simulation/Physics/Train.cs:321
+msgctxt "TrainControl"
+msgid "Turntable"
+msgstr ""
+
+#. Context: TrainControl
+#: ../../Orts.Simulation/Simulation/Physics/Train.cs:322
+msgctxt "TrainControl"
+msgid "Undefined"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSControlTrailerCar.cs:222
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:921
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:376
+msgid "Battery switch"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSControlTrailerCar.cs:223
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSControlTrailerCar.cs:226
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSControlTrailerCar.cs:254
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:922
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:925
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:931
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:377
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:380
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:386
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9089
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9091
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9093
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9095
+msgid "On"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSControlTrailerCar.cs:223
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSControlTrailerCar.cs:226
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSControlTrailerCar.cs:254
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:922
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:925
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:931
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:377
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:380
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:386
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9089
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9091
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9093
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9095
+msgid "Off"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSControlTrailerCar.cs:232
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:371
+msgid "Pantographs"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSControlTrailerCar.cs:243
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:914
+msgid "Engine"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSControlTrailerCar.cs:246
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:917
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:945
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8734
+msgid "Gear"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSControlTrailerCar.cs:253
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:930
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:385
+msgid "Electric train supply"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSControlTrailerCar.cs:266
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:400
+msgid "Auxiliary power"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSControlTrailerCar.cs:267
+msgid "Unpowered Control Trailer Car"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSControlTrailerCar.cs:295
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSControlTrailerCar.cs:326
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSLocomotive.cs:4225
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSLocomotive.cs:4287
+msgid "Throttle must be reduced to Idle before gear change can happen."
+msgstr ""
+
+#. Context: Gear
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSControlTrailerCar.cs:247
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:918
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8735
+msgctxt "Gear"
+msgid "N"
+msgstr ""
+
+#. Context: PowerSupply
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSControlTrailerCar.cs:257
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:934
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:389
+msgctxt "PowerSupply"
+msgid "Power"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:945
+msgid "N"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:948
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1196
+msgid "Fuel"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:957
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:407
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9145
+msgid "StHeat:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:958
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:968
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:408
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:418
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9146
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9154
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9794
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9809
+msgid "Press"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:960
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:410
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9148
+msgid "StTemp"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:962
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:412
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9150
+msgid "StUse"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:965
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:415
+msgid "WaterLvl"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:967
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:417
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9153
+msgid "Last:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:970
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:420
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9156
+msgid "Temp"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:972
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:422
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9158
+msgid "OutTemp"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:974
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:424
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9160
+msgid "NetHt"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1006
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1050
+msgid "Setup"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1015
+msgid "(flipped)"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1016
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1117
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1121
+#: ../../Orts.Simulation/Simulation/RollingStocks/TrainCar.cs:2377
+#: ../../Orts.Simulation/Simulation/RollingStocks/TrainCar.cs:2392
+msgid "Sync"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1016
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1117
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1121
+#: ../../Orts.Simulation/Simulation/RollingStocks/TrainCar.cs:2377
+#: ../../Orts.Simulation/Simulation/RollingStocks/TrainCar.cs:2392
+msgid "Async"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1109
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1209
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/AirSinglePipe.cs:322
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/AirSinglePipe.cs:331
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/SingleTransferPipe.cs:76
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/SingleTransferPipe.cs:80
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/SingleTransferPipe.cs:98
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/VacuumSinglePipe.cs:122
+msgid "BP"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1109
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1210
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/AirSinglePipe.cs:332
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/DieselEngine.cs:484
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/DieselEngine.cs:531
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/SteamEngine.cs:219
+msgid "Flow"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1126
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/AirSinglePipe.cs:329
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/EPBrakeSystem.cs:225
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/VacuumSinglePipe.cs:139
+msgid "EQ"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1126
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1220
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/AirSinglePipe.cs:321
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/AirSinglePipe.cs:330
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/EPBrakeSystem.cs:226
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/SMEBrakeSystem.cs:101
+msgid "BC"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1192
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1206
+msgid "ID"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1195
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1213
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1218
+msgid "Remote"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1197
+msgid "Tractive Effort"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1208
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/DieselEngine.cs:482
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/DieselEngine.cs:513
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/SteamEngine.cs:217
+msgid "Load"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1219
+msgid "ER"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1221
+msgid "MR"
+msgstr ""
+
+#. Context: Notch
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:986
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1030
+msgctxt "Notch"
+msgid "N"
+msgstr ""
+
+#. Context: Notch
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:994
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1002
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1038
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1046
+msgctxt "Notch"
+msgid "B"
+msgstr ""
+
+#. Context: Notch
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1008
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1052
+msgctxt "Notch"
+msgid "Idle"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:398
+msgid "TCS"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:398
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:399
+msgid "OK"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:398
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:399
+msgid "NOT OK"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:399
+msgid "Driver"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSLocomotive.cs:3252
+msgid "No water scoop on this loco"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSLocomotive.cs:3259
+msgid "Scoop is broken, can't refill"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSLocomotive.cs:3266
+msgid "Scoop is broken by junction track"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSLocomotive.cs:3276
+msgid "Scoop is not over trough, can't refill"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSLocomotive.cs:3646
+msgid "Sand supply has been exhausted"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSLocomotive.cs:3287
+msgid "Refill: Loco must be moving forward."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSLocomotive.cs:3296
+#, csharp-format
+msgid "Refill: Loco speed must exceed {0} for water to enter tender."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSLocomotive.cs:3306
+msgid "Refill: Water supply now replenished."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSLocomotive.cs:4061
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/CruiseControl.cs:1256
+#, csharp-format
+msgid "Selected speed changed to {0} mph"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSLocomotive.cs:4063
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/CruiseControl.cs:1258
+#, csharp-format
+msgid "Selected speed changed to {0} km/h"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:4426
+msgid "Tender coal supply is empty. Your loco will fail."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:4532
+msgid "Tender water supply is empty. Your loco will fail."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:4658
+msgid "Fire has dropped too far. Your loco will fail."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:4793
+msgid ""
+"FireMass is getting low. Your fireman will add fuel faster, but don't wear "
+"him out."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:4797
+msgid ""
+"FireMass is getting low. Your fireman will shovel faster, but don't wear him "
+"out."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:4812
+msgid "FireMass is back within limits. Your fireman will add fuel as normal."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:4816
+msgid "FireMass is back within limits. Your fireman will shovel as per normal."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:5290
+msgid "Grate limit exceeded - boiler heat rate cannot increase."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:5298
+msgid "Grate limit return to normal."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:7860
+msgid "Water level dropped too far. Plug has fused and loco has failed."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:7867
+msgid "Boiler overfull and priming."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:7873
+msgid "Boiler no longer priming."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8732
+msgid "Fixed gear"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8736
+msgid "Steam usage"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8737
+msgid "Boiler pressure"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8738
+msgid "Boiler water glass"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8738
+msgid "(safe range)"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8739
+msgid "Boiler water grad"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8743
+msgid "Boiler water level"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8743
+msgid "(absolute)"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8745
+msgid "Fire mass"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8747
+msgid "Fire Heat Loss"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8752
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8756
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8760
+msgid "Fuel levels"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8752
+msgid "oil"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8752
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8756
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8760
+msgid "water"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8756
+msgid "wood"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8760
+msgid "coal"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8770
+msgid "Key Inputs"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8772
+msgid "Locomotive Type:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8776
+msgid "Input:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8777
+msgid "Evap"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8779
+msgid "SuperHr"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8781
+msgid "Boiler"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8783
+msgid "Grate"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8785
+msgid "FType"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8787
+msgid "FuelCal"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8792
+msgid "Adj:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8793
+msgid "CylEff"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8795
+msgid "PortOpen"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8799
+msgid "Steam Production"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8804
+msgid "Boiler:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8806
+msgid "Mass"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8807
+msgid "MaxOutp"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8808
+msgid "BoilerEff"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8816
+msgid "Heat:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8817
+msgid "In"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8819
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9825
+msgid "Out"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8821
+msgid "Rad"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8823
+msgid "Stored"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8825
+msgid "Max"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8827
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9082
+msgid "Safety"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8829
+msgid "Raw"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8838
+msgid "Temp:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8839
+msgid "Flue"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8841
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9339
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9355
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9371
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9585
+msgid "Water"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8843
+msgid "MaxSupH"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8845
+msgid "CurSupH"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8850
+msgid "Steam Usage"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8860
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8889
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8922
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8953
+msgid "Usage:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8861
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8890
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8923
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8954
+msgid "Cyl"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8865
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8894
+msgid "Comprsr"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8867
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8896
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8929
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8960
+msgid "SafetyV"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8869
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8898
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8931
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8962
+msgid "CylCock"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8871
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8900
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8933
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8964
+msgid "Genertr"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8873
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8935
+msgid "OilHeat"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8875
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8904
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8937
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8968
+msgid "BlowD"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8877
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8906
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8939
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8970
+msgid "Booster"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8879
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8908
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8941
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8972
+msgid "MaxSafe"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8902
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8966
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9394
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9418
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9443
+msgid "Stoker"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8927
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8958
+msgid "Ejector"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8984
+msgid "CylValve:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8985
+msgid "Travel"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8987
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9005
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9029
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9047
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9068
+msgid "Cutoff"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8989
+msgid "Lead"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8991
+msgid "ExhLap"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8993
+msgid "StLap"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8995
+msgid "AdvAng"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9004
+msgid "CylEvts:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9007
+msgid "CylExh"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9009
+msgid "CylComp"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9011
+msgid "CyAdmis"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9022
+msgid "PressHP:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9023
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9043
+msgid "Eng"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9025
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9062
+msgid "Chest"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9027
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9045
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9066
+msgid "Initial"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9031
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9049
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9070
+msgid "Rel"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9033
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9051
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9072
+msgid "Back"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9035
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9053
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9074
+msgid "MEP"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9042
+msgid "PressLP:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9061
+msgid "Press:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9063
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9514
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9543
+msgid "Eng#"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9081
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9387
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9411
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9436
+msgid "Status:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9083
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/AirSinglePipe.cs:357
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/SingleTransferPipe.cs:144
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/SMEBrakeSystem.cs:95
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/VacuumSinglePipe.cs:173
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/VacuumSinglePipe.cs:193
+msgid "Open"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9083
+msgid "Closed"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9084
+msgid "Plug"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9085
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9087
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9389
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9391
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9393
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9395
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9397
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9399
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9401
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9403
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9405
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9413
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9415
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9417
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9419
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9421
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9423
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9425
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9427
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9429
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9438
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9440
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9442
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9444
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9446
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9448
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9450
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9452
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9454
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9471
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9486
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9533
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9575
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9604
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9650
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9690
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9692
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9694
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9696
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9802
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9817
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9830
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9851
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9853
+#: ../../Orts.Simulation/Simulation/RollingStocks/TrainCar.cs:2376
+#: ../../Orts.Simulation/Simulation/RollingStocks/TrainCar.cs:2390
+msgid "Yes"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9085
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9087
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9389
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9391
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9393
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9395
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9397
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9399
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9401
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9403
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9405
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9413
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9415
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9417
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9419
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9421
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9423
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9425
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9427
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9429
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9438
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9440
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9442
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9444
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9446
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9448
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9450
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9452
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9454
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9471
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9486
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9533
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9575
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9604
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9650
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9690
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9692
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9694
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9696
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9802
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9817
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9830
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9851
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9853
+#: ../../Orts.Simulation/Simulation/RollingStocks/TrainCar.cs:2376
+#: ../../Orts.Simulation/Simulation/RollingStocks/TrainCar.cs:2390
+msgid "No"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9086
+msgid "Prime"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9088
+msgid "Comp"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9090
+msgid "BoostIdle"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9092
+msgid "BoostRun"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9094
+msgid "BoostGear"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9100
+msgid "Boost:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9101
+msgid "GearT"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9103
+msgid "GearP"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9105
+msgid "IdleT"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9107
+msgid "IdleP"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9109
+msgid "Speed"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9166
+msgid "Sound Variables"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9168
+msgid "V1:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9170
+msgid "V2:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9172
+msgid "V3:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9176
+msgid "V1_2:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9178
+msgid "V1_3:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9180
+msgid "V1_4:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9183
+msgid "V2_B:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9191
+msgid "Fireman"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9196
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9210
+msgid "Fire:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9197
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9215
+msgid "MaxFireR"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9199
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9217
+msgid "FeedRate"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9201
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9219
+msgid "BurnRate"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9211
+msgid "Ideal"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9213
+msgid "Actual"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9221
+msgid "Combust"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9225
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9398
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9422
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9447
+msgid "GrLimit"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9229
+msgid "MaxBurn"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9271
+msgid "Pump:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9272
+msgid "Pump1"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9274
+msgid "Pump2"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9284
+msgid "Injector:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9285
+msgid "Max1"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9287
+msgid "Inj1"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9291
+msgid "Temp1"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9293
+msgid "Steam1"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9296
+msgid "Max2"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9298
+msgid "Inj2"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9302
+msgid "Temp2"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9304
+msgid "Steam2"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9313
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9335
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9351
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9367
+msgid "Tender:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9314
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9368
+msgid "Coal"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9317
+msgid "Water(C)"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9320
+msgid "Water(T)"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9322
+msgid "Water(A)"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9324
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9342
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9358
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9376
+msgid "Steam"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9326
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9344
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9360
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9378
+msgid "TotSteam"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9336
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/DieselEngine.cs:539
+msgid "Oil"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9352
+msgid "Wood"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9374
+msgid "Tempw"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9388
+msgid "OilOut"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9390
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9414
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9439
+msgid "WaterOut"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9392
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9416
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9441
+msgid "FireOut"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9396
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9420
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9445
+msgid "Boost"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9400
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9424
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9449
+msgid "FireOn"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9402
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9426
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9451
+msgid "FireOff"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9404
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9428
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9453
+msgid "AIOR"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9412
+msgid "WoodOut"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9437
+msgid "CoalOut"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9461
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9506
+msgid "Performance"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9463
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9513
+msgid "Power:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9464
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9516
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9526
+msgid "MaxInd"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9466
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9518
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9528
+msgid "Ind"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9468
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9530
+msgid "Drawbar"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9470
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9532
+msgid "BlrLmt"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9474
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9542
+msgid "Force:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9475
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9545
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9564
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9593
+msgid "TheorTE"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9477
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9566
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9595
+msgid "StartTE"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9479
+msgid "TE"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9481
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9570
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9599
+msgid "Draw"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9483
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9572
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9601
+msgid "CritSpeed"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9485
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9574
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9603
+msgid "SpdLmt"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9489
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9613
+msgid "Move:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9490
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9614
+msgid "Piston"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9492
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9549
+msgid "DrvWhl"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9494
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9616
+msgid "MF-Gear"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9499
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9620
+msgid "Max-SpdF"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9525
+msgid "PowerTot:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9547
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9568
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9597
+msgid "AvTE"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9552
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9576
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9605
+msgid "Hammer"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9563
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9592
+msgid "ForceTot:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9579
+msgid "CtPress"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9581
+msgid "CtForce"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9583
+msgid "DyForce"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9630
+msgid "Slip Monitor"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9631
+msgid "MotiveForce"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9638
+msgid "Slip:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9639
+msgid "Eng#:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9641
+msgid "AForceN"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9643
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9754
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9768
+msgid "Tang(t)"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9645
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9756
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9770
+msgid "Static"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9647
+msgid "Coeff"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9649
+msgid "Slip"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9651
+msgid "WheelM"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9653
+msgid "FoA"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9660
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9674
+msgid "Sand:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9661
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9675
+msgid "S/Box"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9663
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9677
+msgid "S/Use"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9665
+msgid "St/Use"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9679
+msgid "A/Use"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9681
+msgid "M/Press"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9688
+msgid "CylE:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9689
+msgid "#1"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9691
+msgid "#2"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9693
+msgid "#3"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9695
+msgid "#4"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9745
+msgid "Slip Debug"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9747
+msgid "Start:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9748
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9762
+msgid "CyPressL"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9750
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9764
+msgid "CyPressR"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9752
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9766
+msgid "Tang(c)"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9761
+msgid "Speed:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9775
+msgid "Wheel:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9776
+msgid "TangSp"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9788
+msgid "Ejector / Vacuum Pump"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9793
+msgid "Large:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9796
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9811
+msgid "StCons"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9799
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9814
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9827
+msgid "Rate"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9801
+msgid "Lg Ej"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9808
+msgid "Small:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9816
+msgid "Sm Ej"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9824
+msgid "Vac:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9829
+msgid "Pump"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9835
+msgid "Leak:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9837
+msgid "Net:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9849
+msgid "Fill:"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9850
+msgid "ScDwn"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9852
+msgid "ScBrk"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9854
+msgid "Min"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9856
+msgid "WaVel"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9858
+msgid "Drag"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9860
+msgid "WaterU"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9862
+msgid "Input"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9864
+msgid "Total"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9985
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:10063
+msgid "Gears can't be changed unless throttle is at zero."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:10758
+msgid "AI Fireman has started adding fuel to fire"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:10765
+msgid "AI Fireman has stopped adding fuel to fire"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:10772
+msgid "AI Fireman has been reset"
+msgstr ""
+
+#. Context: HUD
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8805
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/DieselEngine.cs:481
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/DieselEngine.cs:500
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/DieselEngine.cs:508
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/SteamEngine.cs:216
+msgctxt "HUD"
+msgid "Power"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSWagon.cs:2333
+msgid "Starting unload"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSWagon.cs:4422
+msgid "Incompatible data"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSWagon.cs:4437
+msgid "Starting refill"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSWagon.cs:4446
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSWagon.cs:4493
+msgid "Preparing for unload"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSWagon.cs:4466
+msgid "Container station busy with preceding mission"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSWagon.cs:4473
+msgid "No containers to load"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSWagon.cs:4477
+msgid "Starting load"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/MSTSWagon.cs:4487
+msgid "Container station full, can't unload"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/TrainCar.cs:2228
+msgid ""
+"You were travelling too fast for this curve, and have snapped a brake hose on "
+"Car "
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/TrainCar.cs:1866
+#, csharp-format
+msgid "Car {0} has derailed on the curve."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/TrainCar.cs:2188
+#, csharp-format
+msgid ""
+"You are travelling too fast for this curve, your freight car {0} may be "
+"damaged. The recommended speed for this curve is {1}"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/TrainCar.cs:2192
+#, csharp-format
+msgid ""
+"You are travelling too fast for this curve, your passengers in car {0} are "
+"feeling uncomfortable. The recommended speed for this curve is {1}"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/CruiseControl.cs:985
+msgid "Speed selector mode changed to"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/CruiseControl.cs:1164
+msgid "Number of axles increased to "
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/CruiseControl.cs:1176
+msgid "Number of axles decreased to "
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/CruiseControl.cs:937
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/CruiseControl.cs:966
+#, csharp-format
+msgid "Speed regulator mode changed to {0}"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/CruiseControl.cs:1006
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/CruiseControl.cs:1029
+#, csharp-format
+msgid "Speed selector mode changed to {0}"
+msgstr ""
+
+#. Context: Door
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Door.cs:28
+msgctxt "Door"
+msgid "Closed"
+msgstr ""
+
+#. Context: Door
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Door.cs:29
+msgctxt "Door"
+msgid "Closing"
+msgstr ""
+
+#. Context: Door
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Door.cs:30
+msgctxt "Door"
+msgid "Opening"
+msgstr ""
+
+#. Context: Door
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Door.cs:31
+msgctxt "Door"
+msgid "Open"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/AirSinglePipe.cs:334
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/SingleTransferPipe.cs:91
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/SingleTransferPipe.cs:100
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/VacuumSinglePipe.cs:149
+msgid "EOT"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/ManualBraking.cs:242
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/ManualBraking.cs:249
+msgid "Manual Brake"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/SingleTransferPipe.cs:89
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/VacuumSinglePipe.cs:140
+msgid "V"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/VacuumSinglePipe.cs:144
+msgid "Lead BP"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/CircuitBreaker.cs:402
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/CircuitBreaker.cs:512
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/CircuitBreaker.cs:632
+msgid "Circuit breaker closing not authorized"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/DieselEngine.cs:480
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/DieselEngine.cs:494
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/SteamEngine.cs:215
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/SteamEngine.cs:229
+msgid "Status"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/DieselEngine.cs:483
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/SteamEngine.cs:218
+msgid "RPM"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/DieselEngine.cs:485
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/SteamEngine.cs:220
+msgid "Temperature"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/DieselEngine.cs:486
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/SteamEngine.cs:221
+msgid "Oil Pressure"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/DieselEngine.cs:500
+msgid " "
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/DieselEngine.cs:1605
+msgid "Diesel Engine has stalled due to underspeed."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/DieselEngine.cs:1621
+msgid "Diesel Engine has stalled due to overspeed."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/Pantograph.cs:409
+msgid "Pantograph raised even though this route is not electrified"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/TractionCutOffRelay.cs:397
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/TractionCutOffRelay.cs:508
+msgid "Traction cut-off relay closing not authorized"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/Controllers/PantographSelector.cs:209
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/Controllers/PantographSelector.cs:228
+#, csharp-format
+msgid "Pantograph selector changed to {0}"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/Controllers/PowerLimitationSelector.cs:210
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/Controllers/PowerLimitationSelector.cs:227
+#, csharp-format
+msgid "Power selector changed to {0}"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/Controllers/VoltageSelector.cs:220
+#: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/Controllers/VoltageSelector.cs:239
+#, csharp-format
+msgid "Voltage selector changed to {0}"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Timetables/TTTrain.cs:3671
+#: ../../Orts.Simulation/Simulation/Timetables/TTTrain.cs:10514
+msgid "Held for connecting train : "
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Timetables/TTTrain.cs:3696
+#: ../../Orts.Simulation/Simulation/Timetables/TTTrain.cs:10522
+msgid "Waiting for train to attach : "
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Timetables/TTTrain.cs:3722
+#: ../../Orts.Simulation/Simulation/Timetables/TTTrain.cs:10538
+msgid "Waiting for transfer with train : "
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Timetables/TTTrain.cs:3746
+msgid "Waiting for transfer"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Timetables/TTTrain.cs:3994
+#: ../../Orts.Simulation/Simulation/Timetables/TTTrain.cs:10684
+msgid "Passenger detraining completed. Train terminated."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Timetables/TTTrain.cs:10553
+msgid "Waiting for train to arrive : "
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Timetables/TTTrain.cs:10608
+#: ../../Orts.Simulation/Simulation/Timetables/TTTrain.cs:10639
+msgid ", backward"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Timetables/TTTrain.cs:10623
+#: ../../Orts.Simulation/Simulation/Timetables/TTTrain.cs:10639
+msgid ", forward"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Timetables/TTTrain.cs:10632
+#: ../../Orts.Simulation/Simulation/Timetables/TTTrain.cs:10640
+msgid "Train is ready to attach to : "
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Timetables/TTTrain.cs:10703
+msgid "Passenger boarding completed. Early departure allowed."
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Timetables/TTTrain.cs:10950
+#, csharp-format
+msgid "Stop at {0} requested to set down passengers"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Timetables/TTTrain.cs:10954
+#, csharp-format
+msgid "Stop at {0} NOT requested to set down passengers"
+msgstr ""
+
+#: ../../Orts.Simulation/Simulation/Timetables/TTTurntable.cs:1923
+#: ../../Orts.Simulation/Simulation/Timetables/TTTurntable.cs:1972
+#, csharp-format
+msgid "Turntable is ready for access - allowed speed set to {0}"
+msgstr ""
+

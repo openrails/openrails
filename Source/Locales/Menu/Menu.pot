@@ -1,0 +1,1781 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"POT-Creation-Date: 2026-12-17 22:17:03+0500\n"
+"PO-Revision-Date: 2026-12-17 22:17:04+0500\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: MonoDevelop Gettext addin\n"
+
+
+#: ../../Menu/ContentForm.cs:95
+#: ../../Menu/ContentForm.cs:476
+#: ../../Menu/ContentForm.cs:588
+#: ../../Menu/ContentForm.cs:622
+#: ../../Menu/ContentForm.cs:633
+#: ../../Menu/ContentForm.cs:649
+#: ../../Menu/ContentForm.cs:660
+#: ../../Menu/ContentForm.cs:793
+#: ../../Menu/ContentForm.cs:812
+#: ../../Menu/ContentForm.cs:831
+#: ../../Menu/ContentForm.cs:903
+#: ../../Menu/ContentForm.cs:949
+#: ../../Menu/ContentForm.cs:958
+#: ../../Menu/ContentForm.cs:968
+#: ../../Menu/ContentForm.cs:974
+#: ../../Menu/ContentForm.cs:1008
+#: ../../Menu/ContentForm.cs:1023
+#: ../../Menu/ContentForm.cs:1035
+#: ../../Menu/ContentForm.cs:1432
+#: ../../Menu/ContentForm.cs:1710
+#: ../../Menu/ContentForm.cs:1811
+msgid "Attention"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:335
+msgid "Main Path where route is to be installed"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:365
+#: ../../Menu/ContentForm.cs:370
+msgid "created by"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:376
+msgid "screenshots"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:382
+msgid "Downloadable: GitHub format"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:383
+msgid "From:"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:392
+msgid "<p>Downloadable: zip format<br>"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:408
+#: ../../Menu/ContentForm.Designer.cs:126
+msgid "Installed"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:409
+msgid "At"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:410
+msgid "In"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:411
+msgid "Content name"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:412
+msgid "Content Directory"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:415
+msgid "Start options"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:419
+#: ../../Menu/Options.cs:246
+#: ../../Menu/Options.cs:286
+msgid "None"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:423
+#: ../../Menu/ContentForm.Designer.cs:297
+msgid "Installation profile"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:424
+#: ../../Menu/ContentForm.Designer.cs:118
+#: ../../Menu/ContentForm.Designer.cs:386
+#: ../../Menu/Options.cs:96
+#: ../../Menu/TestingForm.Designer.cs:184
+msgid "Route"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:425
+#: ../../Menu/MainForm.Designer.cs:407
+#: ../../Menu/TestingForm.Designer.cs:192
+msgid "Activity"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:427
+msgid "Locomotive"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:429
+msgid "Consist"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:431
+msgid "Starting at"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:433
+msgid "Heading to"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:435
+#: ../../Menu/Options.cs:218
+#: ../../Menu/ResumeForm.Designer.cs:156
+msgid "Time"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:437
+msgid "Season"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:439
+msgid "Weather"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:453
+msgid "ATTENTION: both local and remote updates found."
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:454
+msgid ""
+"Update might fail if the update tries to overwrite a changed local file."
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:455
+msgid "If that's the case you are on your own!"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:456
+msgid ""
+"Get a git expert at your desk or just Delete and Install the route again."
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:483
+msgid "Changed local file(s) after the install (timestamp check)"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:486
+#: ../../Menu/ContentForm.cs:521
+msgid "No changed files found"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:497
+msgid "Added local file(s) after the install (timestamp check)"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:500
+#: ../../Menu/ContentForm.cs:536
+msgid "No added files found"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:518
+msgid "Changed local file(s) after the install (git status)"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:533
+msgid "Added local file(s) after the install (git status)"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:548
+msgid "Remote GitHub Updates available:"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:565
+#: ../../Menu/ContentForm.cs:973
+msgid "No updates found"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:668
+msgid "Installing..."
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:700
+msgid "Route installed."
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:701
+msgid "Done"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:902
+msgid "Incorrect route, directory \"routes\" not found"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:948
+msgid "Remote updates found. Do you want to continue?"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:957
+msgid ""
+"Changed or added local files found, Update might fail. Do you want to "
+"continue?"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:967
+msgid "Updates installed"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:1511
+#: ../../Menu/ContentForm.cs:1537
+msgid "Path where the route is installed"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:1709
+#: ../../Menu/ContentForm.cs:1810
+msgid ""
+"Cancel: changes made in the 'Manually Installed' tab will not be saved, are "
+"you sure?"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:94
+#, csharp-format
+msgid ""
+"Failed to access the content repository (check Internet connection); "
+"automatic download not available. Error: {0}"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:383
+#: ../../Menu/ContentForm.cs:409
+#: ../../Menu/ContentForm.cs:410
+#: ../../Menu/ContentForm.cs:411
+#: ../../Menu/ContentForm.cs:412
+msgid "- "
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:386
+#: ../../Menu/ContentForm.cs:396
+#, csharp-format
+msgid "Install size: {0} GB"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:393
+#, csharp-format
+msgid "- From: {0}<br>"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:401
+#, csharp-format
+msgid "Download size: {0} GB"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:464
+#, csharp-format
+msgid "Directory {0} does not exist"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:475
+#, csharp-format
+msgid "Error opening html page {0} in browser. Error: {1}"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:557
+#, csharp-format
+msgid "On {0} by {1}"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:587
+#, csharp-format
+msgid "Route to be installed in \"{0}\", are you sure?"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:616
+#, csharp-format
+msgid ""
+"Not enough diskspace on drive {0} ({1}), available {2} kB, needed {3} kB, "
+"still continue?"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:632
+msgid "Drive not available"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:647
+#, csharp-format
+msgid "Directory \"{0}\" cannot be created: {1}"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:659
+#, csharp-format
+msgid "Directory \"{0}\" exists and is not empty"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:792
+#, csharp-format
+msgid "Error during github download: {0}"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:811
+#, csharp-format
+msgid "Error during download zipfile {0}: {1}"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:830
+#, csharp-format
+msgid "Error during unzip zipfile {0}: {1}"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:1007
+#, csharp-format
+msgid "Error during github pull: {0}"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:1022
+#, csharp-format
+msgid "Directory \"{0}\" is to be deleted, are you really sure?"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:1034
+#, csharp-format
+msgid ""
+"Changed or added local files found in Directory \"{0}\". Do you want to "
+"continue?"
+msgstr ""
+
+#: ../../Menu/ContentForm.cs:1431
+#, csharp-format
+msgid "Error during GitHub pull, updates might not be installed, error: {0}"
+msgstr ""
+
+#: ../../Menu/ContentForm.Designer.cs:145
+msgid "Install Path:"
+msgstr ""
+
+#: ../../Menu/ContentForm.Designer.cs:161
+#: ../../Menu/ContentForm.Designer.cs:306
+msgid "Browse..."
+msgstr ""
+
+#: ../../Menu/ContentForm.Designer.cs:172
+msgid "Install"
+msgstr ""
+
+#: ../../Menu/ContentForm.Designer.cs:202
+msgid "Info"
+msgstr ""
+
+#: ../../Menu/ContentForm.Designer.cs:213
+#: ../../Menu/ContentForm.Designer.cs:279
+#: ../../Menu/ResumeForm.Designer.cs:218
+msgid "Delete"
+msgstr ""
+
+#: ../../Menu/ContentForm.Designer.cs:223
+msgid "Update"
+msgstr ""
+
+#: ../../Menu/ContentForm.Designer.cs:255
+msgid "Auto Installed"
+msgstr ""
+
+#: ../../Menu/ContentForm.Designer.cs:269
+msgid "Manually Installed"
+msgstr ""
+
+#: ../../Menu/ContentForm.Designer.cs:327
+#: ../../Menu/MainForm.Designer.cs:218
+msgid "Route:"
+msgstr ""
+
+#: ../../Menu/ContentForm.Designer.cs:336
+msgid "Path:"
+msgstr ""
+
+#: ../../Menu/ContentForm.Designer.cs:356
+msgid "Add..."
+msgstr ""
+
+#: ../../Menu/ContentForm.Designer.cs:406
+#: ../../Menu/Options.Designer.cs:397
+#: ../../Menu/TestingForm.Designer.cs:87
+msgid "Cancel"
+msgstr ""
+
+#: ../../Menu/ContentForm.Designer.cs:417
+#: ../../Menu/Options.Designer.cs:339
+msgid "OK"
+msgstr ""
+
+#: ../../Menu/ContentForm.Designer.cs:447
+#: ../../Menu/MainForm.Designer.cs:385
+msgid "Content"
+msgstr ""
+
+#: ../../Menu/ContentForm.Designer.cs:133
+msgid "Url"
+msgstr ""
+
+#: ../../Menu/ContentForm.Designer.cs:393
+#: ../../Menu/ResumeForm.Designer.cs:148
+msgid "Path"
+msgstr ""
+
+#: ../../Menu/ImportExportSaveForm.cs:52
+msgid "Save Packs"
+msgstr ""
+
+#: ../../Menu/ImportExportSaveForm.cs:52
+msgid "All files"
+msgstr ""
+
+#: ../../Menu/ImportExportSaveForm.cs:63
+#, csharp-format
+msgid "Save Pack '{0}' imported successfully."
+msgstr ""
+
+#: ../../Menu/ImportExportSaveForm.cs:85
+#, csharp-format
+msgid "Save Pack '{0}' exported successfully."
+msgstr ""
+
+#: ../../Menu/ImportExportSaveForm.cs:111
+#, csharp-format
+msgid "Save Pack folder contains {0} save pack:"
+msgid_plural "Save Pack folder contains {0} save packs:"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ../../Menu/ImportExportSaveForm.Designer.cs:39
+msgid "Open Save Packs folder"
+msgstr ""
+
+#: ../../Menu/ImportExportSaveForm.Designer.cs:49
+msgid "Export to Save Pack"
+msgstr ""
+
+#: ../../Menu/ImportExportSaveForm.Designer.cs:59
+msgid "Import Save Pack"
+msgstr ""
+
+#: ../../Menu/ImportExportSaveForm.Designer.cs:93
+msgid "Import and export saved games"
+msgstr ""
+
+#: ../../Menu/KeyInputEditControl.Designer.cs:53
+#: ../../Menu/RDButtonInputControl.Designer.cs:48
+msgid "✔"
+msgstr ""
+
+#: ../../Menu/KeyInputEditControl.Designer.cs:64
+#: ../../Menu/RDButtonInputControl.Designer.cs:59
+msgid "✘"
+msgstr ""
+
+#: ../../Menu/KeyInputEditControl.Designer.cs:86
+#: ../../Menu/RDButtonInputControl.Designer.cs:84
+msgid "↺"
+msgstr ""
+
+#: ../../Menu/KeyInputEditControl.Designer.cs:108
+msgid "EditKey"
+msgstr ""
+
+#: ../../Menu/KeyInputEditControl.Designer.cs:54
+#: ../../Menu/RDButtonInputControl.Designer.cs:49
+msgid "Accept changes"
+msgstr ""
+
+#: ../../Menu/KeyInputEditControl.Designer.cs:65
+#: ../../Menu/RDButtonInputControl.Designer.cs:60
+msgid "Cancel changes"
+msgstr ""
+
+#: ../../Menu/KeyInputEditControl.Designer.cs:75
+msgid "Press any key"
+msgstr ""
+
+#: ../../Menu/KeyInputEditControl.Designer.cs:87
+#: ../../Menu/RDButtonInputControl.Designer.cs:85
+msgid "Reset to default"
+msgstr ""
+
+#: ../../Menu/MainForm.cs:164
+msgid "Spring"
+msgstr ""
+
+#: ../../Menu/MainForm.cs:165
+msgid "Summer"
+msgstr ""
+
+#: ../../Menu/MainForm.cs:166
+msgid "Autumn"
+msgstr ""
+
+#: ../../Menu/MainForm.cs:167
+msgid "Winter"
+msgstr ""
+
+#: ../../Menu/MainForm.cs:170
+msgid "Clear"
+msgstr ""
+
+#: ../../Menu/MainForm.cs:171
+msgid "Snow"
+msgstr ""
+
+#: ../../Menu/MainForm.cs:172
+msgid "Rain"
+msgstr ""
+
+#: ../../Menu/MainForm.cs:175
+#: ../../Menu/Options.cs:576
+msgid "Easy"
+msgstr ""
+
+#: ../../Menu/MainForm.cs:176
+msgid "Medium"
+msgstr ""
+
+#: ../../Menu/MainForm.cs:177
+#: ../../Menu/Options.cs:582
+msgid "Hard"
+msgstr ""
+
+#: ../../Menu/MainForm.cs:181
+msgid "Monday"
+msgstr ""
+
+#: ../../Menu/MainForm.cs:182
+msgid "Tuesday"
+msgstr ""
+
+#: ../../Menu/MainForm.cs:183
+msgid "Wednesday"
+msgstr ""
+
+#: ../../Menu/MainForm.cs:184
+msgid "Thursday"
+msgstr ""
+
+#: ../../Menu/MainForm.cs:185
+msgid "Friday"
+msgstr ""
+
+#: ../../Menu/MainForm.cs:186
+msgid "Saturday"
+msgstr ""
+
+#: ../../Menu/MainForm.cs:187
+msgid "Sunday"
+msgstr ""
+
+#: ../../Menu/MainForm.cs:562
+msgid ""
+"User name must be 4-10 characters long, cannot contain space, ', \" or - and "
+"must not start with a digit."
+msgstr ""
+
+#: ../../Menu/MainForm.cs:1184
+msgid "Activity Briefing"
+msgstr ""
+
+#: ../../Menu/MainForm.cs:1173
+#, csharp-format
+msgid "Route: {0}"
+msgstr ""
+
+#: ../../Menu/MainForm.cs:1179
+#: ../../Menu/MainForm.cs:1211
+#, csharp-format
+msgid "Locomotive: {0}"
+msgstr ""
+
+#: ../../Menu/MainForm.cs:1183
+#, csharp-format
+msgid "Activity: {0}"
+msgstr ""
+
+#: ../../Menu/MainForm.cs:1188
+#: ../../Menu/MainForm.cs:1214
+#, csharp-format
+msgid "Path: {0}"
+msgstr ""
+
+#: ../../Menu/MainForm.cs:1189
+#, csharp-format
+msgid "Starting at: {0}"
+msgstr ""
+
+#: ../../Menu/MainForm.cs:1190
+#, csharp-format
+msgid "Heading to: {0}"
+msgstr ""
+
+#: ../../Menu/MainForm.cs:1197
+#, csharp-format
+msgid "Timetable set: {0}"
+msgstr ""
+
+#: ../../Menu/MainForm.cs:1201
+#, csharp-format
+msgid "Timetable: {0}"
+msgstr ""
+
+#: ../../Menu/MainForm.cs:1205
+#, csharp-format
+msgid "Train: {0}"
+msgstr ""
+
+#: ../../Menu/MainForm.cs:1209
+#, csharp-format
+msgid "Consist: {0}"
+msgstr ""
+
+#: ../../Menu/MainForm.Designer.cs:125
+msgid "Start"
+msgstr ""
+
+#: ../../Menu/MainForm.Designer.cs:137
+#: ../../Menu/MainForm.Designer.cs:957
+msgid "Open Rails"
+msgstr ""
+
+#: ../../Menu/MainForm.Designer.cs:155
+msgid "Logging"
+msgstr ""
+
+#: ../../Menu/MainForm.Designer.cs:164
+#: ../../Menu/Options.Designer.cs:3079
+msgid "Options"
+msgstr ""
+
+#: ../../Menu/MainForm.Designer.cs:174
+msgid "Resume/ Replay..."
+msgstr ""
+
+#: ../../Menu/MainForm.Designer.cs:183
+msgid "Tools ▼"
+msgstr ""
+
+#: ../../Menu/MainForm.Designer.cs:237
+msgid "Host/port:"
+msgstr ""
+
+#: ../../Menu/MainForm.Designer.cs:248
+msgid "User name:"
+msgstr ""
+
+#: ../../Menu/MainForm.Designer.cs:275
+msgid "Multiplayer"
+msgstr ""
+
+#: ../../Menu/MainForm.Designer.cs:283
+msgid "Server"
+msgstr ""
+
+#: ../../Menu/MainForm.Designer.cs:295
+msgid "Client"
+msgstr ""
+
+#: ../../Menu/MainForm.Designer.cs:306
+msgid "Start MP"
+msgstr ""
+
+#: ../../Menu/MainForm.Designer.cs:316
+msgid "Resume MP"
+msgstr ""
+
+#: ../../Menu/MainForm.Designer.cs:329
+msgid "Singleplayer"
+msgstr ""
+
+#: ../../Menu/MainForm.Designer.cs:339
+msgid "Installation profile:"
+msgstr ""
+
+#: ../../Menu/MainForm.Designer.cs:375
+msgid "Documents ▼"
+msgstr ""
+
+#: ../../Menu/MainForm.Designer.cs:396
+msgid "Mode:"
+msgstr ""
+
+#: ../../Menu/MainForm.Designer.cs:417
+msgid "Timetable"
+msgstr ""
+
+#: ../../Menu/MainForm.Designer.cs:457
+msgid "Activity:"
+msgstr ""
+
+#: ../../Menu/MainForm.Designer.cs:480
+msgid "Locomotive:"
+msgstr ""
+
+#: ../../Menu/MainForm.Designer.cs:517
+msgid "Consist:"
+msgstr ""
+
+#: ../../Menu/MainForm.Designer.cs:528
+msgid "Starting at:"
+msgstr ""
+
+#: ../../Menu/MainForm.Designer.cs:552
+msgid "Heading to:"
+msgstr ""
+
+#: ../../Menu/MainForm.Designer.cs:575
+msgid "Duration:"
+msgstr ""
+
+#: ../../Menu/MainForm.Designer.cs:585
+msgid "Time:"
+msgstr ""
+
+#: ../../Menu/MainForm.Designer.cs:633
+#: ../../Menu/MainForm.Designer.cs:801
+msgid "Weather:"
+msgstr ""
+
+#: ../../Menu/MainForm.Designer.cs:656
+msgid "Difficulty:"
+msgstr ""
+
+#: ../../Menu/MainForm.Designer.cs:678
+#: ../../Menu/MainForm.Designer.cs:824
+msgid "Season:"
+msgstr ""
+
+#: ../../Menu/MainForm.Designer.cs:712
+msgid "Weather File:"
+msgstr ""
+
+#: ../../Menu/MainForm.Designer.cs:733
+msgid "Train:"
+msgstr ""
+
+#: ../../Menu/MainForm.Designer.cs:754
+msgid "Timetable:"
+msgstr ""
+
+#: ../../Menu/MainForm.Designer.cs:777
+msgid "Day:"
+msgstr ""
+
+#: ../../Menu/MainForm.Designer.cs:856
+msgid "Timetable set:"
+msgstr ""
+
+#: ../../Menu/MainForm.Designer.cs:863
+#: ../../Menu/Options.cs:284
+#: ../../Menu/TestingForm.Designer.cs:314
+msgid "Testing"
+msgstr ""
+
+#: ../../Menu/MainForm.Designer.cs:889
+msgid "1"
+msgstr ""
+
+#: ../../Menu/MainForm.Designer.cs:903
+#: ../../Menu/MainForm.Designer.cs:915
+msgid "Notifications published by Open Rails"
+msgstr ""
+
+#: ../../Menu/Options.cs:97
+msgid "Player's location"
+msgstr ""
+
+#: ../../Menu/Options.cs:98
+msgid "Metric"
+msgstr ""
+
+#: ../../Menu/Options.cs:99
+msgid "Imperial US"
+msgstr ""
+
+#: ../../Menu/Options.cs:100
+msgid "Imperial UK"
+msgstr ""
+
+#: ../../Menu/Options.cs:107
+msgid "Automatic"
+msgstr ""
+
+#: ../../Menu/Options.cs:108
+msgid "bar"
+msgstr ""
+
+#: ../../Menu/Options.cs:109
+msgid "psi"
+msgstr ""
+
+#: ../../Menu/Options.cs:110
+msgid "inHg"
+msgstr ""
+
+#: ../../Menu/Options.cs:111
+msgid "kgf/cm²"
+msgstr ""
+
+#: ../../Menu/Options.cs:194
+msgid "comma"
+msgstr ""
+
+#: ../../Menu/Options.cs:195
+msgid "semicolon"
+msgstr ""
+
+#: ../../Menu/Options.cs:196
+msgid "tab"
+msgstr ""
+
+#: ../../Menu/Options.cs:197
+msgid "space"
+msgstr ""
+
+#: ../../Menu/Options.cs:219
+msgid "Train Speed"
+msgstr ""
+
+#: ../../Menu/Options.cs:220
+msgid "Max. Speed"
+msgstr ""
+
+#: ../../Menu/Options.cs:221
+msgid "Signal State"
+msgstr ""
+
+#: ../../Menu/Options.cs:222
+msgid "Track Elevation"
+msgstr ""
+
+#: ../../Menu/Options.cs:223
+msgid "Direction"
+msgstr ""
+
+#: ../../Menu/Options.cs:224
+msgid "Control Mode"
+msgstr ""
+
+#: ../../Menu/Options.cs:225
+msgid "Distance Travelled"
+msgstr ""
+
+#: ../../Menu/Options.cs:226
+msgid "Throttle %"
+msgstr ""
+
+#: ../../Menu/Options.cs:227
+msgid "Brake Cyl Press"
+msgstr ""
+
+#: ../../Menu/Options.cs:228
+msgid "Dyn Brake %"
+msgstr ""
+
+#: ../../Menu/Options.cs:229
+msgid "Gear Setting"
+msgstr ""
+
+#: ../../Menu/Options.cs:247
+msgid "Information"
+msgstr ""
+
+#: ../../Menu/Options.cs:248
+msgid "Warning"
+msgstr ""
+
+#: ../../Menu/Options.cs:249
+msgid "Error"
+msgstr ""
+
+#: ../../Menu/Options.cs:283
+msgid "Stable (recommended)"
+msgstr ""
+
+#: ../../Menu/Options.cs:285
+msgid "Unstable"
+msgstr ""
+
+#: ../../Menu/Options.cs:289
+msgid ""
+"Infrequent updates to official, hand-picked versions. Recommended for most "
+"users."
+msgstr ""
+
+#: ../../Menu/Options.cs:290
+msgid ""
+"Weekly updates which may contain noticable defects. For project supporters."
+msgstr ""
+
+#: ../../Menu/Options.cs:291
+msgid "Daily updates which may contain serious defects. For developers only."
+msgstr ""
+
+#: ../../Menu/Options.cs:292
+msgid "No updates."
+msgstr ""
+
+#: ../../Menu/Options.cs:390
+msgid "Click to change this key"
+msgstr ""
+
+#: ../../Menu/Options.cs:406
+msgid ""
+"Continue with conflicting key assignments?\n"
+"\n"
+msgstr ""
+
+#: ../../Menu/Options.cs:529
+msgid "Remove all custom key assignments?"
+msgstr ""
+
+#: ../../Menu/Options.cs:540
+msgid ""
+"A listing of all keyboard commands and keys has been placed here:\n"
+"\n"
+msgstr ""
+
+#: ../../Menu/Options.cs:549
+#: ../../Menu/OptionsRailDriver.cs:261
+msgid "No errors found."
+msgstr ""
+
+#: ../../Menu/Options.cs:574
+msgid "Very easy"
+msgstr ""
+
+#: ../../Menu/Options.cs:578
+msgid "MSTS Compatible"
+msgstr ""
+
+#: ../../Menu/Options.cs:580
+msgid "Normal"
+msgstr ""
+
+#: ../../Menu/Options.cs:584
+msgid "Very Hard"
+msgstr ""
+
+#: ../../Menu/Options.cs:586
+msgid "Good luck!"
+msgstr ""
+
+#: ../../Menu/Options.cs:554
+#, csharp-format
+msgid ""
+"{0:F0}° vertical FOV is the same as:\n"
+"{1:F0}° horizontal FOV on 4:3\n"
+"{2:F0}° horizontal FOV on 16:9"
+msgstr ""
+
+#: ../../Menu/Options.cs:596
+#, csharp-format
+msgid "{0}%"
+msgstr ""
+
+#: ../../Menu/Options.cs:632
+#, csharp-format
+msgid "No detail (-{0}%)"
+msgstr ""
+
+#: ../../Menu/Options.cs:634
+#, csharp-format
+msgid "Less detail (-{0}%)"
+msgstr ""
+
+#: ../../Menu/Options.cs:636
+#, csharp-format
+msgid "Default detail (+{0}%)"
+msgstr ""
+
+#: ../../Menu/Options.cs:638
+#, csharp-format
+msgid "More detail (+{0}%)"
+msgstr ""
+
+#: ../../Menu/Options.cs:640
+#, csharp-format
+msgid "All detail (+{0}%)"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:373
+msgid "Brake pipe charging rate (PSI/s)             "
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:384
+msgid "Graduated release air brakes                                "
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:407
+msgid "Alerter in cab                                                        "
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:469
+msgid "General"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:491
+msgid "Interval :"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:501
+msgid "60 mins"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:513
+msgid "30 mins"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:525
+msgid "15 mins"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:536
+msgid "Auto save"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:558
+#: ../../Menu/TelemetryForm.Designer.cs:168
+msgid "Telemetry Options"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:667
+msgid "Overspeed monitor                                                     "
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:679
+msgid "Use TCS scripts                                              "
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:692
+msgid "Other units                        "
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:704
+msgid "Pressure unit                     "
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:734
+msgid "Also in external views                                    "
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:744
+msgid "Retainer valve on all cars                                     "
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:765
+msgid "Audio"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:831
+msgid "% external sound heard internally"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:867
+msgid "% sound volume"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:878
+msgid "Sound detail level"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:945
+msgid "Video"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:967
+msgid "Default detail (+0%)"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1145
+msgid "Level of detail bias:"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1171
+msgid "Signal light glow"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1182
+msgid "Extend object maximum viewing distance to horizon"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1195
+#: ../../Menu/Options.Designer.cs:1414
+msgid "XXX"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1205
+msgid "Anti-aliasing:"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1234
+msgid "Shadow for all shapes"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1245
+msgid "Double overhead wires"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1257
+msgid "Ambient daylight brightness:"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1268
+msgid "YYY"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1277
+msgid "Model instancing"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1307
+msgid "Vertical sync"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1319
+msgid "Viewing distance (km)"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1360
+msgid "Distant mountains"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1373
+msgid "Viewing distance (m)"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1448
+msgid "Viewing vertical FOV"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1459
+msgid "World object density"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1483
+msgid "Dynamic shadows"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1494
+msgid "Overhead wire"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1524
+msgid "Simulation"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1630
+msgid "Collisions and derailments"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1642
+msgid "Electric - power connected"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1655
+msgid "At game start, locomotives have:"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1664
+msgid "Diesel - engine(s) started"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1684
+msgid "Activity Options"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1730
+msgid "Location-linked passing path processing"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1743
+msgid "Open/close doors in AI trains"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1756
+msgid "Forced red at station stops"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1768
+msgid "Steam - boiler pre-heated"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1780
+msgid "Simple controls and physics"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1792
+msgid "Curve dependent speed limit"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1804
+msgid "Break couplers"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1816
+msgid "Advanced adhesion model"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1834
+msgid "Keyboard"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1854
+#: ../../Menu/Options.Designer.cs:1928
+msgid "Export"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1867
+#: ../../Menu/Options.Designer.cs:1951
+msgid "Defaults"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1879
+#: ../../Menu/Options.Designer.cs:1940
+msgid "Check"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1908
+msgid "RailDriver"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1963
+msgid "Calibration"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1974
+msgid "Legend"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2016
+msgid "Reverse Levers"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2026
+msgid "Full Range Throttle"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2038
+msgid "Reverse Independent Brake Direction"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2049
+msgid "Reverse Auto Brake Direction"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2060
+msgid "Reverse Throttle Direction"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2071
+msgid "Reverse Reverser Direction"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2103
+msgid "Data logger"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2113
+msgid "Log steam power curve data (exclusive)"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2143
+msgid "Use internal units"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2167
+msgid "Log performance data"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2177
+msgid "Start logging with the simulation start"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2188
+msgid "Separator"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2197
+msgid "Log physics data"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2207
+msgid "Log steam performance data (exclusive)"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2238
+msgid "Logging Interval (msec)"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2247
+msgid "Verbose ENG/WAG configuration messages"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2262
+msgid "Evaluation"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2282
+msgid "Interval (sec)"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2291
+msgid "Log station stops"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2324
+msgid "Log train speed"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2356
+msgid "System"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2378
+msgid "Target frame rate"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2417
+msgid "Automatically tune settings to keep performance level"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2441
+msgid "Web server port"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2497
+msgid "Messages suppressed       "
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2519
+msgid "Use glass for in-game windows"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2557
+msgid "Window size (choose or specify WIDTHxHEIGHT)"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2579
+msgid "Windowed"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2615
+msgid "Language                         "
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2637
+msgid "Update mode:"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2678
+msgid "Experimental"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2773
+#: ../../Menu/Options.Designer.cs:2823
+msgid "Level"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2799
+msgid "Activity weather randomization"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2811
+msgid "Activity randomization"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2848
+msgid "Correct questionable braking parameters"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2861
+msgid "Adhesion factor random change:"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2873
+msgid "Adhesion factor correction:"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2902
+msgid "Show shape warnings"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2922
+msgid "Level:"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2966
+msgid "MSTS environments"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2979
+msgid "Default Gauge (mm)"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:3036
+msgid ""
+"Experimental features that may slow down the game, use at your own risk."
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:3045
+msgid "Legacy Superelevation"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:3060
+msgid "Superelevation"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2157
+msgid ""
+"Use data logger to record your simulation data (in-game command: F12).\r\n"
+"Please remember that the size of the dump file grows with the simulation "
+"time!"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:815
+msgid ""
+"Min 0 Max 100. Higher: louder sound\r\n"
+"\r\n"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:851
+msgid "Sound Volume 0-100"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1161
+msgid "Default is 0%"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1222
+msgid "Default is 2x MSAA"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1295
+#: ../../Menu/Options.Designer.cs:2953
+msgid "Default is 100%"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1345
+#: ../../Menu/Options.Designer.cs:2404
+msgid "Distance to see mountains"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1868
+msgid "Load the factory default key assignments."
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1880
+msgid "Check for incorrect key assignments."
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1941
+#: ../../Menu/Options.Designer.cs:1952
+msgid "Load the factory default button assignments."
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1964
+msgid "Calibrate the lever position reading"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2027
+msgid "Use the full range of the Throttle Lever. There will be no Auto Brake!"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2144
+msgid "When checked, use units used by the software (i.e. no conversion)."
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2228
+msgid ""
+"Interval at which to log data. In milliseconds, 0 means log at frame rate."
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2789
+#: ../../Menu/Options.Designer.cs:2839
+msgid ""
+"0: no randomization, 1: moderate, 2: significant; 3: high (may be "
+"unrealistic)"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:2935
+msgid "Default is 10%"
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1855
+#: ../../Menu/Options.Designer.cs:1929
+msgid ""
+"Generate a listing of your keyboard assignments.  \r\n"
+"The output is placed on your desktop."
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:1975
+msgid ""
+"Show a legend of RailDriver board with button and lever description. Press "
+"cancel to close again."
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:3017
+msgid ""
+"The gauge (distance between rails) in millimeters used by the superelevation "
+"system when gauge data is missing from the route. Set to the most common "
+"track gauge used on your route."
+msgstr ""
+
+#: ../../Menu/Options.Designer.cs:3046
+msgid ""
+"Enables visual elements of superelevation on legacy routes. May lead to "
+"suboptimal track rendering."
+msgstr ""
+
+#: ../../Menu/OptionsRailDriver.cs:185
+msgid "Click to change this button"
+msgstr ""
+
+#: ../../Menu/OptionsRailDriver.cs:243
+msgid "Remove all custom button assignments?"
+msgstr ""
+
+#: ../../Menu/OptionsRailDriver.cs:268
+msgid ""
+"A listing of all Raildriver button assignments has been placed here:\n"
+"\n"
+msgstr ""
+
+#: ../../Menu/RDButtonInputControl.Designer.cs:71
+msgid ""
+"Press any RailDriver button to Assign. Press Backspace to remove an "
+"assignment."
+msgstr ""
+
+#: ../../Menu/ResumeForm.cs:155
+msgid "Explore in Activity Mode"
+msgstr ""
+
+#: ../../Menu/ResumeForm.cs:155
+#: ../../Menu/ResumeForm.cs:190
+msgid "Explore Route"
+msgstr ""
+
+#: ../../Menu/ResumeForm.cs:237
+msgid ""
+"To prevent crashes and unexpected behaviour, Open Rails invalidates games "
+"saved from older versions if they fail to restore.\n"
+msgstr ""
+
+#: ../../Menu/ResumeForm.cs:225
+#, csharp-format
+msgid ""
+"Warning: Save {0} found from a route with an unexpected name:\n"
+"{1}.\n"
+"\n"
+msgstr ""
+
+#: ../../Menu/ResumeForm.cs:239
+#, csharp-format
+msgid "{0} of {1} saves for this route are no longer valid."
+msgstr ""
+
+#: ../../Menu/ResumeForm.cs:249
+#, csharp-format
+msgid ""
+"Restoring from a save made by version {1} of {0} may be incompatible with "
+"current version {2}. Please do not report any problems that may result.\n"
+"\n"
+"Continue?"
+msgstr ""
+
+#: ../../Menu/ResumeForm.cs:429
+#, csharp-format
+msgid "{0} invalid saves have been deleted."
+msgstr ""
+
+#: ../../Menu/ResumeForm.Designer.cs:207
+msgid "Resume"
+msgstr ""
+
+#: ../../Menu/ResumeForm.Designer.cs:230
+msgid "Undelete"
+msgstr ""
+
+#: ../../Menu/ResumeForm.Designer.cs:253
+msgid "Delete all invalid saves"
+msgstr ""
+
+#: ../../Menu/ResumeForm.Designer.cs:265
+msgid "Import/ export"
+msgstr ""
+
+#: ../../Menu/ResumeForm.Designer.cs:281
+msgid "Invalid saves"
+msgstr ""
+
+#: ../../Menu/ResumeForm.Designer.cs:326
+msgid "Replay from previous save"
+msgstr ""
+
+#: ../../Menu/ResumeForm.Designer.cs:336
+msgid "Replay from start"
+msgstr ""
+
+#: ../../Menu/ResumeForm.Designer.cs:349
+msgid "Pause replay at end"
+msgstr ""
+
+#: ../../Menu/ResumeForm.Designer.cs:361
+msgid "Pause seconds before end:"
+msgstr ""
+
+#: ../../Menu/ResumeForm.Designer.cs:433
+msgid "Saved Games"
+msgstr ""
+
+#: ../../Menu/ResumeForm.Designer.cs:131
+msgid "File"
+msgstr ""
+
+#: ../../Menu/ResumeForm.Designer.cs:140
+msgid "Saved At"
+msgstr ""
+
+#: ../../Menu/ResumeForm.Designer.cs:166
+msgid "Distance"
+msgstr ""
+
+#: ../../Menu/ResumeForm.Designer.cs:174
+msgid "Tile"
+msgstr ""
+
+#: ../../Menu/ResumeForm.Designer.cs:182
+msgid "Valid"
+msgstr ""
+
+#: ../../Menu/ResumeForm.Designer.cs:219
+msgid "Deletes the currently selected save or saves."
+msgstr ""
+
+#: ../../Menu/ResumeForm.Designer.cs:231
+#: ../../Menu/ResumeForm.Designer.cs:266
+msgid "Restores all saves deleted in this session."
+msgstr ""
+
+#: ../../Menu/TelemetryForm.cs:46
+msgid ""
+"We receive lots of feedback via our forums and website, but that is still a "
+"minority of Open Rails users - about 25,000 of you. We would like to expand "
+"feedback to a wider range of our users so that we can have more confidence "
+"making changes and minimise the chance of you having a bad experience. Anonymous "
+"data collection is how we're approaching this for technical feedback."
+msgstr ""
+
+#: ../../Menu/TelemetryForm.cs:47
+msgid ""
+"If enabled, anonymous data will be collected and uploaded to our telemetry "
+"server software (Open Source just like Open Rails). Although your IP address "
+"will unavoidably be captured during upload, the telemetry server software takes "
+"special steps to prevent your data being associated with your IP address "
+"afterwards. The telemetry server software will then analyse the data and make "
+"public reports from it. These reports are carefully designed to avoid singling "
+"out any user or small group of users."
+msgstr ""
+
+#. Context: Telemetry system state combobox
+#: ../../Menu/TelemetryForm.cs:42
+msgctxt "Telemetry system state combobox"
+msgid "Undecided (off)"
+msgstr ""
+
+#. Context: Telemetry system state combobox
+#: ../../Menu/TelemetryForm.cs:43
+msgctxt "Telemetry system state combobox"
+msgid "Off"
+msgstr ""
+
+#. Context: Telemetry system state combobox
+#: ../../Menu/TelemetryForm.cs:44
+msgctxt "Telemetry system state combobox"
+msgid "On"
+msgstr ""
+
+#: ../../Menu/TelemetryForm.Designer.cs:51
+msgid "Why share anonymous data with Open Rails?"
+msgstr ""
+
+#: ../../Menu/TelemetryForm.Designer.cs:71
+msgid "Choose which anonymous data to collect:"
+msgstr ""
+
+#: ../../Menu/TelemetryForm.Designer.cs:81
+msgid "Close"
+msgstr ""
+
+#: ../../Menu/TelemetryForm.Designer.cs:101
+msgid "Application, runtime, operating system, and hardware properties"
+msgstr ""
+
+#: ../../Menu/TelemetryForm.Designer.cs:113
+msgid "Telemetry server and source code"
+msgstr ""
+
+#: ../../Menu/TelemetryForm.Designer.cs:123
+msgid "Preview"
+msgstr ""
+
+#: ../../Menu/TelemetryForm.Designer.cs:145
+msgid "How does Open Rails use anonymous data?"
+msgstr ""
+
+#: ../../Menu/TestingForm.Designer.cs:65
+msgid "Test all"
+msgstr ""
+
+#: ../../Menu/TestingForm.Designer.cs:76
+msgid "Test"
+msgstr ""
+
+#: ../../Menu/TestingForm.Designer.cs:98
+msgid "Summary"
+msgstr ""
+
+#: ../../Menu/TestingForm.Designer.cs:262
+msgid "Details"
+msgstr ""
+
+#: ../../Menu/TestingForm.Designer.cs:274
+msgid "Override user settings when running tests"
+msgstr ""
+
+#: ../../Menu/TestingForm.Designer.cs:284
+msgid "Clear sort"
+msgstr ""
+
+#: ../../Menu/TestingForm.Designer.cs:156
+msgid "ToTest"
+msgstr ""
+
+#: ../../Menu/TestingForm.Designer.cs:165
+msgid "ActivityFilePath"
+msgstr ""
+
+#: ../../Menu/TestingForm.Designer.cs:175
+msgid "DefaultSort"
+msgstr ""
+
+#: ../../Menu/TestingForm.Designer.cs:200
+msgid "Tested"
+msgstr ""
+
+#: ../../Menu/TestingForm.Designer.cs:209
+msgid "Passed"
+msgstr ""
+
+#: ../../Menu/TestingForm.Designer.cs:218
+msgid "Errors"
+msgstr ""
+
+#: ../../Menu/TestingForm.Designer.cs:228
+msgid "Load"
+msgstr ""
+
+#: ../../Menu/TestingForm.Designer.cs:238
+msgid "FPS"
+msgstr ""
+
