@@ -472,8 +472,8 @@ namespace Orts.Viewer3D.RollingStock
             if (!(car.Flipped ^ (car.Train.IsActualPlayerTrain && Viewer.PlayerLocomotive.Flipped)) && !Pantograph1.Empty() && !Pantograph2.Empty())
                 AnimatedPart.Swap(ref Pantograph1, ref Pantograph2);
 
-            Pantograph1.SetState(MSTSWagon.Pantographs[1].CommandUp);
-            Pantograph2.SetState(MSTSWagon.Pantographs[2].CommandUp);
+            if (MSTSWagon.Pantographs.List.Count > 0) Pantograph1.SetState(MSTSWagon.Pantographs[1].CommandUp);
+            if (MSTSWagon.Pantographs.List.Count > 1) Pantograph2.SetState(MSTSWagon.Pantographs[2].CommandUp);
             if (MSTSWagon.Pantographs.List.Count > 2) Pantograph3.SetState(MSTSWagon.Pantographs[3].CommandUp);
             if (MSTSWagon.Pantographs.List.Count > 3) Pantograph4.SetState(MSTSWagon.Pantographs[4].CommandUp);
             LeftDoor.SetState(MSTSWagon.LeftDoor.State >= DoorState.Opening);
@@ -842,8 +842,8 @@ namespace Orts.Viewer3D.RollingStock
 
         public override void UpdateAnimations(ElapsedTime elapsedTime)
         {
-            Pantograph1.UpdateState(MSTSWagon.Pantographs[1].CommandUp, elapsedTime);
-            Pantograph2.UpdateState(MSTSWagon.Pantographs[2].CommandUp, elapsedTime);
+            if (MSTSWagon.Pantographs.List.Count > 0) Pantograph1.UpdateState(MSTSWagon.Pantographs[1].CommandUp, elapsedTime);
+            if (MSTSWagon.Pantographs.List.Count > 1) Pantograph2.UpdateState(MSTSWagon.Pantographs[2].CommandUp, elapsedTime);
             if (MSTSWagon.Pantographs.List.Count > 2) Pantograph3.UpdateState(MSTSWagon.Pantographs[3].CommandUp, elapsedTime);
             if (MSTSWagon.Pantographs.List.Count > 3) Pantograph4.UpdateState(MSTSWagon.Pantographs[4].CommandUp, elapsedTime);
             LeftDoor.UpdateState(MSTSWagon.LeftDoor.State >= DoorState.Opening, elapsedTime);
@@ -859,7 +859,7 @@ namespace Orts.Viewer3D.RollingStock
             BrakeCylinders.UpdateFrameClamp(MSTSWagon.BrakeSystem.GetNormalizedCylTravel() * 10.0f, elapsedTime, 10.0f);
             Handbrakes.UpdateState(MSTSWagon.GetTrainHandbrakeStatus(), elapsedTime);
             BrakeRigging.UpdateFrameClamp(Math.Max(MSTSWagon.BrakeSystem.GetNormalizedCylTravel(), MSTSWagon.GetTrainHandbrakeStatus() ? 1.0f : 0.0f) * 10.0f, elapsedTime, 10.0f);
-            UpdateAnimation(elapsedTime);
+            UpdateAnimation(frame, elapsedTime);
 
             if (!(Car is MSTSLocomotive) && (LeftWindowFront.MaxFrame > 0 || RightWindowFront.MaxFrame > 0))
             {

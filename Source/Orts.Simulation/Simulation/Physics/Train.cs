@@ -8974,6 +8974,17 @@ namespace Orts.Simulation.Physics
 
             if (reqSwitch != null)
             {
+                if (MPManager.IsClient())
+                {
+                    TrackNode thisNode = Simulator.Signals.trackDB.TrackNodes[reqSwitch.OriginalIndex];
+                    // Client selects and throws the switch, but need to confirm by the dispatcher
+                    var msg = new MSGSwitch(MPManager.GetUserName(),
+                        thisNode.UiD.WorldTileX, thisNode.UiD.WorldTileZ, thisNode.UiD.WorldId, reqSwitch.JunctionLastRoute == 0 ? 1 : 0, true);
+                    if (!msg.OK) return false;
+                    MPManager.Notify(msg.ToString());
+                    Simulator.Confirmer.Information(Simulator.Catalog.GetString("Switching Request Sent to the Server"));
+                    return true;
+                }
                 // check if switch is clear
                 if (!reqSwitch.CircuitState.HasTrainsOccupying() && reqSwitch.CircuitState.TrainReserved == null && reqSwitch.CircuitState.SignalReserved < 0)
                 {
@@ -10123,6 +10134,18 @@ namespace Orts.Simulation.Physics
 
             if (reqSwitch != null)
             {
+                if (MPManager.IsClient())
+                {
+                    if (!MPManager.Instance().TrySwitch) return false;
+                    TrackNode thisNode = Simulator.Signals.trackDB.TrackNodes[reqSwitch.OriginalIndex];
+                    // Client selects and throws the switch, but need to confirm by the dispatcher
+                    var msg = new MSGSwitch(MPManager.GetUserName(),
+                        thisNode.UiD.WorldTileX, thisNode.UiD.WorldTileZ, thisNode.UiD.WorldId, reqSwitch.JunctionLastRoute == 0 ? 1 : 0, true);
+                    if (!msg.OK) return false;
+                    MPManager.Notify(msg.ToString());
+                    Simulator.Confirmer.Information(Simulator.Catalog.GetString("Switching Request Sent to the Server"));
+                    return true;
+                }
                 // check if switch is clear
                 if (!reqSwitch.CircuitState.HasTrainsOccupying() && reqSwitch.CircuitState.TrainReserved == null && reqSwitch.CircuitState.SignalReserved < 0)
                 {
@@ -16948,6 +16971,38 @@ namespace Orts.Simulation.Physics
                 locoUnpowered = true;
             }
             return locoUnpowered;
+        }
+
+        /// <summary>
+        /// Get the position (index) of the train car, using object reference equality.
+        /// Returns a valid index. When the car reference is not found in the list,
+        /// returns the index of the first car (0), or if defaultToEnd is true, the last car (Count - 1).
+        /// </summary>
+        public int GetCarPosition(TrainCar car, bool defaultToEnd = false)
+        {
+            int carIdx = Cars.IndexOf(car);
+            if (carIdx < 0)
+            {
+                carIdx = defaultToEnd ? Cars.Count - 1 : 0;
+                Debug.WriteLine($"Warning: car {car.CarID} not found in train {Name}; using index {carIdx}");
+            }
+            return carIdx;
+        }
+
+        /// <summary>
+        /// Get the position (index) of the train car using the car-id.
+        /// Returns a valid index. When the car-id is not found, returns the first car (0),
+        /// or if defaultToEnd is true, the last car (Count - 1).
+        /// </summary>
+        public int GetCarPositionByCarID( string carID, bool defaultToEnd = false)
+        {
+            int carIdx = Cars.FindIndex(x => x.CarID == carID);
+            if (carIdx < 0)
+            {
+                Debug.WriteLine($"Warning: car {carID} not found in train {Name}");
+                carIdx = defaultToEnd ? Cars.Count - 1 : 0;
+            }
+            return carIdx;
         }
 
         //================================================================================================//
