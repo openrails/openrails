@@ -128,6 +128,7 @@ namespace Orts.Simulation
         public CarSpawnerFile CarSpawnerFile;
         public bool UseAdvancedAdhesion;
         public bool BreakCouplers;
+        public bool CollisionAndDerailment => Settings?.CollisionAndDerailment ?? false;
         public int DayAmbientLight;
         public int CarVibrating;
         public bool UseSuperElevation; // Whether or not visual superelevation is enabled
@@ -908,10 +909,39 @@ namespace Orts.Simulation
                     {
                         CheckForCoupling(train, elapsedClockSeconds);
                     }
+                    if (CollisionAndDerailment && AI != null)
+                    {
+                        foreach (AITrain aiTrain in AI.AITrains)
+                        {
+                            if (aiTrain.SpeedMpS != 0 && !aiTrain.HasDerailed && aiTrain.TrainType != Train.TRAINTYPE.AI_INCORPORATED)
+                                CheckForAICollision(aiTrain, elapsedClockSeconds);
+                        }
+                    }
                 }
                 else if (PlayerLocomotive != null)
                 {
                     CheckForCoupling(PlayerLocomotive.Train, elapsedClockSeconds);
+                }
+            }
+
+            if (CollisionAndDerailment && elapsedClockSeconds > 0.0f)
+            {
+                foreach (Train train in Trains)
+                {
+                    if (!train.HasDerailed || movingTrains.Contains(train))
+                        continue;
+
+                    bool updatedAny = false;
+                    foreach (TrainCar car in train.Cars)
+                    {
+                        if (car.HasDerailed && car.DerailPoseProgress < 1.0f)
+                        {
+                            car.UpdateDerailmentVisuals(elapsedClockSeconds);
+                            updatedAny = true;
+                        }
+                    }
+                    if (updatedAny)
+                        train.CalculatePositionOfCars(0, 0);
                 }
             }
 
@@ -1101,6 +1131,7 @@ namespace Orts.Simulation
         public void CheckForCoupling(Train drivenTrain, float elapsedClockSeconds)
         {
             if (MPManager.IsMultiPlayer() && !MPManager.IsServer()) return; //in MultiPlayer mode, server will check coupling, client will get message and do things
+            if (CollisionAndDerailment && drivenTrain.HasDerailed) return;
             if (drivenTrain.SpeedMpS < 0)
             {
                 foreach (Train train in Trains)
@@ -1116,6 +1147,12 @@ namespace Orts.Simulation
                             d1 = drivenTrain.RearTDBTraveller.RoughOverlapDistanceM(train.FrontTDBTraveller, drivenTrain.FrontTDBTraveller, train.RearTDBTraveller, drivenTrain.Length, train.Length, true);
                         if (d1 < 0)
                         {
+                            float closingSpeed = CollisionDerailmentPhysics.ComputeClosingSpeedMpS(drivenTrain.SpeedMpS, train.SpeedMpS, drivenRear: true, otherRear: false);
+                            if (CollisionAndDerailment && (closingSpeed > CollisionDerailmentPhysics.SafeCouplingMaxSpeedMpS || train.HasDerailed))
+                            {
+                                HandleTrainCollision(drivenTrain, train, drivenRear: true, otherRear: false, closingSpeed, d1, elapsedClockSeconds);
+                                return;
+                            }
                             if (train == drivenTrain.UncoupledFrom)
                             {
                                 if (drivenTrain.SpeedMpS < train.SpeedMpS)
@@ -1126,7 +1163,7 @@ namespace Orts.Simulation
                             // couple my rear to front of train
                             //drivenTrain.SetCoupleSpeed(train, 1);
                             drivenTrain.LastCar.SignalEvent(Event.Couple);
-                            if (drivenTrain.SpeedMpS > 1.5)
+                            if (Math.Abs(drivenTrain.SpeedMpS) > 1.5)
                                 DbfEvalOverSpeedCoupling += 1;
 
                             foreach (TrainCar car in train.Cars)
@@ -1145,6 +1182,12 @@ namespace Orts.Simulation
                             d2 = drivenTrain.RearTDBTraveller.RoughOverlapDistanceM(train.RearTDBTraveller, drivenTrain.FrontTDBTraveller, train.FrontTDBTraveller, drivenTrain.Length, train.Length, true);
                         if (d2 < 0)
                         {
+                            float closingSpeed = CollisionDerailmentPhysics.ComputeClosingSpeedMpS(drivenTrain.SpeedMpS, train.SpeedMpS, drivenRear: true, otherRear: true);
+                            if (CollisionAndDerailment && (closingSpeed > CollisionDerailmentPhysics.SafeCouplingMaxSpeedMpS || train.HasDerailed))
+                            {
+                                HandleTrainCollision(drivenTrain, train, drivenRear: true, otherRear: true, closingSpeed, d2, elapsedClockSeconds);
+                                return;
+                            }
                             if (train == drivenTrain.UncoupledFrom)
                             {
                                 if (drivenTrain.SpeedMpS < -train.SpeedMpS)
@@ -1155,7 +1198,7 @@ namespace Orts.Simulation
                             // couple my rear to rear of train
                             //drivenTrain.SetCoupleSpeed(train, -1);
                             drivenTrain.LastCar.SignalEvent(Event.Couple);
-                            if (drivenTrain.SpeedMpS > 1.5)
+                            if (Math.Abs(drivenTrain.SpeedMpS) > 1.5)
                                 DbfEvalOverSpeedCoupling += 1;
 
                             for (int i = train.Cars.Count - 1; i >= 0; --i)
@@ -1190,6 +1233,12 @@ namespace Orts.Simulation
                             d1 = drivenTrain.FrontTDBTraveller.RoughOverlapDistanceM(train.RearTDBTraveller, drivenTrain.RearTDBTraveller, train.FrontTDBTraveller, drivenTrain.Length, train.Length, false);
                         if (d1 < 0)
                         {
+                            float closingSpeed = CollisionDerailmentPhysics.ComputeClosingSpeedMpS(drivenTrain.SpeedMpS, train.SpeedMpS, drivenRear: false, otherRear: true);
+                            if (CollisionAndDerailment && (closingSpeed > CollisionDerailmentPhysics.SafeCouplingMaxSpeedMpS || train.HasDerailed))
+                            {
+                                HandleTrainCollision(drivenTrain, train, drivenRear: false, otherRear: true, closingSpeed, d1, elapsedClockSeconds);
+                                return;
+                            }
                             if (train == drivenTrain.UncoupledFrom)
                             {
                                 if (drivenTrain.SpeedMpS > train.SpeedMpS)
@@ -1243,6 +1292,12 @@ namespace Orts.Simulation
                             d2 = drivenTrain.FrontTDBTraveller.RoughOverlapDistanceM(train.FrontTDBTraveller, drivenTrain.RearTDBTraveller, train.RearTDBTraveller, drivenTrain.Length, train.Length, false);
                         if (d2 < 0)
                         {
+                            float closingSpeed = CollisionDerailmentPhysics.ComputeClosingSpeedMpS(drivenTrain.SpeedMpS, train.SpeedMpS, drivenRear: false, otherRear: false);
+                            if (CollisionAndDerailment && (closingSpeed > CollisionDerailmentPhysics.SafeCouplingMaxSpeedMpS || train.HasDerailed))
+                            {
+                                HandleTrainCollision(drivenTrain, train, drivenRear: false, otherRear: false, closingSpeed, d2, elapsedClockSeconds);
+                                return;
+                            }
                             if (train == drivenTrain.UncoupledFrom)
                             {
                                 if (drivenTrain.SpeedMpS > -train.SpeedMpS)
@@ -1272,6 +1327,109 @@ namespace Orts.Simulation
 
                         UpdateUncoupled(drivenTrain, train, d1, d2, true);
                     }
+            }
+        }
+
+        /// <summary>
+        /// Checks whether a moving AI train collides with another train at speeds exceeding safe coupling.
+        /// </summary>
+        private void CheckForAICollision(AITrain aiTrain, float elapsedClockSeconds)
+        {
+            if (aiTrain.FrontTDBTraveller == null || aiTrain.RearTDBTraveller == null || aiTrain.Cars.Count == 0)
+                return;
+
+            bool rearMoving = aiTrain.SpeedMpS < 0;
+            Traveller leadTraveller = rearMoving ? aiTrain.RearTDBTraveller : aiTrain.FrontTDBTraveller;
+            foreach (Train train in Trains)
+            {
+                if (train == aiTrain || train.TrainType == Train.TRAINTYPE.AI_INCORPORATED || train.FrontTDBTraveller == null || train.RearTDBTraveller == null || train.Cars.Count == 0)
+                    continue;
+                if (train == aiTrain.UncoupledFrom)
+                    continue;
+
+                float dFront = leadTraveller.OverlapDistanceM(train.FrontTDBTraveller, rearMoving);
+                if (dFront < 0)
+                {
+                    float closing = CollisionDerailmentPhysics.ComputeClosingSpeedMpS(aiTrain.SpeedMpS, train.SpeedMpS, rearMoving, otherRear: false);
+                    if (closing > CollisionDerailmentPhysics.SafeCouplingMaxSpeedMpS || train.HasDerailed)
+                    {
+                        HandleTrainCollision(aiTrain, train, rearMoving, otherRear: false, closing, dFront, elapsedClockSeconds);
+                        return;
+                    }
+                }
+
+                float dRear = leadTraveller.OverlapDistanceM(train.RearTDBTraveller, rearMoving);
+                if (dRear < 0)
+                {
+                    float closing = CollisionDerailmentPhysics.ComputeClosingSpeedMpS(aiTrain.SpeedMpS, train.SpeedMpS, rearMoving, otherRear: true);
+                    if (closing > CollisionDerailmentPhysics.SafeCouplingMaxSpeedMpS || train.HasDerailed)
+                    {
+                        HandleTrainCollision(aiTrain, train, rearMoving, otherRear: true, closing, dRear, elapsedClockSeconds);
+                        return;
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Resolves a train-to-train collision: separates overlap, transfers damped momentum, derails impacting cars, and triggers emergency braking.
+        /// </summary>
+        private void HandleTrainCollision(Train drivenTrain, Train otherTrain, bool drivenRear, bool otherRear, float closingSpeedMpS, float overlapM, float elapsedClockSeconds)
+        {
+            if (drivenTrain.Cars.Count == 0 || otherTrain.Cars.Count == 0)
+                return;
+
+            float backOffM = drivenRear ? (-overlapM + 0.05f) : (overlapM - 0.05f);
+            drivenTrain.CalculatePositionOfCars(elapsedClockSeconds, backOffM);
+
+            float mass1 = 0f;
+            foreach (TrainCar car in drivenTrain.Cars)
+                mass1 += car.MassKG;
+            float mass2 = 0f;
+            foreach (TrainCar car in otherTrain.Cars)
+                mass2 += car.MassKG;
+
+            bool sameDirection = drivenRear != otherRear;
+            float postImpactSpeed = CollisionDerailmentPhysics.ComputeInelasticImpactSpeedMpS(mass1, drivenTrain.SpeedMpS, mass2, otherTrain.SpeedMpS, sameDirection) * 0.25f;
+
+            drivenTrain.SpeedMpS = postImpactSpeed;
+            foreach (TrainCar car in drivenTrain.Cars)
+                car.SpeedMpS = car.Flipped ^ (car.IsDriveable && car.Train.IsActualPlayerTrain && ((MSTSLocomotive)car).UsingRearCab) ? -postImpactSpeed : postImpactSpeed;
+
+            float otherPostSpeed = sameDirection ? postImpactSpeed : -postImpactSpeed;
+            otherTrain.SpeedMpS = otherPostSpeed;
+            foreach (TrainCar car in otherTrain.Cars)
+                car.SpeedMpS = car.Flipped ^ (car.IsDriveable && car.Train.IsActualPlayerTrain && ((MSTSLocomotive)car).UsingRearCab) ? -otherPostSpeed : otherPostSpeed;
+
+            TrainCar drivenImpactCar = drivenRear ? drivenTrain.LastCar : drivenTrain.FirstCar;
+            TrainCar otherImpactCar = otherRear ? otherTrain.LastCar : otherTrain.FirstCar;
+
+            drivenImpactCar.SignalEvent(Event.Couple);
+            otherImpactCar.SignalEvent(Event.Couple);
+
+            DbfEvalOverSpeedCoupling += 1;
+
+            int derailCountDriven = CollisionDerailmentPhysics.ComputeDerailedCarCount(closingSpeedMpS, drivenTrain.Cars.Count);
+            int derailCountOther = CollisionDerailmentPhysics.ComputeDerailedCarCount(closingSpeedMpS, otherTrain.Cars.Count);
+
+            drivenTrain.DerailCarsFromEnd(!drivenRear, derailCountDriven, "train collision", closingSpeedMpS);
+            otherTrain.DerailCarsFromEnd(!otherRear, derailCountOther, "train collision", closingSpeedMpS);
+
+            drivenTrain.OnCarDerailed(drivenImpactCar, "train collision", closingSpeedMpS, propagate: false);
+            otherTrain.OnCarDerailed(otherImpactCar, "train collision", closingSpeedMpS, propagate: false);
+
+            drivenTrain.CalculatePositionOfCars(0, 0);
+            otherTrain.CalculatePositionOfCars(0, 0);
+
+            Trace.TraceInformation("Train collision between train {0} and train {1} at {2:F1} m/s ({3} + {4} cars derailed)",
+                drivenTrain.Number, otherTrain.Number, closingSpeedMpS, derailCountDriven, derailCountOther);
+
+            if (Confirmer != null && (drivenTrain.IsActualPlayerTrain || otherTrain.IsActualPlayerTrain ||
+                PlayerLocomotive?.Train == drivenTrain || PlayerLocomotive?.Train == otherTrain))
+            {
+                bool isMetric = drivenImpactCar.IsMetric;
+                Confirmer.Warning(Catalog.GetStringFmt("Train collision at {0}! {1} car(s) derailed.",
+                    FormatStrings.FormatSpeedDisplay(closingSpeedMpS, isMetric), derailCountDriven + derailCountOther));
             }
         }
 

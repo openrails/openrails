@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
-"POT-Creation-Date: 2026-02-14 15:54:30+0000\n"
-"PO-Revision-Date: 2026-02-14 15:54:31+0000\n"
+"POT-Creation-Date: 2026-12-17 22:17:01+0500\n"
+"PO-Revision-Date: 2026-12-17 22:17:01+0500\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -842,7 +842,7 @@ msgstr ""
 msgid "Loading terrain ace-files {0}-{1} (scaled down with a factor {2})"
 msgstr ""
 
-#: ../../Contrib/TrackViewer/Drawing/DrawTerrain.cs:657
+#: ../../Contrib/TrackViewer/Drawing/DrawTerrain.cs:672
 msgid "Rescaling previously loaded ace-files"
 msgstr ""
 
@@ -1080,252 +1080,252 @@ msgstr ""
 msgid "Please restart TrackViewer in order to load the new language."
 msgstr ""
 
-#: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:465
+#: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:466
 msgid "<Select path>"
 msgstr ""
 
-#: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:481
+#: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:482
 msgid "<Select station>"
 msgstr ""
 
-#: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:494
+#: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:495
 msgid "<Select platform>"
 msgstr ""
 
-#: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:507
+#: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:508
 msgid "<Select siding>"
-msgstr ""
-
-#: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:620
-msgid ""
-"ctrl-R\tReload the route\n"
 msgstr ""
 
 #: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:621
 msgid ""
-"Q\tQuit\n"
+"ctrl-R\tReload the route\n"
 msgstr ""
 
-#: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:623
+#: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:622
 msgid ""
-"=\tZoom-in (and keep zooming)\n"
+"Q\tQuit\n"
 msgstr ""
 
 #: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:624
 msgid ""
-"shift-=\tZoom-in\n"
+"=\tZoom-in (and keep zooming)\n"
 msgstr ""
 
 #: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:625
 msgid ""
-"-\tZoom-out (and keep zooming)\n"
+"shift-=\tZoom-in\n"
 msgstr ""
 
 #: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:626
 msgid ""
-"shift--\tZoom-out\n"
+"-\tZoom-out (and keep zooming)\n"
 msgstr ""
 
 #: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:627
 msgid ""
-"Z\tZoom to tile\n"
+"shift--\tZoom-out\n"
 msgstr ""
 
 #: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:628
 msgid ""
-"M\tToggle zoom center\n"
+"Z\tZoom to tile\n"
 msgstr ""
 
 #: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:629
 msgid ""
-"R\tZoom reset\n"
+"M\tToggle zoom center\n"
 msgstr ""
 
 #: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:630
 msgid ""
-"L\tAdd label\n"
+"R\tZoom reset\n"
 msgstr ""
 
-#: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:632
+#: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:631
 msgid ""
-"shift-C\t\tShift center to current mouse location\n"
+"L\tAdd label\n"
 msgstr ""
 
 #: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:633
 msgid ""
-"left arrow\tShift left\n"
+"shift-C\t\tShift center to current mouse location\n"
 msgstr ""
 
 #: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:634
 msgid ""
-"down arrow\tShift down\n"
+"left arrow\tShift left\n"
 msgstr ""
 
 #: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:635
 msgid ""
-"right arrow\tShift right\n"
+"down arrow\tShift down\n"
 msgstr ""
 
 #: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:636
 msgid ""
-"up arrow\t\tShift up\n"
+"right arrow\tShift right\n"
 msgstr ""
 
-#: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:638
+#: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:637
 msgid ""
-"F5\tShow speed-limits\n"
+"up arrow\t\tShift up\n"
 msgstr ""
 
 #: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:639
 msgid ""
-"shift-F5\tShow mileposts\n"
+"F5\tShow speed-limits\n"
 msgstr ""
 
 #: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:640
 msgid ""
-"F6\tShow terrain\n"
+"shift-F5\tShow mileposts\n"
 msgstr ""
 
 #: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:641
 msgid ""
-"ctrl-F6\tShow DM terrain\n"
+"F6\tShow terrain\n"
 msgstr ""
 
 #: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:642
 msgid ""
-"shift-F6\tShow terrain patch lines\n"
+"ctrl-F6\tShow DM terrain\n"
 msgstr ""
 
 #: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:643
 msgid ""
-"F7\tshow signals\n"
+"shift-F6\tShow terrain patch lines\n"
 msgstr ""
 
 #: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:644
 msgid ""
-"F8\tShow platforms\n"
+"F7\tshow signals\n"
 msgstr ""
 
 #: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:645
 msgid ""
-"shift-F8\tShow platform-names\n"
+"F8\tShow platforms\n"
 msgstr ""
 
 #: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:646
 msgid ""
-"F9\tShow sidings\n"
+"shift-F8\tShow platform-names\n"
 msgstr ""
 
 #: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:647
 msgid ""
-"shift-F9\tShow siding-names\n"
+"F9\tShow sidings\n"
 msgstr ""
 
 #: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:648
 msgid ""
-"F10\tHighlight tracks\n"
+"shift-F9\tShow siding-names\n"
 msgstr ""
 
 #: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:649
 msgid ""
-"shift-F10\tHighlight items\n"
+"F10\tHighlight tracks\n"
 msgstr ""
 
 #: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:650
 msgid ""
-"F11\tShow path\n"
+"shift-F10\tHighlight items\n"
 msgstr ""
 
 #: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:651
 msgid ""
-"shift-F11\tShow raw path\n"
+"F11\tShow path\n"
 msgstr ""
 
-#: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:653
+#: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:652
 msgid ""
-"C\t\tShift to center of current path node\n"
+"shift-F11\tShow raw path\n"
 msgstr ""
 
 #: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:654
 msgid ""
-"PgUp\t\tShow more of the path\n"
+"C\t\tShift to center of current path node\n"
 msgstr ""
 
 #: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:655
 msgid ""
-"PgDn\t\tShow less of the path\n"
+"PgUp\t\tShow more of the path\n"
 msgstr ""
 
 #: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:656
 msgid ""
-"shift-PgUp\tShow the full path\n"
+"PgDn\t\tShow less of the path\n"
 msgstr ""
 
 #: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:657
 msgid ""
-"shift-PgDn\tShow only start point of path\n"
+"shift-PgUp\tShow the full path\n"
 msgstr ""
 
 #: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:658
 msgid ""
-"E\t\tPlace end-point\n"
+"shift-PgDn\tShow only start point of path\n"
 msgstr ""
 
 #: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:659
 msgid ""
-"W\t\tPlace a wait-point\n"
+"E\t\tPlace end-point\n"
 msgstr ""
 
 #: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:660
 msgid ""
-"ctrl-Z\t\tUndo in path editor\n"
+"W\t\tPlace a wait-point\n"
 msgstr ""
 
 #: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:661
 msgid ""
+"ctrl-Z\t\tUndo in path editor\n"
+msgstr ""
+
+#: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:662
+msgid ""
 "ctrl-Y\t\tRedo in path editor\n"
 msgstr ""
 
-#: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:663
+#: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:664
 msgid ""
 "alt-?\t\tVarious keys to open submenus\n"
 msgstr ""
 
-#: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:665
+#: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:666
 msgid ""
 "mouse-right click\tOn event shows event message\n"
 msgstr ""
 
-#: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:666
+#: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:667
 msgid "Keyboard shortcuts"
 msgstr ""
 
-#: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:672
+#: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:673
 msgid "This is ORTS TrackViewer, version "
 msgstr ""
 
-#: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:675
+#: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:676
 msgid ""
 "It is a 'Contribution' to ORTS, and as such\n"
 msgstr ""
 
-#: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:676
+#: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:677
 msgid "not an integral part of ORTS."
 msgstr ""
 
-#: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:684
+#: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:685
 msgid "Documentation is available"
 msgstr ""
 
-#: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:688
+#: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:689
 msgid "Right column → Open Rails Trackviewer"
 msgstr ""
 
-#: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:690
+#: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:691
 msgid "Do you want to go to the website?"
 msgstr ""
 
-#: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:692
+#: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml.cs:693
 #: ../../Contrib/TrackViewer/UserInterface/MenuControl.xaml:179
 msgid "Documentation"
 msgstr ""

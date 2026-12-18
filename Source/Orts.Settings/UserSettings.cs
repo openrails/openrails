@@ -190,6 +190,8 @@ namespace ORTS.Settings
         public bool UseAdvancedAdhesion { get; set; }
         [Default(false)]
         public bool BreakCouplers { get; set; }
+        [Default(true)]
+        public bool CollisionAndDerailment { get; set; }
         [Default(false)]
         public bool CurveSpeedDependent { get; set; }
         [Default(false)]

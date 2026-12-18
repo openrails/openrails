@@ -175,6 +175,7 @@ namespace Menu
             checkSimpleControlsPhysics.Checked = Settings.SimpleControlPhysics;
             checkUseAdvancedAdhesion.Checked = Settings.UseAdvancedAdhesion;
             checkBreakCouplers.Checked = Settings.BreakCouplers;
+            checkCollisionAndDerailment.Checked = Settings.CollisionAndDerailment;
             checkCurveSpeedDependent.Checked = Settings.CurveSpeedDependent;
             checkBoilerPreheated.Checked = Settings.HotStart;
             checkForcedRedAtStationStops.Checked = !Settings.NoForcedRedAtStationStops;
@@ -448,6 +449,7 @@ namespace Menu
             Settings.SimpleControlPhysics = checkSimpleControlsPhysics.Checked;
             Settings.UseAdvancedAdhesion = checkUseAdvancedAdhesion.Checked;
             Settings.BreakCouplers = checkBreakCouplers.Checked;
+            Settings.CollisionAndDerailment = checkCollisionAndDerailment.Checked;
             Settings.CurveSpeedDependent = checkCurveSpeedDependent.Checked;
             Settings.HotStart = checkBoilerPreheated.Checked;
             Settings.NoForcedRedAtStationStops = !checkForcedRedAtStationStops.Checked;
@@ -817,6 +819,7 @@ namespace Menu
                 // Simulation tab
                 (pbAdvancedAdhesionModel, new[] { checkUseAdvancedAdhesion }),
                 (pbBreakCouplers, new[] { checkBreakCouplers }),
+                (pbCollisionAndDerailment, new[] { checkCollisionAndDerailment }),
                 (pbCurveDependentSpeedLimit, new[] { checkCurveSpeedDependent }),   
                 (pbAtGameStartSteamPreHeatBoiler, new[] { checkBoilerPreheated }),
                 (pbAtGameStartDieselRunEngines, new[] { checkDieselEnginesStarted }),
@@ -1010,6 +1013,10 @@ namespace Menu
                 {
                     pbBreakCouplers,
                     BaseDocumentationUrl + "/options.html#break-couplers"
+                },
+                {
+                    pbCollisionAndDerailment,
+                    BaseDocumentationUrl + "/options.html#simulation-options"
                 },
                 {
                     pbCurveDependentSpeedLimit,
