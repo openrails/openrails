@@ -6946,7 +6946,7 @@ namespace Orts.Simulation.RollingStocks
             float normPistonPos = ((float)Math.Cos(normCrankAngleRad) + 1.0f) / 2.0f;
 
             // Determine which side of the piston is currently doing the power stroke
-            bool forwardStroke = normCrankAngleRad < (float)Math.PI;
+            bool forwardStroke = normCrankAngleRad < (float)Math.PI ^ Train.MUReverserPercent < 0;
 
             float powerPistonPos;
 
