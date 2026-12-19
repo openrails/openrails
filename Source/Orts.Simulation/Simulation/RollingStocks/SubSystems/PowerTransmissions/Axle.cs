@@ -1031,7 +1031,7 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
         /// If the wheel slip threshold is below this value, the Polach integrator
         /// may diverge, so a different method should be used
         /// </summary>
-        public const double MinWheelSlipThresholdMpS = 0.01;
+        public const float MinWheelSlipThresholdMpS = 0.01f;
 
         /// <summary>
         /// Determines the maximum axle adhesion (MaximumWheelAdhesion) at the current conditions,
@@ -1192,7 +1192,7 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
         {
             get
             {
-                var temp = (SlipSpeedMpS / WheelSlipThresholdMpS) * 100.0f;
+                var temp = (SlipSpeedMpS / Math.Max(WheelSlipThresholdMpS, MinWheelSlipThresholdMpS)) * 100.0f;
                 if (float.IsNaN(temp)) temp = 0;//avoid NaN on HuD display when first starting OR
                 return Math.Abs(temp);
             }
@@ -1408,13 +1408,13 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
             double internalForceN = axleInForceN - Math.Sign(axleSpeedMpS) * totalFrictionForceN; // All forces except rail
             double accelerationMpSS = (internalForceN - axleOutForceN) * forceToAccelerationFactor; // Resulting acceleration from the sum of all forces (including rail)
             // Rail force is divided in 3 components: due to engine (motive), brake and axle friction
-            // Usually only the total rail force is relevant for train physics, splitted in 3 for debug (HUD) purposes
+            // Usually only the total rail force is relevant for train physics, split in 3 for debug (HUD) purposes
             // However, distinguishing between motive and frictional forces is required to start from 0 speed, as motion force must exceed friction losses, otherwise speed stays at 0
             double axleMotiveForceN = axleInForceN;
             double axleBrakeForceN = BrakeRetardForceN;
             // Case when axle speed == 0, drive+rail forces must overcome friction to start moving the wheel
             // For Polach, axleOutForceN is bad-behaved for low train speeds. Thus, for low speeds, since axle speed == 0 in this clause, consider out force to be zero. Otherwise use the real out force.
-            if (Math.Abs(axleInForceN - (axleStaticForceN > 0 && Math.Abs(slipSpeedMpS) < 0.1f ? 0 : axleOutForceN)) < totalFrictionForceN && (Math.Abs(axleSpeedMpS) < 0.001f || Math.Sign(axleSpeedMpS + accelerationMpSS * elapsedClockSeconds) != Math.Sign(axleSpeedMpS)))
+            if (Math.Abs(axleInForceN - (axleStaticForceN > 0 && Math.Abs(slipSpeedMpS) < 0.001 ? 0 : axleOutForceN)) < totalFrictionForceN && (Math.Abs(axleSpeedMpS) < 0.001 || Math.Sign(axleSpeedMpS + accelerationMpSS * elapsedClockSeconds) != Math.Sign(axleSpeedMpS)))
             {
                 // Require that wheel speed stays at 0
                 accelerationMpSS = -axleSpeedMpS / elapsedClockSeconds;
@@ -1429,7 +1429,7 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
             // In the static adhesion regime (low speeds for Polach formula), unless the static adhesion coefficient is exceeded,
             // all forces (including rail output force) are balanced, so slip speed stays at 0
             else if (Math.Abs(internalForceN) < axleStaticForceN
-                    && (Math.Abs(slipSpeedMpS) < 0.001f || Math.Sign(slipSpeedMpS) != Math.Sign(slipSpeedMpS + accelerationMpSS * elapsedClockSeconds)))
+                    && (Math.Abs(slipSpeedMpS) < 0.001 || Math.Sign(slipSpeedMpS) != Math.Sign(slipSpeedMpS + accelerationMpSS * elapsedClockSeconds)))
             {
                 accelerationMpSS = -slipSpeedMpS / elapsedClockSeconds;
                 axleOutForceN = internalForceN - accelerationMpSS / forceToAccelerationFactor;
