@@ -394,6 +394,284 @@ Detailed spec
   ``Light()`` subblock, the line present in the subblock prevails. So it is possible to have an 
   .eng-specific graphic for all the lights, except the ones that have an own ``ORTSGraphic`` line.
 
+.. _features-visual-effects:
+
+Special Visual Effects for Locomotives and Wagons
+=================================================
+
+Visual representations of steam exhausts on a steam locomotive, as well as depictions of other
+exhaust gasses and particulates on other locomotives and rolling stock, can be modelled in OR
+by defining appropriate visual effects (also known as particle emitters) in the ``Effects (``
+section of an ENG or WAG file, with the appropriate effect definitions (explained below) contained within
+a ``SpecialEffects (``, ``SteamSpecialEffects (``, or ``DieselSpecialEffects (`` subsection contained within
+the ``Effects (`` section.
+
+.. index::
+   single: Effects
+   single: SpecialEffects
+   single: SteamSpecialEffects
+   single: DieselSpecialEffects
+
+Special Effect Syntax
+---------------------
+
+Each effect is defined by inserting a code block into the ENG/WAG file similar to
+the one shown below::
+
+    Effects (
+        SpecialEffects (
+            WagonSmokeFX (
+                -1.0485 1.0 2.8
+                -1  0  0
+                0.1
+            )
+        )
+    )
+
+The code block consists of the following elements:
+
+- ``Effects`` block, required for all special effects. This can go in the ``Engine``
+  or ``Wagon`` section of the ENG or WAG file, depending on the type of special effect
+  being used.
+- ``SpecialEffects``, ``SteamSpecialEffects``, or ``DieselSpecialEffects`` sub block,
+  within the ``Effects`` block.
+  **Note:** All effects *must* be contained in one of these sub blocks
+  or else they will not appear!
+  **Note:** The ``SpecialEffects`` sub block only works in the ``Wagon`` section of
+  an ENG or WAG file.
+  **Note:** The ``SteamSpecialEffects`` and ``DieselSpecialEffects`` sub block only work
+  in the ``Engine`` section of an ENG file.
+- Effect name -- controls the behavior of the special effect, the list of effect names is
+  provided later in this section.
+  **Note:** If multiple special effects with the same name are given, the output of each
+  of them will be reduced as if the particles are divided evenly between all of them.
+  Inside each effect name is the effect data, with values given in this order:
+
+  - Effect location on the rail vehicle (given as an x, y, z offset in metres
+    from the origin of the wagon shape)
+  - Effect direction of emission (given as a normal x, y and z) -- larger numbers
+    make particles move faster, with a value of 1.0 representing the default speed
+  - Effect nozzle width (in metres) -- also sets the initial size of all particles
+
+.. _features-steam-locomotive-effects:
+
+.. index::
+   single: CylindersFX
+   single: CylinderSteamExhaustFX
+   single: BoosterCylindersFX
+   single: BoosterCylinderSteamExhaustFX
+   single: StackFX
+   single: CompressorFX
+   single: GeneratorFX
+   single: SafetyValvesFX
+   single: SanderSteamExhaustForwardFX
+   single: SanderSteamExhaustReverseFX
+   single: WhistleFX
+   single: InjectorsFX
+   single: SmallEjectorFX
+   single: LargeEjectorFX
+   single: BlowdownFX
+
+Steam Locomotive Special Effects
+--------------------------------
+
+OR supports the following special visual effects in a steam locomotive. These usually go
+in a ``SteamSpecialEffects`` section in an ``Effects`` section in the ``Engine``
+section of an ENG file:
+
+- **Cylinder Cocks** (named in the format ``CylindersA1FX`` or ``CylindersA2FX``)
+  -- these effects represent the steam exhausted when the steam cylinder cocks are opened.
+  There are two different options to allow selectively representing the steam
+  exhausted from either the front or rear of the cylinder on each piston stroke.
+  The "A" in the effect name should be replaced with the cylinder number, while the
+  following 1 or 2 indicates if the effect should be triggered by the front or rear
+  cylinder cock, respectively. (Note: All these effects are driven by the first steam
+  engine only, for other steam engines, see below.)
+  For example, ``Cylinders11FX`` = cylinder 1, front cylinder cock, ``Cylinders32FX``
+  = cylinder 3, rear cylinder cock. These effects activate whenever the cylinder
+  cocks are opened, the regulator is open, and the simulated piston is in the correct
+  position for steam to escape out of the front or rear of the cylinder. The exact
+  timing of this varies with the cutoff setting.
+  **Note:** The MSTS special effects ``CylindersFX`` and ``Cylinders2FX`` should now be
+  considered legacy parameters and ideally should not be used.
+  Unlike the new cylinder cock special effects, these legacy options do not differentiate
+  between the front or rear cylinder cock, so the resulting particle behavior is less accurate.
+
+- **Cylinder Cocks for Multiple Steam Engines** (named in the format ``CylindersB_A1FX``
+  or ``CylindersB_A2FX``) -- an extension for cylinder cocks steam exhaust that works
+  with :ref:`steam locomotives that have multiple engines<physics-multiple-steam-engines>`.
+  In this case, the value "B" in the effect name should be replaced with the steam engine
+  number, while the value "A" should be the cylinder number of steam engine number "B",
+  and the following value of 1 or 2 indicates front or rear cylinder cock, respectively.
+  For example, ``Cylinders2_12FX`` = cylinder 1 on steam engine 2, rear cylinder cock.
+
+- **Cylinder Cocks for Booster Engine** (named in the format ``BoosterCylindersA1FX`` or
+  ``BoosterCylindersA2FX``) -- a further extension for cylinder cocks steam exhaust that
+  works with :ref:`steam locomotives that have a booster engine<physics-multiple-steam-engines>`.
+  Similarly to standard cylinder cock special effects, the "A" in the effect name should be
+  replaced with the cylinder number this effect should represent, while the following 1 or 2
+  indicates if this is the effect for the front or rear cylinder cock, respectively.
+  For example: ``BoosterCylinders21FX`` = booster cylinder 2, front cylinder cock.
+
+- **Cylinder Exhaust** (named in the format ``CylinderSteamExhaustAFX``) -- these effects
+  represent the steam exhausted from the cylinders at the end of each stroke. Typically this 
+  steam is feed back through a blast pipe up the smoke stack to improve draught in the 
+  firebox and boiler.
+  The "A" in the effect name should be replaced with the cylinder number. (Note: All these
+  effects are driven by the first steam engine only, for other steam engines, see below.)
+  For example, ``CylinderSteamExhaust2FX`` shows the exhaust from the second cylinder.
+  These effects activate to emit a puff of steam each time the specified cylinder
+  reaches the exhaust point on its stroke. The exact timing of this varies with the cutoff setting.
+
+- **Cylinder Exhaust for Multiple Steam Engines** (named in the format ``CylinderSteamExhaustB_AFX``)
+  -- an extension for cylinder steam exhaust that works with :ref:`steam locomotives that have multiple engines<physics-multiple-steam-engines>`.
+  The "B" in the effect name should be replaced with the number of the steam engine, while "A"
+  should still be replaced with the cylinder number.
+  For example, ``CylinderSteamExhaust2_3FX`` shows the steam exhausted from cylinder number 3
+  on steam engine number 2.
+
+- **Cylinder Exhaust for Booster Engine** (named in the format ``BoosterCylinderSteamExhaustAFX``)
+  -- a further extension for cylinder steam exhaust that works with :ref:`steam locomotives that have a booster engine<physics-multiple-steam-engines>`.
+  Similarly to standard cylinder steam exhaust special effects, the "A" in the effect name should
+  be replaced with the cylinder number the effect should respond do.
+  For example, ``BoosterCylinderSteamExhaust1FX`` shows the exhaust from the first cylinder of the
+  booster engine.
+
+- **Stack** (named ``StackFX``) -- represents the smoke stack emissions. This
+  effect will appear all the time in different forms depending upon the firing
+  and steaming conditions of the locomotive. Will also produce puffs of exhaust
+  in sync with the exhaust of each steam cylinder.
+
+- **Counter Pressure Brake** (named ``CounterPressureBrakeFX``) -- represents steam
+  exhaust from the :ref:`counter pressure brake system<physics-riggenbach_counter_pressure_brake>`.
+  Active whenever the counter pressure brake is enabled and providing braking power.
+
+- **Compressor** (named ``CompressorFX``) -- represents a steam leak from the air
+  compressor. Active when the compressor is operating.
+
+- **Generator** (named ``GeneratorFX``) -- represents the emission from the
+  turbo-generator (dynamo) of the locomotive. Addition of a generator effect will also
+  enable slight constant steam consumption from the generator. Do not include this
+  effect on steam locomotives without a generator. This effect is active constantly.
+
+- **Safety Valves** (named in the format ``SafetyValvesAFX``) -- represents the discharge
+  of the safety valves used when the boiler pressure goes above the maximum safe value. 
+  The value "A" in the effect name should be replaced with the safety valve number (or if A is
+  missing, the first safety valve is used) so each of the multiple safety valves produces
+  its own steam exhaust effect. Active whenever the corresponding safety valve is
+  venting steam.
+
+- **Steam Sanders** (named ``SanderSteamExhaustForwardFX`` or ``SanderSteamExhaustReverseFX``)
+  -- represents steam emitted by :ref:`steam powered sanding systems<physics-steam-sanding>`.
+  ``SanderSteamExhaustForwardFX`` is active while sanding is occurring in the forward direction,
+  while ``SanderSteamExhaustReverseFX`` is active while sanding is occurring in the reverse direction.
+
+- **Whistle** (named ``WhistleFX``) -- represents the steam discharge from the
+  whistle. Active whenever the whistle is blowing.
+
+- **Injectors** (named ``Injectors1FX`` and ``Injectors2FX``) -- represents the
+  steam discharge from the steam overflow pipe of the injectors. Active
+  whenever the respective injector is used.
+
+- **Ejectors** (named ``SmallEjectorFX`` and ``LargeEjectorFX``) -- represents the
+  steam discharge from the steam ejectors associated with vacuum braking. Active
+  whenever the respective ejector is used.  
+
+- **Boiler Blowdown Valves** (named ``BlowdownFX``) -- represents the discharge of the
+  steam boiler blowdown valve. Active whenever the blowdown valve is used.
+  
+.. _features-diesel-locomotive-effects:
+
+.. index::
+   single: Exhaust1
+   single: Exhaust2
+
+Diesel Locomotive Special Effects
+---------------------------------
+
+OR supports the following special visual effects in a diesel locomotive. These usually
+go in a ``DieselSpecialEffects`` section in an ``Effects`` section in the ``Engine``
+section of an ENG file:
+
+- **Exhaust** (named in the format ``ExhaustA``) -- represents the exhaust from one of
+  the diesel engines. The value "A" at the end of the name should be replaced with
+  the number of the diesel engine. For example, ``Exhaust2`` would produce exhaust
+  based on the current performance of and the
+  :ref:`values specified<physics-diesel-engine-exhaust>` in the *second* diesel
+  engine. If the locomotive doesn't have multiple diesel engines, all exhaust type
+  emitters will still work, but will show exhaust from the first engine instead.
+  
+.. _features-wagon-effects:
+
+.. index::
+   single: WaterScoopFX
+   single: WaterScoopReverseFX
+   single: TenderWaterOverflowFX
+   single: HeatingSteamBoilerFX
+   single: WagonGeneratorFX
+   single: WagonSmokeFX
+   single: HeatingHoseFX
+   single: HeatingCompartmentSteamTrapFX
+   single: HeatingMainPipeSteamTrapFX
+   single: SteamBrakeFX
+   single: BearingHotboxFX
+
+Special Effects for any Wagon or Locomotive
+-------------------------------------------
+
+OR supports the following special visual effects in a wagon (or in any
+type of engine). These usually go in a ``SpecialEffects`` section in an
+``Effects`` section in the ``Wagon`` section of an ENG or WAG file:
+
+- **Tender Water Scoop** (named ``WaterScoopFX`` or ``WaterScoopReverseFX``)
+  -- represents the water spilled by the water scoop of a steam locomotive's tender.
+  Only active when the water scoop is down, the tender is above a water trough, and
+  the train is moving fast enough to pick up water.
+  The ``WaterScoopFX`` effect only applies when the train is moving forward, while
+  ``WaterScoopReverseFX`` works when the train is moving in reverse.
+
+- **Tender Water Overflow** (named ``TenderWaterOverflowFX``) -- represents the
+  water spilled by overflowing the water tank on a steam locomotive's tender. Activates
+  when the tender is being refilled from a water trough but is already completely full.
+
+- **Steam Heating Boiler** (named ``HeatingSteamBoilerFX``) -- represents the exhaust
+  from burning fuel for a :ref:`steam heating boiler<physics-steam-heating-boiler>`.
+  This is intended to be used on wagons or diesel locomotives or electric locomotives
+  where steam heat was provided by burning a fuel like diesel to make steam. This
+  effect is not appropriate for steam locomotives, where steam heating is provided
+  from the main boiler directly. The intensity of this effect varies with the steam
+  heating controller setting.
+
+- **Wagon Generator** (named ``WagonGeneratorFX``) -- represents the exhaust for a
+  diesel generator. Some wagons and locomotives have a diesel generator on board to
+  provide power for various systems, but not to provide power to move the train.
+  This effect is active constantly.
+
+- **Wagon Smoke** (named ``WagonSmokeFX``) -- represents any constant source of smoke
+  coming from a wagon or locomotive. This could be used to represent a heating stove
+  located in the guards van or caboose of the train. This effect is active constantly.
+
+- **Heating Hose** (named ``HeatingHoseFX``) -- represents the steam escaping from a steam pipe
+  connection between wagons. Active whenever there is pressure in the
+  :ref:`steam heating<physics-steam-heat>` pipe.
+
+- **Heating Compartment Steam Trap** (named ``HeatingCompartmentSteamTrapFX``) -- represents
+  the steam escaping from the steam trap under a passenger compartment. Active whenever there
+  is pressure in the :ref:`steam heating<physics-steam-heat>` pipe.
+
+- **Heating Main Pipe Steam Trap** (named ``HeatingMainPipeSteamTrapFX``) -- represents
+  the steam escaping from a steam trap in the main steam pipe running under the passenger car.
+  Active whenever there is pressure in the :ref:`steam heating<physics-steam-heat>` pipe.
+
+- **Steam Brake** (named ``SteamBrakeFX``) -- represents steam leaking from the
+  :ref:`steam brake system<physics-steam-brake>`. Active on steam locomotives or 
+  tenders equipped with a steam brake system whenever the steam brake is applied.
+
+- **Overheated Wheel Bearing** (named ``BearingHotboxFX``) -- represents smoke coming
+  from burning lubricant on an overheated wheel bearing ("hot box"). Only active when a
+  :ref:`hot wheel bearing random event<physics-hot-wheel-bearing>` is triggered on the
+  train car or locomotive. This effect should be located at position of one wheel bearing,
+  preferably one chosen at random for visual interest.
 
 Tilting trains
 ==============
