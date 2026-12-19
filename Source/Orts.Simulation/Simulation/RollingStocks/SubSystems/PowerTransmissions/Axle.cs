@@ -1991,7 +1991,7 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
             bool toZero = Math.Sign(forceN) != Math.Sign(targetForceN);
 
             // Consider influence of power rate of change
-            if (AxleSpeedMpS != 0)
+            if (float.IsNormal((float)AxleSpeedMpS))
             {
                 float powerW = forceN * (float)PreviousAxleSpeedMpS;
                 float targetPowerW = targetForceN * (float)AxleSpeedMpS;
