@@ -1869,11 +1869,15 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
 
             float forceRatio = DriveForceN / targetForceN;
 
+            // Only correct for slip in the same direction as the applied force
+            bool ignoreSlip = Math.Sign(AxleSpeedMpS - TrainSpeedMpS) != Math.Sign(DriveForceN);
+            bool slipControl = HuDIsWheelSlip && !ignoreSlip;
+
             if (slipSystem == SlipControlType.ReduceForce || slipSystem == SlipControlType.Full)
             {
                 // Shared behavior for both standard and fully capable slip control
                 // Reduces tractive effort only after slip has actually happened
-                if (!HuDIsWheelSlip && SlipControlFraction < 1.0f)
+                if (!slipControl && SlipControlFraction < 1.0f)
                 {
                     if (useRampRates)
                     {
@@ -1889,7 +1893,7 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
                             SlipControlFraction = 1.0f;
                     }
                 }
-                else if (HuDIsWheelSlip && SlipControlFraction > 0.0f)
+                else if (slipControl && SlipControlFraction > 0.0f)
                 {
                     // Reduce target force to mitigate wheel slip
                     if (useRampRates)
@@ -1910,7 +1914,7 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
                     }
                 }
 
-                if (slipSystem == SlipControlType.Full)
+                if (slipSystem == SlipControlType.Full && !ignoreSlip)
                 {
                     // Fully capable slip control (creep control)
                     // In addition to standard behavior, directly overrides the target tractive effort
@@ -1935,7 +1939,7 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
                 // Rudimentary slip control
                 // Completely eliminates tractive effort after slip happens
                 // and only restores effort after resetting throttle
-                if (!HuDIsWheelSlip && ((Car.ThrottlePercent == 0.0f && Car.DynamicBrakePercent < 0.0f) || SlipControlFraction > 0.0f))
+                if (!slipControl && ((Car.ThrottlePercent == 0.0f && Car.DynamicBrakePercent < 0.0f) || SlipControlFraction > 0.0f))
                 {
                     if (useRampRates)
                     {
@@ -1951,7 +1955,7 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
                             SlipControlFraction = 1.0f;
                     }
                 }
-                else if (HuDIsWheelSlip && SlipControlFraction > 0.0f)
+                else if (slipControl && SlipControlFraction > 0.0f)
                 {
                     // If slipping, immediately reduce effort limit to 0%
                     SlipControlFraction = 0.0f;
