@@ -530,6 +530,24 @@ Note: If rolling stock already has track sounds set up in the wagon SMS file, th
 the number of axles for each wagon should be correctly set in the WAG file.
 
 
+Global Wind Sounds
+------------------
+
+To facilitate the inclusion of wind sounds in OR, the following sound triggers have been added. They are based on the Beaufort Wind Scale, and will be triggered when the wind reaches 
+the appropriate wind speed in OR. These triggers have been designed so that the volume will peak at the mid wind speed of each scale, and then decrease either of this peak speed. 
+This allows the different WAV files for each Beaufort level to be "blended" without any gaps in recording.
+
+``Wind_Beaufort_Calm``, ``Wind_Beaufort_Light``, ``Wind_Beaufort_Moderate``, ``Wind_Beaufort_Gale``, ``Wind_Beaufort_Gale``, ``Wind_Beaufort_Storm`` - triggers the "background" 
+WAV files for the different Wind levels. The average wind speed is used as the referemce for this trigger.
+
+``Wind_Beaufort_Gust`` - Triggers a background WAV file to superimpose gust sounds over the top of the base files. The instantaneous wind speed is used as the reference for this.
+
+The wind speed (both average and gust) in OR is initialised using a combination of the rain intensity, cloud cover and visibility. In reality this is not how real wind would be created, 
+however it provides a means of varying the wind in realtion to potential weather conditions.
+
+To implement this ``wind_ex.sms`` and ``wind_in.sms`` files need to be created and added to the 
+
+
 Variable Triggers
 -----------------
 
