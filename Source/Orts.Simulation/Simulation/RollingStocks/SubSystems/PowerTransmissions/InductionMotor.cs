@@ -75,7 +75,6 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
             MaxTorqueNm = Locomotive.MaxForceN * AxleConnected.TractiveForceFraction / LinToAngFactor / TransmissionEfficiency;
             SlipConstantRadpS = EngineMaxSpeedRadpS * 0.03f; // Assuming 3% slip at max speed
 
-            DriveTorqueNm = Locomotive.TractiveForceN * AxleConnected.TractiveForceFraction / LinToAngFactor / TransmissionEfficiency;
             if (VariableFrequencyDrive)
             {
                 float optimalSlipSpeedRadpS = DriveTorqueNm / MaxTorqueNm * SlipConstantRadpS;
@@ -87,6 +86,10 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
                 else if (DriveTorqueNm < 0) DriveSpeedRadpS = -EngineMaxSpeedRadpS;
             }
             base.Update(timeSpan);
+        }
+        public void SetTargetForceN(float forceN)
+        {
+            DriveTorqueNm = forceN / LinToAngFactor / TransmissionEfficiency;
         }
     }
 }
