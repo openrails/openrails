@@ -316,6 +316,7 @@ namespace Orts.Viewer3D
         public readonly ShadowMapShader ShadowMapShader;
         public readonly SkyShader SkyShader;
         public readonly BloomShader BloomShader;
+        public readonly AmbientOcclusionShader AmbientOcclusionShader;
         public readonly DebugShader DebugShader;
         public readonly CabShader CabShader;
 
@@ -404,6 +405,7 @@ namespace Orts.Viewer3D
             ShadowMapShader = new ShadowMapShader(viewer.RenderProcess.GraphicsDevice);
             SkyShader = new SkyShader(viewer.RenderProcess.GraphicsDevice);
             BloomShader = new BloomShader(viewer.RenderProcess.GraphicsDevice);
+            AmbientOcclusionShader = new AmbientOcclusionShader(viewer.RenderProcess.GraphicsDevice);
             DebugShader = new DebugShader(viewer.RenderProcess.GraphicsDevice);
             CabShader = new CabShader(viewer.RenderProcess.GraphicsDevice, Vector4.One, Vector4.One, Vector3.One, Vector3.One);
 
@@ -433,6 +435,9 @@ namespace Orts.Viewer3D
                 {
                     case "Empty":
                         Materials[materialKey] = new EmptyMaterial(Viewer);
+                        break;
+                    case "AmbientOcclusion":
+                        Materials[materialKey] = new AmbientOcclusionMaterial(Viewer);
                         break;
                     case "Bloom":
                         Materials[materialKey] = new BloomMaterial(Viewer);
@@ -1970,6 +1975,7 @@ namespace Orts.Viewer3D
 
             Shader.ScreenTexture = sourceTexture;
             graphicsDevice.SetRenderTarget(targetTexture);
+            graphicsDevice.Clear(Color.Transparent);
         }
 
         public void Render(GraphicsDevice graphicsDevice)
@@ -2032,6 +2038,153 @@ namespace Orts.Viewer3D
 
             SetState(graphicsDevice, screen, mip0, result, Pass.Merge);
             Render(graphicsDevice);
+        }
+    }
+
+    public class AmbientOcclusionMaterial : Material
+    {
+        EffectTechnique ShaderTechniqueOcclusion;
+        EffectTechnique ShaderTechniqueBlur;
+        EffectTechnique ShaderTechniqueMerge;
+        EffectTechnique ShaderTechniqueClear;
+
+        AmbientOcclusionShader Shader;
+        VertexBuffer VertexBuffer;
+
+        public enum Pass
+        {
+            Clear,
+            Occlusion,
+            Blur,
+            Merge
+        }
+
+        readonly BlendState AoSubtractiveBlendState = new()
+        {
+            ColorBlendFunction = BlendFunction.ReverseSubtract,
+            ColorSourceBlend = Blend.One,
+            ColorDestinationBlend = Blend.One,
+
+            AlphaBlendFunction = BlendFunction.Add,
+            AlphaSourceBlend = Blend.Zero,
+            AlphaDestinationBlend = Blend.One,
+
+            IndependentBlendEnable = true,
+            ColorWriteChannels = ColorWriteChannels.All,
+            ColorWriteChannels1 = ColorWriteChannels.None,
+            ColorWriteChannels2 = ColorWriteChannels.None,
+            ColorWriteChannels3 = ColorWriteChannels.None,
+        };
+
+        readonly BlendState AoMultiplyBlendState = new()
+        {
+            ColorBlendFunction = BlendFunction.Add,
+            ColorSourceBlend = Blend.DestinationColor,
+            ColorDestinationBlend = Blend.Zero,
+
+            AlphaBlendFunction = BlendFunction.Add,
+            AlphaSourceBlend = Blend.Zero,
+            AlphaDestinationBlend = Blend.One,
+
+            IndependentBlendEnable = true,
+            ColorWriteChannels = ColorWriteChannels.All,
+            ColorWriteChannels1 = ColorWriteChannels.None,
+            ColorWriteChannels2 = ColorWriteChannels.None,
+            ColorWriteChannels3 = ColorWriteChannels.None,
+        };
+
+        readonly BlendState ClearBlendState = new()
+        {
+            IndependentBlendEnable = true,
+            ColorWriteChannels = ColorWriteChannels.None,
+            ColorWriteChannels1 = ColorWriteChannels.None,
+            ColorWriteChannels2 = ColorWriteChannels.All,
+            ColorWriteChannels3 = ColorWriteChannels.All,
+        };
+
+        public AmbientOcclusionMaterial(Viewer viewer) : base(viewer, null)
+        {
+            VertexBuffer = new VertexBuffer(Viewer.RenderProcess.GraphicsDevice, typeof(VertexPositionTexture), 4, BufferUsage.WriteOnly);
+            VertexBuffer.SetData(new[] {
+                new VertexPositionTexture(new Vector3(-1, +1, 0), new Vector2(0, 0)),
+                new VertexPositionTexture(new Vector3(-1, -1, 0), new Vector2(0, 1)),
+                new VertexPositionTexture(new Vector3(+1, +1, 0), new Vector2(1, 0)),
+                new VertexPositionTexture(new Vector3(+1, -1, 0), new Vector2(1, 1)),
+            });
+            Shader = Viewer.MaterialManager.AmbientOcclusionShader;
+        }
+
+        public void SetState(GraphicsDevice graphicsDevice, Texture2D occlusionTexture, Pass pass)
+        {
+            ShaderTechniqueClear ??= Shader.Techniques["Clear"];
+            ShaderTechniqueOcclusion ??= Shader.Techniques["Occlusion"];
+            ShaderTechniqueBlur ??= Shader.Techniques["Blur"];
+            ShaderTechniqueMerge ??= Shader.Techniques["Merge"];
+
+            if (occlusionTexture != null)
+                Shader.SetOcclusionTexture(occlusionTexture);
+
+            switch (pass)
+            {
+                case Pass.Clear: Shader.CurrentTechnique = ShaderTechniqueClear; break;
+                case Pass.Occlusion: Shader.CurrentTechnique = ShaderTechniqueOcclusion; break;
+                case Pass.Blur: Shader.CurrentTechnique = ShaderTechniqueBlur; break;
+                case Pass.Merge: Shader.CurrentTechnique = ShaderTechniqueMerge; break;
+            }
+
+            graphicsDevice.RasterizerState = RasterizerState.CullNone;
+            graphicsDevice.BlendState = pass == Pass.Merge ? AoSubtractiveBlendState : pass == Pass.Clear ? ClearBlendState : BlendState.Opaque;
+            graphicsDevice.DepthStencilState = DepthStencilState.None;
+
+            // Setting some sampler states in the clear pass causes shadowing anomalies.
+            if (pass == Pass.Clear)
+                return;
+
+            graphicsDevice.SamplerStates[(int)AmbientOcclusionShader.Samplers.AmbientColor] = SamplerState.PointClamp;
+            graphicsDevice.SamplerStates[(int)AmbientOcclusionShader.Samplers.AmbientDepth] = SamplerState.PointClamp;
+            graphicsDevice.SamplerStates[(int)AmbientOcclusionShader.Samplers.Occlusion] = pass == Pass.Merge ? SamplerState.LinearClamp : SamplerState.PointClamp;
+        }
+
+        public void Render(GraphicsDevice graphicsDevice)
+        {
+            graphicsDevice.SetVertexBuffer(VertexBuffer);
+            Shader.CurrentTechnique.Passes[0].Apply();
+            graphicsDevice.DrawPrimitives(PrimitiveType.TriangleStrip, 0, 2);
+        }
+
+        public override void ResetState(GraphicsDevice graphicsDevice)
+        {
+            graphicsDevice.RasterizerState = RasterizerState.CullCounterClockwise;
+            graphicsDevice.BlendState = BlendState.Opaque;
+            graphicsDevice.DepthStencilState = DepthStencilState.Default;
+        }
+
+        public void Clear(GraphicsDevice graphicsDevice)
+        {
+            SetState(graphicsDevice, null, Pass.Clear);
+            Render(graphicsDevice);
+            ResetState(graphicsDevice);
+        }
+
+        public void ApplyAmbientOcclusion(GraphicsDevice graphicsDevice, RenderTarget2D ambientColorTexture, RenderTarget2D ambientDepthTexture, RenderTarget2D occlusionTexture, RenderTarget2D blurTexture)
+        {
+            Shader.SetAmbientTexture(ambientColorTexture, ambientDepthTexture);
+
+            graphicsDevice.SetRenderTarget(occlusionTexture);
+            SetState(graphicsDevice, null, Pass.Occlusion);
+            Render(graphicsDevice);
+
+            graphicsDevice.SetRenderTarget(blurTexture);
+            SetState(graphicsDevice, occlusionTexture, Pass.Blur);
+            Render(graphicsDevice);
+            ResetState(graphicsDevice);
+        }
+
+        public void MergeAmbientOcclusion(GraphicsDevice graphicsDevice, RenderTarget2D blurTexture)
+        {
+            SetState(graphicsDevice, blurTexture, Pass.Merge);
+            Render(graphicsDevice);
+            ResetState(graphicsDevice);
         }
     }
 

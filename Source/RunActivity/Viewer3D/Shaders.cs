@@ -863,6 +863,76 @@ namespace Orts.Viewer3D
     }
 
     [CallOnThread("Render")]
+    public class AmbientOcclusionShader : Shader
+    {
+        readonly EffectParameter slice;
+        readonly EffectParameter fade;
+        readonly EffectParameter occlusion;
+        readonly EffectParameter distanceFromDepth;
+        readonly EffectParameter unproject;
+
+        readonly EffectParameter ambientColorTexture;
+        readonly EffectParameter ambientDepthTexture;
+        readonly EffectParameter occlusionTexture;
+
+        public enum Samplers
+        {
+            AmbientColor = 0,
+            AmbientDepth,
+            Occlusion,
+        }
+
+        public void SetPerFrame(ref Matrix proj, float nearPlaneM, float farPlaneM, Vector2 viewSize, Vector2 aoSize)
+        {
+            var aoFarPlaneM = 200.0f;
+            var fadeStart = aoFarPlaneM * 0.7f;
+
+            float sliceY = (farPlaneM * (aoFarPlaneM - nearPlaneM)) / (aoFarPlaneM * (farPlaneM - nearPlaneM));
+            slice.SetValue(new Vector4(proj.M22, sliceY, 1.0f / viewSize.X, 1.0f / viewSize.Y));
+            fade.SetValue(new Vector2(fadeStart, aoFarPlaneM));
+            occlusion.SetValue(new Vector2(1.0f / aoSize.X, 1.0f / aoSize.Y));
+
+            distanceFromDepth.SetValue(new Vector4(
+                farPlaneM * nearPlaneM,
+                farPlaneM,
+                farPlaneM - nearPlaneM,
+                0.15f * viewSize.Y
+            ));
+
+            unproject.SetValue(new Vector4(
+                1.0f / proj.M11,
+                1.0f / proj.M22,
+                viewSize.X,
+                viewSize.Y
+            ));
+        }
+
+        public void SetAmbientTexture(Texture2D colorTexture, Texture2D depthTexture)
+        {
+            ambientColorTexture?.SetValue(colorTexture);
+            ambientDepthTexture?.SetValue(depthTexture);
+        }
+
+        public void SetOcclusionTexture(Texture2D texture)
+        {
+            occlusionTexture.SetValue(texture);
+        }
+
+        public AmbientOcclusionShader(GraphicsDevice graphicsDevice)
+            : base(graphicsDevice, "AmbientOcclusion")
+        {
+            slice = Parameters["slice"];
+            fade = Parameters["fade"];
+            occlusion = Parameters["occlusion"];
+            distanceFromDepth = Parameters["distanceFromDepth"];
+            unproject = Parameters["unproject"];
+            ambientColorTexture = Parameters["ambientColorTexture"];
+            ambientDepthTexture = Parameters["ambientDepthTexture"];
+            occlusionTexture = Parameters["occlusionTexture"];
+        }
+    }
+
+    [CallOnThread("Render")]
     public class DebugShader : Shader
     {
         readonly EffectParameter worldViewProjection;

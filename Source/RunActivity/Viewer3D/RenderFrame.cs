@@ -39,11 +39,11 @@ namespace Orts.Viewer3D
         CabOpaque,
         Sky,
         WorldOpaque,
+        InteriorOpaque,
         WorldBlended,
         Lights, // TODO: May not be needed once alpha sorting works.
         Precipitation, // TODO: May not be needed once alpha sorting works.
         Particles,
-        InteriorOpaque,
         InteriorBlended,
         Labels,
         CabBlended,
@@ -434,6 +434,14 @@ namespace Orts.Viewer3D
         internal RenderTarget2D BloomSurfaceMip4;
         internal RenderTarget2D BloomSurfaceMip5;
 
+        internal RenderTarget2D AmbientColorSurface;
+        internal RenderTarget2D AmbientDepthSurface;
+        internal RenderTarget2D OcclusionTarget;
+        internal RenderTarget2D OcclusionBlurTarget;
+
+        internal Vector2 ViewSize;
+        internal Vector2 AoSize;
+
         readonly RenderItemCollection[] RenderShadowSceneryItems;
         readonly RenderItemCollection[] RenderShadowPbrNormalMapItems;
         readonly RenderItemCollection[] RenderShadowPbrSkinnedItems;
@@ -457,6 +465,8 @@ namespace Orts.Viewer3D
         ShadowMapShader ShadowMapShader;
         BloomMaterial BloomMaterial;
         BloomShader BloomShader;
+        AmbientOcclusionMaterial AmbientOcclusionMaterial;
+        AmbientOcclusionShader AmbientOcclusionShader;
 
         public Vector3 SolarDirection { get; private set; }
         Camera Camera;
@@ -525,12 +535,38 @@ namespace Orts.Viewer3D
 
             var width = Game.RenderProcess.GraphicsDevice.PresentationParameters.BackBufferWidth;
             var height = Game.RenderProcess.GraphicsDevice.PresentationParameters.BackBufferHeight;
+            ViewSize = new Vector2(width, height);
+            AoSize = ViewSize; // Could be (ViewSize / 2) as a compromise, but that causes some banding in the AO effect.
 
             RenderSurface = new RenderTarget2D(Game.RenderProcess.GraphicsDevice, width, height, false,
                 Game.RenderProcess.GraphicsDevice.PresentationParameters.BackBufferFormat,
                 Game.RenderProcess.GraphicsDevice.PresentationParameters.DepthStencilFormat,
                 Game.RenderProcess.GraphicsDevice.PresentationParameters.MultiSampleCount,
                 RenderTargetUsage.PreserveContents
+            );
+
+            AmbientColorSurface = new RenderTarget2D(Game.RenderProcess.GraphicsDevice, width, height, false,
+                SurfaceFormat.Color,
+                DepthFormat.None,
+                RenderSurface.MultiSampleCount,
+                RenderTargetUsage.PreserveContents
+            );
+
+            AmbientDepthSurface = new RenderTarget2D(Game.RenderProcess.GraphicsDevice, width, height, false,
+                SurfaceFormat.Single, // Depth needs to be 32-bit float for the AO calculations.
+                DepthFormat.None,
+                RenderSurface.MultiSampleCount,
+                RenderTargetUsage.PreserveContents
+            );
+
+            OcclusionTarget = new RenderTarget2D(Game.RenderProcess.GraphicsDevice,
+                (int)AoSize.X,
+                (int)AoSize.Y, false, SurfaceFormat.HalfVector2, DepthFormat.None, 0, RenderTargetUsage.DiscardContents
+            );
+
+            OcclusionBlurTarget = new RenderTarget2D(Game.RenderProcess.GraphicsDevice,
+                (int)AoSize.X,
+                (int)AoSize.Y, false, SurfaceFormat.HalfVector2, DepthFormat.None, 0, RenderTargetUsage.DiscardContents
             );
 
             RenderSurfaceBloomCombine = new RenderTarget2D(Game.RenderProcess.GraphicsDevice, width, height, false,
@@ -566,6 +602,10 @@ namespace Orts.Viewer3D
         void DisposeRenderSurfaces()
         {
             RenderSurface?.Dispose();
+            AmbientColorSurface?.Dispose();
+            AmbientDepthSurface?.Dispose();
+            OcclusionTarget?.Dispose();
+            OcclusionBlurTarget?.Dispose();
             RenderSurfaceBloomCombine?.Dispose();
             BloomSurfaceMip0?.Dispose();
             BloomSurfaceMip1?.Dispose();
@@ -614,6 +654,8 @@ namespace Orts.Viewer3D
             ShadowMapShader = ShadowMapShader ?? viewer.MaterialManager.ShadowMapShader;
             BloomMaterial = BloomMaterial ?? (BloomMaterial)viewer.MaterialManager.Load("Bloom");
             BloomShader = BloomShader ?? viewer.MaterialManager.BloomShader;
+            AmbientOcclusionMaterial ??= (AmbientOcclusionMaterial)viewer.MaterialManager.Load("AmbientOcclusion");
+            AmbientOcclusionShader ??= viewer.MaterialManager.AmbientOcclusionShader;
 
             SolarDirection = viewer.Settings.UseMSTSEnv ? viewer.World.MSTSSky.mstsskysolarDirection : viewer.World.Sky.SolarDirection;
 
@@ -662,11 +704,14 @@ namespace Orts.Viewer3D
         }
 
         static bool LockShadows;
+        static int AmbientOcclusion = 1; // 0: off, 1: on, 2: debug
         [CallOnThread("Updater")]
         public void PrepareFrame(ElapsedTime elapsedTime)
         {
             if (UserInput.IsPressed(UserCommand.DebugLockShadows))
                 LockShadows = !LockShadows;
+            if (UserInput.IsPressed(UserCommand.DebugSwitchAmbientOcclusion))
+                AmbientOcclusion = (AmbientOcclusion + 1) % 3;
 
             if (Game.Settings.DynamicShadows && (RenderProcess.ShadowMapCount > 0) && !LockShadows)
             {
@@ -1020,7 +1065,7 @@ namespace Orts.Viewer3D
         {
             if (RenderSurfaceMaterial != null)
             {
-                graphicsDevice.SetRenderTargets(RenderSurface, BloomSurfaceMip0);
+                graphicsDevice.SetRenderTargets(RenderSurface, BloomSurfaceMip0, AmbientColorSurface, AmbientDepthSurface);
             }
 
             graphicsDevice.Clear(ClearOptions.Target | ClearOptions.DepthBuffer | ClearOptions.Stencil, Color.Transparent, 1, 0);
@@ -1032,6 +1077,11 @@ namespace Orts.Viewer3D
                 if (logging) Console.WriteLine("  }");
 
                 graphicsDevice.Clear(ClearOptions.DepthBuffer, Color.Transparent, 1, 0);
+
+                // Need to clear the textures used for deferred AO rendering after the distant mountain pass, because
+                // it wrote depth data into them calculated from a different, incompatible projection matrix.
+                if (AmbientOcclusion != 0)
+                    AmbientOcclusionMaterial?.Clear(graphicsDevice);
             }
 
             if (Game.Settings.DynamicShadows && RenderProcess.ShadowMapCount > 0)
@@ -1053,7 +1103,7 @@ namespace Orts.Viewer3D
                 graphicsDevice.SetRenderTarget(null);
                 graphicsDevice.Clear(ClearOptions.Target | ClearOptions.DepthBuffer | ClearOptions.Stencil, Color.Transparent, 1, 0);
                 RenderSurfaceMaterial.SetState(graphicsDevice, null);
-                RenderSurfaceMaterial.SpriteBatch.Draw(RenderSurface, Vector2.Zero, Color.White);
+                RenderSurfaceMaterial.SpriteBatch.Draw(AmbientOcclusion == 2 ? OcclusionBlurTarget : RenderSurface, Vector2.Zero, Color.White);
                 RenderSurfaceMaterial.ResetState(graphicsDevice);
             }
         }
@@ -1062,10 +1112,22 @@ namespace Orts.Viewer3D
         {
             SceneryShader?.SetPerFrame(ref XNACameraView, ref projection);
             BloomShader?.SetPerFrame(Camera.Exposure);
-            
+
             for (var i = 0; i < (int)RenderPrimitiveSequence.Sentinel; i++)
             {
+                if (AmbientOcclusion != 0 && AmbientOcclusionMaterial != null && excludeMaterial != NonSkyDM)
+                {
+                    if (i == (int)RenderPrimitiveSequence.WorldBlended)
+                    {
+                        AmbientOcclusionShader?.SetPerFrame(ref projection, Camera.NearPlane, Game.Settings.ViewingDistance, ViewSize, AoSize);
+                        AmbientOcclusionMaterial?.ApplyAmbientOcclusion(graphicsDevice, AmbientColorSurface, AmbientDepthSurface, OcclusionTarget, OcclusionBlurTarget);
+                        graphicsDevice.SetRenderTargets(RenderSurface, BloomSurfaceMip0, AmbientColorSurface, AmbientDepthSurface);
+                        AmbientOcclusionMaterial?.MergeAmbientOcclusion(graphicsDevice, OcclusionBlurTarget);
+                    }
+                }
+
                 if (logging) Console.WriteLine("    {0} {{", (RenderPrimitiveSequence)i);
+
                 var sequence = RenderItems[i];
 
                 for (var j = 0; j < sequence.Length; j++)
