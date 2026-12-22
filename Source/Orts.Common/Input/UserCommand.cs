@@ -88,6 +88,7 @@ namespace ORTS.Common.Input
         [GetString("Debug Clock Backwards")] DebugClockBackwards,
         [GetString("Debug Logger")] DebugLogger,
         [GetString("Debug Lock Shadows")] DebugLockShadows,
+        [GetString("Debug Switch Ambient Occlusion")] DebugSwitchAmbientOcclusion,
         [GetString("Debug Dump Keyboard Map")] DebugDumpKeymap,
         [GetString("Debug Log Render Frame")] DebugLogRenderFrame,
         [GetString("Debug Tracks")] DebugTracks,
