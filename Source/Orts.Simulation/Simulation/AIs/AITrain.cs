@@ -992,6 +992,24 @@ namespace Orts.Simulation.AIs
 
         public virtual void AIPreUpdate(float elapsedClockSeconds)
         {
+            if (Simulator.CollisionAndDerailment && HasDerailed)
+            {
+                AITrainThrottlePercent = 0;
+                AITrainBrakePercent = 100;
+                float decelMpS = Math.Max(MaxDecelMpSS, TrainCar.GravitationalAccelerationMpS2 * TrainCar.DerailGroundFrictionCoeff) * elapsedClockSeconds;
+                SpeedMpS = Math.Max(0.0f, SpeedMpS - decelMpS);
+                foreach (TrainCar car in Cars)
+                {
+                    car.SpeedMpS = car.Flipped ? -SpeedMpS : SpeedMpS;
+                    car.UpdateDerailmentVisuals(elapsedClockSeconds);
+                }
+                float derailedDistanceM = SpeedMpS * elapsedClockSeconds;
+                if (float.IsNaN(derailedDistanceM)) derailedDistanceM = 0;
+                CalculatePositionOfCars(elapsedClockSeconds, derailedDistanceM);
+                DistanceTravelledM += derailedDistanceM;
+                return;
+            }
+
             // Calculate delta speed and speed
             float deltaSpeedMpS = ((0.01f * AITrainThrottlePercent * MaxAccelMpSS) - (0.01f * AITrainBrakePercent * MaxDecelMpSS)) *
                 Efficiency * elapsedClockSeconds;

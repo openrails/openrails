@@ -213,6 +213,15 @@ namespace Orts.Simulation.RollingStocks
         public bool DerailExpected = false;
         public float DerailElapsedTimeS;
         public bool HasDerailed = false;
+        public float DerailLateralOffsetM;
+        public float DerailVerticalOffsetM;
+        public float DerailRollRad;
+        public float DerailYawRad;
+        public float DerailPitchRad;
+        public float DerailPoseProgress;
+        public string DerailReason = string.Empty;
+        public const float DerailGroundFrictionCoeff = 0.45f;
+        public const float SafeCouplingMaxSpeedMpS = 3.0f;
 
         public float MaxHandbrakeForceN;
         public float MaxBrakeForceN = 89e3f;
@@ -1850,17 +1859,29 @@ namespace Orts.Simulation.RollingStocks
                     if (DerailPossible && DerailElapsedTimeS > derailTimeS)
                     {
                         DerailExpected = true;
-                        Simulator.Confirmer.Message(ConfirmLevel.Warning, Simulator.Catalog.GetStringFmt("Car {0} has derailed on the curve.", CarID));
+                        string derailReason = "defect";
+                        if (CouplerForceU > 0 && CouplerSlackM < 0) { derailReason = "jackknifed"; }
+                        else if (CouplerForceU < 0 && CouplerSlackM > 0) { derailReason = "stringlined"; }
                         if (!HasDerailed)
                         {
-                            string derailReason = "defect";
-                            if (CouplerForceU > 0 && CouplerSlackM < 0) { derailReason = "jackknifed"; }
-                            else if (CouplerForceU < 0 && CouplerSlackM > 0) { derailReason = "stringlined"; }
+                            Simulator.Confirmer.Message(ConfirmLevel.Warning, Simulator.Catalog.GetStringFmt("Car {0} has derailed on the curve.", CarID));
                             Trace.TraceInformation("Car {0} derailed ({1}), on {2} curve with radius {3}, at speed {4}, after traveling {5}",
                                 CarID, derailReason, GetCurveDirection(), FormatStrings.FormatDistance(CurrentCurveRadiusM, IsMetric), FormatStrings.FormatSpeed(AbsSpeedMpS, IsMetric), FormatStrings.FormatDistance(DistanceM, IsMetric));
                             // DistanceM is not a good location measure, as it is based on the train. Two railcars derailing at the same location have a different distance.
                         }
-                        HasDerailed = true;
+                        if (Simulator.CollisionAndDerailment)
+                        {
+                            int curveLateralSign = GetCurveDirection() == "Left" ? 1 : -1;
+                            float severity = MathHelper.Clamp(AbsSpeedMpS / 15.0f, 0.55f, 1.35f);
+                            bool newlyDerailed = !HasDerailed;
+                            Derail(derailReason, severity, curveLateralSign);
+                            if (newlyDerailed)
+                                Train?.OnCarDerailed(this, derailReason, AbsSpeedMpS);
+                        }
+                        else
+                        {
+                            HasDerailed = true;
+                        }
                         //  Trace.TraceInformation("Car Derail - CarID: {0}, Coupler: {1}, CouplerSmoothed {2}, Lateral {3}, Vertical {4}, Angle {5} Nadal {6} Coeff {7}", CarID, CouplerForceU, CouplerForceUSmoothed.SmoothedValue, TotalWagonLateralDerailForceN, TotalWagonVerticalDerailForceN, WagonCouplerAngleDerailRad, NadalDerailmentCoefficient, DerailmentCoefficient);
                         //   Trace.TraceInformation("Car Ahead Derail - CarID: {0}, Coupler: {1}, CouplerSmoothed {2}, Lateral {3}, Vertical {4}, Angle {5}", CarAhead.CarID, CarAhead.CouplerForceU, CarAhead.CouplerForceUSmoothed.SmoothedValue, CarAhead.TotalWagonLateralDerailForceN, CarAhead.TotalWagonVerticalDerailForceN, CarAhead.WagonCouplerAngleDerailRad);
                     }
@@ -1872,15 +1893,19 @@ namespace Orts.Simulation.RollingStocks
                     else
                     {
                         DerailElapsedTimeS = 0; // Reset timer if derail is not possible
-                        HasDerailed = false;
+                        if (!Simulator.CollisionAndDerailment)
+                            HasDerailed = false;
                     }
 
                     if (AbsSpeedMpS < 0.01)
                     {
-                        DerailExpected = false;
                         DerailPossible = false;
                         DerailElapsedTimeS = 0;
-                        HasDerailed = false;
+                        if (!Simulator.CollisionAndDerailment || !HasDerailed)
+                        {
+                            DerailExpected = false;
+                            HasDerailed = false;
+                        }
                     }
 
 //                    if (CarID == "0 - 84" || CarID == "0 - 83" || CarID == "0 - 82" || CarID == "0 - 81" || CarID == "0 - 80" || CarID == "0 - 79")
@@ -1894,10 +1919,13 @@ namespace Orts.Simulation.RollingStocks
                     TotalWagonLateralDerailForceN = 0;
                     TotalWagonVerticalDerailForceN = 0;
                     DerailmentCoefficient = 0;
-                    DerailExpected = false;
                     DerailPossible = false;
                     DerailElapsedTimeS = 0;
-                    HasDerailed = false;
+                    if (!Simulator.CollisionAndDerailment || !HasDerailed)
+                    {
+                        DerailExpected = false;
+                        HasDerailed = false;
+                    }
                 }
 
 
@@ -2209,6 +2237,14 @@ public string GetCurveDirection()
                             DbfEvalTrainOverturned++;
                             Train.DbfEvalValueChanged = true;//Debrief eval
                         }
+
+                        if (Simulator.CollisionAndDerailment && !HasDerailed)
+                        {
+                            int curveSign = GetCurveDirection() == "Left" ? 1 : -1;
+                            float severity = MathHelper.Clamp(s / Math.Max(1.0f, CriticalMaxSpeedMpS), 0.75f, 1.45f);
+                            Derail("curve overturning speed", severity, curveSign);
+                            Train?.OnCarDerailed(this, "curve overturning speed", s);
+                        }
                     }
 
                 }
@@ -2407,6 +2443,15 @@ public string GetCurveDirection()
             outf.Write(CarSteamHeatMainPipeSteamPressurePSI);
             outf.Write(CarHeatCompartmentHeaterOn);
             outf.Write(CurveSquealAoAmRadFiltered);
+            outf.Write(HasDerailed);
+            outf.Write(DerailExpected);
+            outf.Write(DerailLateralOffsetM);
+            outf.Write(DerailVerticalOffsetM);
+            outf.Write(DerailRollRad);
+            outf.Write(DerailYawRad);
+            outf.Write(DerailPitchRad);
+            outf.Write(DerailPoseProgress);
+            outf.Write(DerailReason ?? string.Empty);
         }
 
         // Game restore
@@ -2434,6 +2479,15 @@ public string GetCurveDirection()
             CarHeatCompartmentHeaterOn = inf.ReadBoolean();
             CurveSquealAoAmRadFiltered = inf.ReadSingle();
             CurveSquealAoAmRadFilter.ForceSmoothValue(CurveSquealAoAmRadFiltered);
+            HasDerailed = inf.ReadBoolean();
+            DerailExpected = inf.ReadBoolean();
+            DerailLateralOffsetM = inf.ReadSingle();
+            DerailVerticalOffsetM = inf.ReadSingle();
+            DerailRollRad = inf.ReadSingle();
+            DerailYawRad = inf.ReadSingle();
+            DerailPitchRad = inf.ReadSingle();
+            DerailPoseProgress = inf.ReadSingle();
+            DerailReason = inf.ReadString();
             FreightAnimations?.LoadDataList?.Clear();
         }
 
@@ -3127,6 +3181,92 @@ public string GetCurveDirection()
             }
 
             UpdatePositionFlags();
+            ApplyDerailmentMatrix();
+        }
+
+        /// <summary>
+        /// Marks this car as derailed, generates off-track visual pose parameters, disconnects brake hoses, and triggers derailment events.
+        /// </summary>
+        public void Derail(string reason, float severity = 1.0f, int lateralSign = 0)
+        {
+            if (HasDerailed)
+                return;
+
+            HasDerailed = true;
+            DerailExpected = true;
+            DerailReason = string.IsNullOrEmpty(reason) ? "derailment" : reason;
+
+            float clampedSeverity = MathHelper.Clamp(severity, 0.4f, 1.5f);
+            Random rng = Orts.Simulation.Simulator.Random;
+            double r0 = rng != null ? rng.NextDouble() : 0.37;
+            double r1 = rng != null ? rng.NextDouble() : 0.55;
+            double r2 = rng != null ? rng.NextDouble() : 0.42;
+            double r3 = rng != null ? rng.NextDouble() : 0.63;
+            double r4 = rng != null ? rng.NextDouble() : 0.28;
+            double r5 = rng != null ? rng.NextDouble() : 0.51;
+
+            int sign = lateralSign != 0 ? Math.Sign(lateralSign) : (r0 < 0.5 ? -1 : 1);
+
+            DerailLateralOffsetM = sign * MathHelper.Lerp(0.65f, 2.15f, (float)r1) * clampedSeverity;
+            DerailVerticalOffsetM = -MathHelper.Lerp(0.18f, 0.36f, (float)r2) * Math.Min(1.25f, clampedSeverity);
+            DerailRollRad = -sign * MathHelper.Lerp(0.22f, 0.62f, (float)r3) * clampedSeverity;
+            DerailYawRad = sign * MathHelper.Lerp(0.12f, 0.48f, (float)r4) * clampedSeverity;
+            DerailPitchRad = MathHelper.Lerp(-0.08f, 0.08f, (float)r5) * clampedSeverity;
+            DerailPoseProgress = 0.08f;
+
+            if (BrakeSystem != null)
+            {
+                BrakeSystem.FrontBrakeHoseConnected = false;
+                BrakeSystem.RearBrakeHoseConnected = false;
+            }
+
+            if (!ldbfevaltrainoverturned)
+            {
+                ldbfevaltrainoverturned = true;
+                DbfEvalTrainOverturned++;
+                if (Train != null)
+                    Train.DbfEvalValueChanged = true;
+            }
+
+            if (rng != null)
+            {
+                int soundIdx = rng.Next(3);
+                SignalEvent(soundIdx == 0 ? Event.Derail1 : (soundIdx == 1 ? Event.Derail2 : Event.Derail3));
+            }
+            else
+            {
+                SignalEvent(Event.Derail1);
+            }
+
+            Trace.TraceInformation("Car {0} derailed ({1}) at speed {2:F1} m/s", CarID ?? "(unknown)", DerailReason, AbsSpeedMpS);
+        }
+
+        /// <summary>
+        /// Advances the derailment settling animation so derailed cars smoothly lurch off the track.
+        /// </summary>
+        public void UpdateDerailmentVisuals(float elapsedTimeS)
+        {
+            if (!HasDerailed || DerailPoseProgress >= 1.0f || elapsedTimeS <= 0.0f)
+                return;
+
+            float rate = Math.Max(0.9f, AbsSpeedMpS * 0.25f);
+            DerailPoseProgress = MathHelper.Clamp(DerailPoseProgress + elapsedTimeS * rate, 0.0f, 1.0f);
+        }
+
+        /// <summary>
+        /// Applies the off-track translation and rotation to the car's world matrix when derailed.
+        /// </summary>
+        public void ApplyDerailmentMatrix()
+        {
+            if (!HasDerailed || DerailPoseProgress <= 0.0f)
+                return;
+
+            float t = DerailPoseProgress * DerailPoseProgress * (3.0f - 2.0f * DerailPoseProgress);
+            Matrix rotation = Matrix.CreateFromYawPitchRoll(DerailYawRad * t, DerailPitchRad * t, DerailRollRad * t);
+            Matrix translation = Matrix.CreateTranslation(DerailLateralOffsetM * t, DerailVerticalOffsetM * t, 0.0f);
+            Matrix derailTransform = rotation * translation;
+            WorldPosition.XNAMatrix = derailTransform * WorldPosition.XNAMatrix;
+            VibrationInverseMatrix = Matrix.Invert(derailTransform) * VibrationInverseMatrix;
         }
 
         #region Traveller-based updates
