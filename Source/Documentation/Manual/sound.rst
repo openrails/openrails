@@ -473,6 +473,23 @@ Trigger       Function
 337           EndAITrainLeadLoco
 =========     =====================================
 
+Steam Locomotive Cylinder Exhaust ("Chuff") Sounds
+--------------------------------------------------
+
+On a steam locomotive the steam cylinder exhausts occur twice every wheel rotation so linking "chuff" sounds to a wheel rpm value rather than speed provides a better 
+generic way of calculating when the chuff sounds will occur, as OR calculates the rpm based upon the drive wheel radius, and removes the need for the user to make 
+independent calculations. 
+
+Also the chuff sound on a steam locomotive will vary depending upon the final steam pressure in the cylinder, this pressure is influenced by a combination of the 
+initial pressure applied to the cylinder, and the cutoff of the cylinder. These two values combine to generate a Mean Effective Pressure (MEP) for the cylinder.
+
+Thus the following two sound triggers can be used in the SMS file to control the chuffing sounds.
+
+``DriveWheelRpM`` - provides the RpM value which can be used to turn different chuff sounds on and off at appropriate times (using INC or DEC parameters). Note chuff 
+sounds may vary depending upon the number of cylinders, or type of cylinders, ie single or compound.
+
+``SteamLocomotiveNormalisedMEP`` - provides a value between 0 and 1 (100% of Maximum boiler pressure). For a normal steam locomotive it is highly unlikely that the 
+value will ever reach 1, and probably more realistically will only reach 75-85% of this value.
 
 Track Based Sounds for Routes
 -----------------------------
