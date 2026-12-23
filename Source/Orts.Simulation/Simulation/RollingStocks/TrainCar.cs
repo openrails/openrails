@@ -809,6 +809,13 @@ namespace Orts.Simulation.RollingStocks
 
         public virtual void Initialize()
         {
+            // Check to see whether car has Advanced Coupler or not
+            if (IsAdvancedCoupler)
+            {
+                Train.UseLongitudinalCouplerForces = true;
+                Trace.WriteLine($"Train {Train.Number} has advanced coupler on car {CarID}, using longitudinal coupler forces");
+            }
+
             BrakeSystem.Initialize();
             CurveSpeedDependent = Simulator.Settings.CurveSpeedDependent;
 
