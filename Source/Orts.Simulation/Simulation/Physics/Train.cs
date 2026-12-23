@@ -54,7 +54,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Net;
 using System.Text;
 using Microsoft.Xna.Framework;
 using Orts.Formats.Msts;
@@ -70,9 +69,6 @@ using Orts.Simulation.Timetables;
 using ORTS.Common;
 using ORTS.Scripting.Api;
 using ORTS.Settings;
-using SharpDX.Direct2D1.Effects;
-using static System.Net.Mime.MediaTypeNames;
-using static Orts.Simulation.RollingStocks.SubSystems.Controllers.MultiPositionController;
 using Event = Orts.Common.Event;
 
 namespace Orts.Simulation.Physics
