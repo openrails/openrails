@@ -1114,7 +1114,7 @@ namespace Orts.Viewer3D.WebServices
         {
             TrainCar trainCar = Viewer.PlayerTrain.Cars[carPosition];
 
-            new ConnectElectricTrainSupplyCableCommand(Viewer.Log, (trainCar as MSTSWagon), !trainCar.PowerSupply.FrontElectricTrainSupplyCableConnected);
+            new ConnectElectricTrainSupplyCableCommand(Viewer.Log, carPosition, !trainCar.PowerSupply.FrontElectricTrainSupplyCableConnected);
 
             if (trainCar.PowerSupply.FrontElectricTrainSupplyCableConnected)
             {
