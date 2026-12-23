@@ -320,7 +320,7 @@ protected override ControlLayout Layout(ControlLayout layout)
 
             if (wagon.PowerSupply != null)
             {
-                new ConnectElectricTrainSupplyCableCommand(Viewer.Log, (Viewer.PlayerTrain.Cars[CarPosition] as MSTSWagon), !wagon.PowerSupply.FrontElectricTrainSupplyCableConnected);
+                new ConnectElectricTrainSupplyCableCommand(Viewer.Log, CarPosition, !wagon.PowerSupply.FrontElectricTrainSupplyCableConnected);
                 if (wagon.PowerSupply.FrontElectricTrainSupplyCableConnected)
                     Viewer.Simulator.Confirmer.Information(Viewer.Catalog.GetString("Front ETS cable connected"));
                 else
