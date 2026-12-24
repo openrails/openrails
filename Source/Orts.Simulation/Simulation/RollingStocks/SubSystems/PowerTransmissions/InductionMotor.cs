@@ -18,45 +18,78 @@
 
 using System;
 using Microsoft.Xna.Framework;
+using ORTS.Common;
 
 namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
 {
     public class InductionMotor : ElectricMotor
     {
-        public float TargetForceN;
-        public float EngineMaxSpeedMpS;
-        public float OptimalAsyncSpeedRadpS = 1;
-
         /// <summary>
-        /// Motor drive frequency
+        /// Slip speed at nominal speed and torque
+        /// </summary>
+        public float SlipConstantRadpS;
+        /// <summary>
+        /// Maximum angular speed of the motor
+        /// </summary>
+        public float EngineMaxSpeedRadpS;
+        /// <summary>
+        /// Factor to convert wheel speed to motor angular speed
+        /// </summary>
+        protected float LinToAngFactor;
+        /// <summary>
+        /// Frequency of the driving electric field
         /// </summary>
         public float DriveSpeedRadpS;
         /// <summary>
-        /// Maximum torque, as determined by throttle setting and force curves
+        /// Target torque output of the electric controller
         /// </summary>
-        float requiredTorqueNm;
+        public float DriveTorqueNm;
+        /// <summary>
+        /// Maximum torque
+        /// </summary>
+        public float MaxTorqueNm;
+        /// <summary>
+        /// Indicates whether the motor is controlled by a variable-frequency ondulator
+        /// </summary>
+        public bool VariableFrequencyDrive = true;
 
         public InductionMotor(Axle axle, MSTSLocomotive locomotive) : base(axle, locomotive)
         {
         }
         public override void Initialize()
         {
+            LinToAngFactor = TransmissionRatio / AxleConnected.WheelRadiusM;
             base.Initialize();
         }
         protected override double GetTorqueNm(double speedRadpS)
         {
-            return requiredTorqueNm * MathHelper.Clamp((float)(DriveSpeedRadpS - speedRadpS) / OptimalAsyncSpeedRadpS, -1, 1);
+            if (DriveTorqueNm == 0) return 0;
+            float normalizedTorque = DriveTorqueNm / MaxTorqueNm;
+            float slipPercent = (float)(DriveSpeedRadpS - speedRadpS) / SlipConstantRadpS;
+            float tmp = slipPercent / normalizedTorque;
+            return MaxTorqueNm * 2 * slipPercent / (1 + tmp * tmp);
         }
         public override void Update(float timeSpan)
         {
-            EngineMaxSpeedMpS = Locomotive.MaxSpeedMpS;
-            float linToAngFactor = TransmissionRatio / AxleConnected.WheelRadiusM;
+            EngineMaxSpeedRadpS = Locomotive.MaxSpeedMpS * LinToAngFactor;
+            MaxTorqueNm = Locomotive.MaxForceN * AxleConnected.TractiveForceFraction / LinToAngFactor / TransmissionEfficiency;
+            SlipConstantRadpS = EngineMaxSpeedRadpS * 0.03f; // Assuming 3% slip at max speed
 
-            if (TargetForceN > 0) DriveSpeedRadpS = EngineMaxSpeedMpS * linToAngFactor + OptimalAsyncSpeedRadpS;
-            else if (TargetForceN < 0) DriveSpeedRadpS = -EngineMaxSpeedMpS * linToAngFactor - OptimalAsyncSpeedRadpS;
-
-            requiredTorqueNm = Math.Abs(TargetForceN) * AxleConnected.WheelRadiusM / TransmissionRatio / TransmissionEfficiency;
+            if (VariableFrequencyDrive)
+            {
+                float optimalSlipSpeedRadpS = DriveTorqueNm / MaxTorqueNm * SlipConstantRadpS;
+                DriveSpeedRadpS = (float)AxleConnected.AxleSpeedMpS * LinToAngFactor + optimalSlipSpeedRadpS;
+            }
+            else
+            {
+                if (DriveTorqueNm > 0) DriveSpeedRadpS = EngineMaxSpeedRadpS;
+                else if (DriveTorqueNm < 0) DriveSpeedRadpS = -EngineMaxSpeedRadpS;
+            }
             base.Update(timeSpan);
+        }
+        public void SetTargetForceN(float forceN)
+        {
+            DriveTorqueNm = forceN / LinToAngFactor / TransmissionEfficiency;
         }
     }
 }
