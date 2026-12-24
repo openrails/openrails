@@ -4188,6 +4188,15 @@ namespace Orts.Simulation.RollingStocks
             return Coupler.Rigid ? 10 * Coupler.TensionStiffness2N : Coupler.TensionStiffness2N;
         }
 
+        public override float GetTensionPreloadForceN()
+        {
+            if (Coupler == null)
+            {
+                return base.GetTensionPreloadForceN();
+            }
+            return Coupler.Rigid ? 10 * Coupler.TensionPreloadForceN : Coupler.TensionPreloadForceN;
+        }
+
         public override float GetCouplerCompressionStiffness1N()
         {
             if (Coupler == null)
@@ -4204,6 +4213,33 @@ namespace Orts.Simulation.RollingStocks
                 return base.GetCouplerCompressionStiffness2N();
             }
             return Coupler.Rigid ? 10 * Coupler.CompressionStiffness2N : Coupler.CompressionStiffness2N;
+        }
+
+        public override float GetCompressionPreloadForceN()
+        {
+            if (Coupler == null)
+            {
+                return base.GetCompressionPreloadForceN();
+            }
+            return Coupler.Rigid ? 10 * Coupler.CompressionPreloadForceN : Coupler.CompressionPreloadForceN;
+        }
+
+        public override float GetTensionHysteresis()
+        {
+            if (Coupler == null)
+            {
+                return base.GetTensionHysteresis();
+            }
+            return Coupler.Rigid ? 10 * Coupler.TensionHysteresis : Coupler.TensionHysteresis;
+        }
+
+        public override float GetCompressionHysteresis()
+        {
+            if (Coupler == null)
+            {
+                return base.GetCompressionHysteresis();
+            }
+            return Coupler.Rigid ? 10 * Coupler.CompressionHysteresis : Coupler.CompressionHysteresis;
         }
 
         public override float GetCouplerTensionSlackAM()
@@ -4382,6 +4418,8 @@ namespace Orts.Simulation.RollingStocks
             coupler.CouplerTensionSlackBM = other.GetCouplerTensionSlackBM();
             coupler.TensionStiffness1N = other.GetCouplerTensionStiffness1N();
             coupler.TensionStiffness2N = other.GetCouplerTensionStiffness2N();
+            coupler.TensionPreloadForceN = other.GetTensionPreloadForceN();
+            coupler.TensionHysteresis = other.GetTensionHysteresis();
 
             coupler.CompressionR0X = GetCouplerZeroLengthM();
             coupler.CompressionR0Y = other.GetCouplerCompressionR0Y();
@@ -4389,7 +4427,8 @@ namespace Orts.Simulation.RollingStocks
             coupler.CouplerCompressionSlackBM = other.GetCouplerCompressionSlackBM();
             coupler.CompressionStiffness1N = other.GetCouplerCompressionStiffness1N();
             coupler.CompressionStiffness2N = other.GetCouplerCompressionStiffness2N();
-
+            coupler.CompressionPreloadForceN = other.GetCompressionPreloadForceN();
+            coupler.CompressionHysteresis = other.GetCompressionHysteresis();
 
             if (Couplers.Count == 0)
                 Couplers.Add(coupler);
@@ -4626,8 +4665,12 @@ namespace Orts.Simulation.RollingStocks
         public float TensionStiffness2N = 2e7f;
         public float TensionR0X;
         public float TensionR0Y;
+        public float TensionPreloadForceN; // 70kN is the default preload for MCB couplers, this is the force required to start moving the coupler pin in the coupler housing
+        public float TensionHysteresis = 0.75f; // 80% of the tension force is required to return the coupler to its original position, this is a typical value for MCB couplers
         public float CompressionR0X;
         public float CompressionR0Y;
+        public float CompressionPreloadForceN; // 70kN is the default preload for MCB couplers, this is the force required to start moving the coupler pin in the coupler housing
+        public float CompressionHysteresis = 0.8f; // 80% of the compression force is required to return the coupler to its original position, this is a typical value for MCB couplers
         public float CompressionStiffness1N;
         public float CompressionStiffness2N;
         public float CouplerCompressionSlackAM;
@@ -4651,6 +4694,7 @@ namespace Orts.Simulation.RollingStocks
             CouplerSlackBM = copy.CouplerSlackBM;
             TensionStiffness1N = copy.TensionStiffness1N;
             TensionStiffness2N = copy.TensionStiffness2N;
+            TensionPreloadForceN = copy.TensionPreloadForceN;
             CouplerTensionSlackAM = copy.CouplerTensionSlackAM;
             CouplerTensionSlackBM = copy.CouplerTensionSlackBM;
             TensionR0X = copy.TensionR0X;
@@ -4659,13 +4703,14 @@ namespace Orts.Simulation.RollingStocks
             CompressionR0Y = copy.CompressionR0Y;
             CompressionStiffness1N = copy.CompressionStiffness1N;
             CompressionStiffness2N = copy.CompressionStiffness2N;
+            CompressionPreloadForceN = copy.CompressionPreloadForceN;
             CouplerCompressionSlackAM = copy.CouplerCompressionSlackAM;
             CouplerCompressionSlackBM = copy.CouplerCompressionSlackBM;
         }
         public void SetSimpleR0(float a, float b)
         {
-                R0X = a;
-                R0Y = b;
+            R0X = a;
+            R0Y = b;
             if (a == 0)
                 R0Diff = b / 2 * Stiffness2NpM / (Stiffness1NpM + Stiffness2NpM);
             else
@@ -4675,7 +4720,7 @@ namespace Orts.Simulation.RollingStocks
             // Ensure R0Diff stays within "reasonable limits"
             if (R0Diff < 0.001)
                 R0Diff = 0.001f;
-            else if (R0Diff > 0.1) 
+            else if (R0Diff > 0.1)
                 R0Diff = 0.1f;
 
         }
@@ -4700,7 +4745,7 @@ namespace Orts.Simulation.RollingStocks
             CompressionR0Y = b;
         }
 
-public void SetTensionStiffness(float a, float b)
+        public void SetTensionStiffness(float a, float b)
         {
             if (a + b < 0)
                 return;
@@ -4716,6 +4761,34 @@ public void SetTensionStiffness(float a, float b)
 
             CompressionStiffness1N = a;
             CompressionStiffness2N = b;
+        }
+
+        public void SetTensionPreloadForce(float a)
+        {
+            if (a < 0)
+                return;
+            TensionPreloadForceN = a;
+        }
+
+        public void SetTensionHysteresis(float a)
+        {
+            if (a < 0 || a > 1)
+                return;
+            TensionHysteresis = a;
+        }
+
+        public void SetCompressionPreloadForce(float a)
+        {
+            if (a < 0)
+                return;
+            CompressionPreloadForceN = a;
+        }
+
+        public void SetCompressionHysteresis(float a)
+        {
+            if (a < 0 || a > 1)
+                return;
+            CompressionHysteresis = a;
         }
 
         public void SetTensionSlack(float a, float b)
@@ -4773,7 +4846,7 @@ public void SetTensionStiffness(float a, float b)
             Break1N = a;
 
             // Check if b = 0, as some stock has a zero value, set a default
-            if ( b == 0)
+            if (b == 0)
             {
                 Break2N = 2e7f;
             }
@@ -4781,7 +4854,7 @@ public void SetTensionStiffness(float a, float b)
             {
                 Break2N = b;
             }
-            
+
         }
 
         /// <summary>

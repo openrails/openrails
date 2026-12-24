@@ -5416,9 +5416,10 @@ namespace Orts.Simulation.Physics
         /// forces are taking the full weight of the following car. The breaking capacity of the coupler could be considered zone 3
         /// 
         /// Advanced - has three extension zones, and the breaking zone - #1 where the coupler faces have not come into contact, and hence 
-        /// CouplerForceU is zero, #2 where the spring is taking the load, and car is able to oscilate in the train as it moves backwards and 
-        /// forwards due to the action of the spring, #3 - where the coupler is fully extended against the friction brake, and the full force of the 
-        /// following wagons will be applied to the coupler.
+        /// CouplerForceU is zero (ie tension slack < MaxZ1TensionM or compression slack < MaxZ1CompressionM), #2 where the spring is taking the load, 
+        /// and car is able to oscillate in the train as it moves backwards and forwards due to the action of the spring, ( tension slack > MaxZ2TensionM 
+        /// and < MaxZ3TensionM, or compression slack > MaxZ2CompressionM and < MaxZ3CompressionM ) - where the coupler is fully extended against the friction 
+        /// brake, and the full force of the following wagons will be applied to the coupler (tension slack > MaxZ3TensionM or compression slack > MaxZ3CompressionM).
         /// 
         /// Coupler Force (CouplerForceU) : Fwd = -ve, Rev = +ve,  Total Force (TotalForceN): Fwd = -ve, Rev = +ve
         /// 
@@ -5487,8 +5488,6 @@ namespace Orts.Simulation.Physics
                 SolveCouplerForceEquations();
             while (FixCouplerForceEquations());
 
-           
-
             for (int i = 0; i < Cars.Count - 1; i++)
             {
                 // Calculate total forces on cars
@@ -5511,20 +5510,22 @@ namespace Orts.Simulation.Physics
                 if (MaximumCouplerForceN < Math.Abs(car.CouplerForceU))
                     MaximumCouplerForceN = Math.Abs(car.CouplerForceU);
 
-                // Update coupler slack which acts as the  upper limit in slack calculations
+                // Update coupler slack which acts as the upper limit in slack calculations
                 // For the advanced coupler the slack limit is "dynamic", and depends upon the force applied to the coupler, and hence how far it will extend. 
                 // This gives the effect that coupler extension will decrease down the train as the coupler force decreases. CouplerForce has a small smoothing 
                 // effect to redcuce jerk, especially when starting.
 
-                // As a coupler is defined in terms of force for one car only, then force/slack calculations need to be done with half the slack (IndividualCouplerSlackM) for calculation puposes.
-                // The calculated slack will then be doubled to compensate.
+                // As a coupler is defined in terms of force for one car only, then force/slack calculations need to be done with half the slack (IndividualCouplerSlackM)
+                // for calculation puposes. The calculated slack will then be doubled to compensate.
 
-                // The location of each car in the train is referenced from the last car in the train. Hence when starting a jerking motion can be present if the last car is still stationary
-                // and the coupler slack increases and decreases along the train. This section of the code attempts to reduce this jerking motion by holding the coupler extension (slack) distance
-                // to a "fixed" value until the last car has commenced moving. This is consistent with real life as the coupler would be extended as each car starts moving. 
-                // A damping factor is also used to reduce any large variations during train start. CouplerForce is also smoothed slightly to also reduce any jerkiness
+                // The location of each car in the train is referenced from the last car in the train. Hence when starting a jerking motion can be present if the last car
+                // is still stationary and the coupler slack increases and decreases along the train. This section of the code attempts to reduce this jerking motion by
+                // holding the coupler extension (slack) distance to a "fixed" value until the last car has commenced moving. This is consistent with real life as the
+                // coupler would be extended as each car starts moving. A damping factor is also used to reduce any large variations during train start. CouplerForce is
+                // also smoothed slightly to also reduce any jerkiness
 
-                if (car.IsPlayerTrain && !Simulator.Settings.SimpleControlPhysics && car.IsAdvancedCoupler) // "Advanced coupler" - operates in three extension zones
+                if (car.IsPlayerTrain && !Simulator.Settings.SimpleControlPhysics && car.IsAdvancedCoupler) // "Advanced coupler" -
+                // operates in three extension zones - mimics automatic coupler with spring and friction brake. Coupler faces not in contact, so set coupler forces to zero
                 {
 
                     // Note different slack lengths can be used depending upon whether the coupler is in tension or compression
@@ -5569,7 +5570,6 @@ namespace Orts.Simulation.Physics
                     {
                         if (!IsRigidCoupler)
                         {
-
                             if (IndividualCouplerSlackM < 0 && FirstCar.SpeedMpS > 0 && LastCar.SpeedMpS >= LastCarZeroSpeedMpS && LastCar.SpeedMpS < LastCarTensionMoveSpeedMpS && LeadLocomotive.Direction == Direction.Forward)
                             {
                                 // Whilst train is starting in forward direction, don't allow negative coupler slack.
@@ -5585,7 +5585,7 @@ namespace Orts.Simulation.Physics
                             {
                                 if (IndividualCouplerSlackM > 0)
                                 {
-                                    // Train is starting to move reverse, don't allow positive coupler slack - should either be negative or zero
+                                    // Train is starting to move in reverse, don't allow positive coupler slack - should either be negative or zero
                                     car.CouplerSlackM = car.PreviousCouplerSlackM;
                                     car.CouplerSlackM = MathHelper.Clamp(car.CouplerSlackM, car.CouplerSlackM, 0);
                                     car.AdvancedCouplerDynamicCompressionSlackLimitM = car.CouplerSlackM;
@@ -5598,23 +5598,38 @@ namespace Orts.Simulation.Physics
                             }
 
                             else if (IndividualCouplerSlackM > MaxZ1TensionM && IndividualCouplerSlackM <= MaxZ3TensionM)
+                            // If coupler slack is in Zone 2 or 3 then calculate the coupler slack based upon the force on the coupler
                             {
                                 // A linear curve is assumed for coupler stiffness - this curve is then used to calculate the amount of slack that the coupler should have. 
                                 //These values are set to "lock" the coupler at this maximum slack length
 
                                 if (Math.Abs(car.SmoothedCouplerForceUN) < car.GetCouplerTensionStiffness1N())
+                                // Zone 2 Tension Operation - coupler is in tension, but not fully extended against the friction brake.
                                 {
                                     // Calculate coupler slack based upon force on coupler
                                     float SlackDiff = MaxZ2TensionM - MaxZ1TensionM;
-                                    float GradStiffness = car.GetCouplerTensionStiffness1N() / (SlackDiff); // Calculate gradient of line
+                                    float GradStiffness = car.GetCouplerTensionStiffness1N() / (SlackDiff); // Calculate gradient of line, assumes zone 2 force starts at zero
                                     float ComputedZone2SlackM = (Math.Abs(car.SmoothedCouplerForceUN) / GradStiffness) + MaxZ1TensionM; // Current slack distance in this zone of coupler
+
+                                    // If Zone 2 force is less than the preload force, then set coupler slack to the maximum Zone 1 slack distance, as coupler is not fully extended yet.
+                                    if (Math.Abs(car.SmoothedCouplerForceUN) < car.GetTensionPreloadForceN())
+                                    {
+                                        ComputedZone2SlackM = MaxZ1TensionM;
+                                    }
+
+                                    // If coupler force is above the hysteresis force, but less then the previous force then hold the coupler slack to the previous value
+                                    // , as the coupler is not fully extended yet.
+                                    if (Math.Abs(car.SmoothedCouplerForceUN) > (car.GetTensionHysteresis() * Math.Abs(car.PreviousSmoothedCouplerForceUN)) && Math.Abs(car.SmoothedCouplerForceUN) < Math.Abs(car.PreviousSmoothedCouplerForceUN) && Math.Abs(car.SmoothedCouplerForceUN) > 0 )
+                                    {
+                                        ComputedZone2SlackM = Math.Abs(car.PreviousCouplerSlackM) / AdvancedCouplerDuplicationFactor;
+                                    }
 
                                     if (LastCar.SpeedMpS >= LastCarZeroSpeedMpS && LastCar.SpeedMpS < LastCarTensionMoveSpeedMpS)
                                     {
                                         // Whilst train is starting
                                         if (ComputedZone2SlackM < (Math.Abs(car.PreviousCouplerSlackM) / AdvancedCouplerDuplicationFactor))
                                         {
-                                            // Train is starting, don't allow coupler slack to decrease untill complete train is moving
+                                            // Train is starting, don't allow coupler slack to decrease until complete train is moving
                                             car.CouplerSlackM = car.PreviousCouplerSlackM;
                                             car.AdvancedCouplerDynamicTensionSlackLimitM = car.CouplerSlackM;
                                         }
@@ -5644,6 +5659,7 @@ namespace Orts.Simulation.Physics
                                 {
                                     // A linear curve is assumed for coupler stiffness - this curve is then used to calculate the amount of slack that the coupler should have. 
                                     //These values are set to "lock" the coupler at this maximum slack length
+                                    // Zone 3 Tension Operation - coupler is in tension, and fully extended against the friction brake.
                                     float SlackDiff = MaxZ3TensionM - MaxZ2TensionM;
                                     float GradStiffness = (car.GetCouplerTensionStiffness2N() - car.GetCouplerTensionStiffness1N()) / (SlackDiff);
                                     float ComputedZone3SlackM = (Math.Abs(car.SmoothedCouplerForceUN) / GradStiffness) + MaxZ2TensionM;
@@ -5720,7 +5736,7 @@ namespace Orts.Simulation.Physics
                             }
                         }
                     }
-
+                    // Couper Force is zero, but coupler slack is greater then the Z1 limit - this is a special case when the train is starting to move and the coupler slack is greater then the Z1 limit, but no coupler force is generated.
                     else if (car.SmoothedCouplerForceUN == 0) // In this instance the coupler slack must be greater then the Z1 limit, as no coupler force is generated, and train will not move.
                     {
                         if (car.SpeedMpS == 0)
@@ -5776,6 +5792,7 @@ namespace Orts.Simulation.Physics
                             }
                             else if (MaxZ3CompressionM < IndividualCouplerSlackM && IndividualCouplerSlackM <= MaxZ1CompressionM)
                             {
+                                // Zone 2 compression operation - coupler is in compression, but not fully extended against the friction brake.
                                 // A linear curve is assumed for coupler stiffness - this curve is then used to calculate the amount of slack that the coupler should have. 
                                 //These values are set to "lock" the coupler at this maximum slack length
 
@@ -5784,6 +5801,19 @@ namespace Orts.Simulation.Physics
                                     float SlackDiff = Math.Abs(MaxZ2CompressionM - MaxZ1CompressionM);
                                     float GradStiffness = car.GetCouplerCompressionStiffness1N() / (SlackDiff); // Calculate gradient of line
                                     float ComputedZone2SlackM = (Math.Abs(car.SmoothedCouplerForceUN) / GradStiffness) + Math.Abs(MaxZ1CompressionM); // Current slack distance in this zone of coupler
+
+                                    // Set preload force is applied to the coupler, so if Zone 2 force is less than the preload force, then set coupler slack to the maximum Zone 1 slack distance, as coupler is not fully extended yet.
+                                    if (Math.Abs(car.SmoothedCouplerForceUN) > car.GetCompressionPreloadForceN())
+                                    {
+                                        ComputedZone2SlackM = Math.Abs(MaxZ1CompressionM);
+                                    }
+
+                                    // If coupler force is above the hysteresis force, but less then the previous force then hold the coupler slack to the previous value
+                                    // , as the coupler is not fully extended yet.
+                                    if (Math.Abs(car.SmoothedCouplerForceUN) > (car.GetCompressionHysteresis() * Math.Abs(car.PreviousSmoothedCouplerForceUN)) && Math.Abs(car.SmoothedCouplerForceUN) < Math.Abs(car.PreviousSmoothedCouplerForceUN) && Math.Abs(car.SmoothedCouplerForceUN) > 0)
+                                    {
+                                        ComputedZone2SlackM = Math.Abs(car.PreviousCouplerSlackM) / AdvancedCouplerDuplicationFactor;
+                                    }
 
                                     if (LastCar.SpeedMpS > LastCarCompressionMoveSpeedMpS && LastCar.SpeedMpS <= LastCarZeroSpeedMpS)
                                     {
@@ -5893,8 +5923,12 @@ namespace Orts.Simulation.Physics
                             }
                         }
                     }
+
+                    car.SmoothedCouplerForceUN = car.PreviousSmoothedCouplerForceUN; // Save value for comparison next iteration. This is used to determine if the coupler force is increasing or decreasing, and therefore whether to increase or decrease the coupler slack.
                 }
-                else  // Update couplerslack2m which acts as an upper limit in slack calculations for the simple coupler
+                else  // Legacy simple coupler - operates in two extension zones only.
+                // This is the default coupler type for all non-player trains, and for player trains if "SimpleControlPhysics" is enabled.
+                // Update couplerslack2m which acts as an upper limit in slack calculations for the simple coupler
                 {
                     float maxs = car.GetMaximumSimpleCouplerSlack2M();
 
