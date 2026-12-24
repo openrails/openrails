@@ -1084,6 +1084,7 @@ class buttonHandBrake : Image
                 {
                     Viewer.Simulator.Confirmer.Information(Viewer.Catalog.GetString("This car doesn't have an ETS system"));
                 }
+                TrainCarViewer.TrainCarOperationsChanged = true;
             }
         }
         class buttonToggleMU : Image
