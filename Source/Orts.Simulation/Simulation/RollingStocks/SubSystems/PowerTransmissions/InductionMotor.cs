@@ -58,6 +58,7 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
         }
         public override void Initialize()
         {
+            LinToAngFactor = TransmissionRatio / AxleConnected.WheelRadiusM;
             base.Initialize();
         }
         protected override double GetTorqueNm(double speedRadpS)
@@ -70,7 +71,6 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
         }
         public override void Update(float timeSpan)
         {
-            LinToAngFactor = TransmissionRatio / AxleConnected.WheelRadiusM;
             EngineMaxSpeedRadpS = Locomotive.MaxSpeedMpS * LinToAngFactor;
             MaxTorqueNm = Locomotive.MaxForceN * AxleConnected.TractiveForceFraction / LinToAngFactor / TransmissionEfficiency;
             SlipConstantRadpS = EngineMaxSpeedRadpS * 0.03f; // Assuming 3% slip at max speed
