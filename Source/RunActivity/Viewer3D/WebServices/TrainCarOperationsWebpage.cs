@@ -1164,7 +1164,7 @@ namespace Orts.Viewer3D.WebServices
             TrainCar trainCar = Viewer.PlayerTrain.Cars[carPosition];
             MSTSLocomotive locomotive = trainCar as MSTSLocomotive;
 
-            new ToggleMUCommand(Viewer.Log, locomotive, locomotive.RemoteControlGroup < 0);
+            new ToggleMUCommand(Viewer.Log, carPosition, locomotive.RemoteControlGroup < 0);
 
             if (locomotive.RemoteControlGroup == 0)
                 Viewer.Simulator.Confirmer.Information(Viewer.Catalog.GetString("MU signal connected"));
