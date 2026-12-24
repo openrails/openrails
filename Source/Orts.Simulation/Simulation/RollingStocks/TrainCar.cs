@@ -689,6 +689,7 @@ namespace Orts.Simulation.RollingStocks
         public SmoothedData CouplerForceUSmoothed = new SmoothedData(1.0f);
         public float PreviousCouplerSlackM;
         public float SmoothedCouplerForceUN;
+        public float PreviousSmoothedCouplerForceUN;
         public bool CouplerExceedBreakLimit; //true when coupler force is higher then Break limit (set by 2nd parameter in Break statement)
         public bool CouplerOverloaded; //true when coupler force is higher then Proof limit, thus overloaded, but not necessarily broken (set by 1nd parameter in Break statement)
         public bool BrakesStuck; //true when brakes stuck
@@ -2591,6 +2592,26 @@ public string GetCurveDirection()
         public virtual float GetCouplerTensionStiffness2N()
         {
             return 2e7f;
+        }
+
+        public virtual float GetTensionPreloadForceN()
+        {
+            return 70e3f; 
+        }
+
+        public virtual float GetCompressionPreloadForceN()
+        {
+            return 70e3f; 
+        }
+
+        public virtual float GetTensionHysteresis()
+        {
+            return 0.75f;
+        }
+
+        public virtual float GetCompressionHysteresis()
+        {
+            return 0.8f;
         }
 
         public virtual float GetCouplerCompressionStiffness1N()
