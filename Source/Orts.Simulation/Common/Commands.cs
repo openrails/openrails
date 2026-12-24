@@ -595,20 +595,36 @@ namespace Orts.Common
 
     // MU commands connection
     [Serializable()]
-    public sealed class ToggleMUCommand : BooleanCommand
+    public sealed class ToggleMUCommand : BooleanIndexCommand
     {
-        public static MSTSLocomotive Receiver { get; set; }
+        public static Train Receiver { get; set; }
 
-        public ToggleMUCommand(CommandLog log, MSTSLocomotive receiver, bool toState)
-            : base(log, toState)
+        public ToggleMUCommand(CommandLog log, int carIndex, bool toState)
+            : base(log, carIndex, toState)
         {
-            Receiver = receiver;
+            Redo();
+        }
+
+        public ToggleMUCommand(CommandLog log, MSTSLocomotive locomotive, bool toState)
+            : base(log, 0, toState)
+        {
+            Index = locomotive.Train.GetCarPosition(locomotive);
             Redo();
         }
 
         public override void Redo()
         {
-            Receiver?.ToggleMUCommand(ToState);
+            if (Index >= 0 && Index < Receiver.Cars.Count && Receiver.Cars[Index] is MSTSLocomotive)
+            {
+                var locomotive = (MSTSLocomotive)Receiver.Cars[Index];
+                Redo(locomotive);
+            }
+            else Trace.TraceWarning($"Invalid locomotive index {Index} in command: {ToString()}");
+        }
+
+        private void Redo(MSTSLocomotive locomotive)
+        {
+            locomotive.ToggleMUCommand(ToState);
         }
 
         public override string ToString()

@@ -771,6 +771,7 @@ namespace Orts.Simulation
             ToggleAngleCockACommand.Receiver = PlayerLocomotive.Train;
             ToggleAngleCockBCommand.Receiver = PlayerLocomotive.Train;
             ToggleBleedOffValveCommand.Receiver = PlayerLocomotive.Train;
+            ToggleMUCommand.Receiver = PlayerLocomotive.Train;
             ConnectElectricTrainSupplyCableCommand.Receiver = PlayerLocomotive.Train;
         }
 
