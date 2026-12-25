@@ -5740,6 +5740,12 @@ The master key can also control the headlights on multiple units. For example, w
 the red lights can automatically be replaced by the white lights. In order to activate this behaviour, put The
 parameter ``ORTSMasterKey ( HeadlightControl ( 1 ) )`` in the Engine section of the ENG file.
 
+With the optional parameter ``ORTSMasterKey ( RearLightsWhenOff ( 1 ) )``, both ends of the train are considered
+as the rear of the train by the ``Unit`` light condition while the master key of the active cab is off. The lights
+defined for the rear of the train are then shown at both ends, and the lights defined for the front are not shown.
+This parameter doesn't change the position of the headlight switch, so it can be used without ``HeadlightControl``
+if the headlights must be able to be switched off while the master key is on. It has no effect on AI trains.
+
 Example::
 
     Engine (

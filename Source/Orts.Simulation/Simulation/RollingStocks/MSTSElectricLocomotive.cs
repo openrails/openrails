@@ -72,6 +72,7 @@ namespace Orts.Simulation.RollingStocks
                 case "engine(ortsmasterkey(mode":
                 case "engine(ortsmasterkey(delayoff":
                 case "engine(ortsmasterkey(headlightcontrol":
+                case "engine(ortsmasterkey(rearlightswhenoff":
                 case "engine(ortsvoltageselector":
                 case "engine(ortspantographselector":
                 case "engine(ortspowerlimitationselector":

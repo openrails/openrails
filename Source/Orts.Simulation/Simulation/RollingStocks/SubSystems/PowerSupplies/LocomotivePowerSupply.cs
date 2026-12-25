@@ -104,6 +104,7 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerSupplies
                 case "engine(ortsmasterkey(mode":
                 case "engine(ortsmasterkey(delayoff":
                 case "engine(ortsmasterkey(headlightcontrol":
+                case "engine(ortsmasterkey(rearlightswhenoff":
                     MasterKey.Parse(lowercasetoken, stf);
                     break;
 

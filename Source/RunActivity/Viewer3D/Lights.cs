@@ -53,6 +53,7 @@ namespace Orts.Viewer3D
         public bool CarIsReversed;
         public bool CarIsFirst;
         public bool CarIsLast;
+        public bool BothEndsAreRear;
         public bool Penalty;
         public bool CarIsPlayer;
         public bool CarInService;
@@ -334,6 +335,9 @@ namespace Orts.Viewer3D
             bool newCarIsReversed = Car.Flipped ^ locomotiveFlipped ^ locomotiveReverseCab;
             bool newCarIsFirst = !Car.Lights.IgnoredConditions[1] && (locomotiveFlipped ^ locomotiveReverseCab ? Car.Train?.LastCar : Car.Train?.FirstCar) == Car;
             bool newCarIsLast = !Car.Lights.IgnoredConditions[1] && (locomotiveFlipped ^ locomotiveReverseCab ? Car.Train?.FirstCar : Car.Train?.LastCar) == Car;
+            // If the master key of the lead locomotive is off, both ends of the train can be considered as the rear of the train
+            var leadMasterKey = leadLocomotive?.LocomotivePowerSupply?.MasterKey;
+            bool newBothEndsAreRear = !Car.Lights.IgnoredConditions[1] && leadMasterKey != null && leadMasterKey.RearLightsWhenOff && !leadMasterKey.On;
             // Penalty
 			bool newPenalty = !Car.Lights.IgnoredConditions[2] && Car.Train != null && Car.Train.TrainType != Train.TRAINTYPE.AI
                 && leadLocomotive != null && leadLocomotive.TrainBrakeController.EmergencyBraking;
@@ -387,6 +391,7 @@ namespace Orts.Viewer3D
                 (CarIsReversed != newCarIsReversed) ||
                 (CarIsFirst != newCarIsFirst) ||
                 (CarIsLast != newCarIsLast) ||
+                (BothEndsAreRear != newBothEndsAreRear) ||
                 (Penalty != newPenalty) ||
                 (CarIsPlayer != newCarIsPlayer) ||
                 (CarInService != newCarInService) ||
@@ -408,6 +413,7 @@ namespace Orts.Viewer3D
                 CarIsReversed = newCarIsReversed;
                 CarIsFirst = newCarIsFirst;
                 CarIsLast = newCarIsLast;
+                BothEndsAreRear = newBothEndsAreRear;
                 Penalty = newPenalty;
                 CarIsPlayer = newCarIsPlayer;
                 CarInService = newCarInService;
@@ -526,13 +532,26 @@ namespace Orts.Viewer3D
                 }
                 if (thisEnabled && condition.Unit != LightUnitCondition.Ignore)
                 {
+                    // The first car seen from the other end of the train is the last car with the opposite orientation
+                    bool isFirst = lightViewer.CarIsFirst && !lightViewer.CarIsReversed;
+                    bool isFirstRev = lightViewer.CarIsFirst && lightViewer.CarIsReversed;
+                    bool isLast = lightViewer.CarIsLast && !lightViewer.CarIsReversed;
+                    bool isLastRev = lightViewer.CarIsLast && lightViewer.CarIsReversed;
+                    if (lightViewer.BothEndsAreRear)
+                    {
+                        isLast |= isFirstRev;
+                        isLastRev |= isFirst;
+                        isFirst = false;
+                        isFirstRev = false;
+                    }
+
                     switch (condition.Unit)
                     {
                         case LightUnitCondition.Middle:         thisEnabled &= !lightViewer.CarIsFirst && !lightViewer.CarIsLast; break;
-                        case LightUnitCondition.First:          thisEnabled &= lightViewer.CarIsFirst && !lightViewer.CarIsReversed; break;
-                        case LightUnitCondition.Last:           thisEnabled &= lightViewer.CarIsLast && !lightViewer.CarIsReversed; break;
-                        case LightUnitCondition.LastRev:        thisEnabled &= lightViewer.CarIsLast && lightViewer.CarIsReversed; break;
-                        case LightUnitCondition.FirstRev:       thisEnabled &= lightViewer.CarIsFirst && lightViewer.CarIsReversed; break;
+                        case LightUnitCondition.First:          thisEnabled &= isFirst; break;
+                        case LightUnitCondition.Last:           thisEnabled &= isLast; break;
+                        case LightUnitCondition.LastRev:        thisEnabled &= isLastRev; break;
+                        case LightUnitCondition.FirstRev:       thisEnabled &= isFirstRev; break;
                         default: thisEnabled = false; break;
                     }
                 }
