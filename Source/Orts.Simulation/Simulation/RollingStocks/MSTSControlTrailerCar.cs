@@ -75,6 +75,7 @@ namespace Orts.Simulation.RollingStocks
                 case "engine(ortsmasterkey(mode":
                 case "engine(ortsmasterkey(delayoff":
                 case "engine(ortsmasterkey(headlightcontrol":
+                case "engine(ortsmasterkey(rearlightswhenoff":
                     LocomotivePowerSupply.Parse(lowercasetoken, stf);
                     break;
 

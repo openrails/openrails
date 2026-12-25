@@ -257,16 +257,6 @@ namespace Orts.Formats.Msts
         Local,
         Remote,
     }
-
-    /// <summary>
-    /// Specifies in which master key states (on, off) of this vehicle the wagon light is illuminated.
-    /// </summary>
-    public enum LightMasterKeyCondition
-    {
-        Ignore,
-        On,
-        Off,
-    }
     #endregion
 
     /// <summary>
@@ -289,7 +279,6 @@ namespace Orts.Formats.Msts
         public LightHornCondition Horn;
         public LightBellCondition Bell;
         public LightMUCondition MU;
-        public LightMasterKeyCondition MasterKey;
 
         public LightCondition(STFReader stf)
         {
@@ -310,7 +299,6 @@ namespace Orts.Formats.Msts
                 new STFReader.TokenProcessor("horn", ()=>{ Horn = (LightHornCondition)stf.ReadIntBlock(null); }),
                 new STFReader.TokenProcessor("bell", ()=>{ Bell = (LightBellCondition)stf.ReadIntBlock(null); }),
                 new STFReader.TokenProcessor("mu", ()=>{ MU = (LightMUCondition)stf.ReadIntBlock(null); }),
-                new STFReader.TokenProcessor("ortsmasterkey", ()=>{ MasterKey = (LightMasterKeyCondition)stf.ReadIntBlock(null); }),
             });
         }
 
@@ -331,7 +319,6 @@ namespace Orts.Formats.Msts
             Horn = condition.Horn;
             Bell = condition.Bell;
             MU = condition.MU;
-            MasterKey = condition.MasterKey;
 
             // Automatic creation of reversed light cone
             if (reverse)
@@ -421,7 +408,7 @@ namespace Orts.Formats.Msts
         // Array of bools, one per type of condition in the same order as presented in the 'LightCondition' class
         // A 'true' indicates all lights in this set ignore the corresponding condition, so we don't need to waste time thinking about it
         // Remember to expand this if more conditions are added!
-        public bool[] IgnoredConditions = new bool[16];
+        public bool[] IgnoredConditions = new bool[15];
 
         public LightCollection(STFReader stf)
         {
@@ -462,7 +449,6 @@ namespace Orts.Formats.Msts
                     IgnoredConditions[12] &= condition.Horn == LightHornCondition.Ignore;
                     IgnoredConditions[13] &= condition.Bell == LightBellCondition.Ignore;
                     IgnoredConditions[14] &= condition.MU == LightMUCondition.Ignore;
-                    IgnoredConditions[15] &= condition.MasterKey == LightMasterKeyCondition.Ignore;
                 }
             }
         }
