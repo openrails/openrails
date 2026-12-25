@@ -29,6 +29,7 @@ using Orts.Formats.Msts;
 using Orts.Simulation.Physics;
 using Orts.Simulation.RollingStocks;
 using Orts.Simulation.RollingStocks.SubSystems;
+using Orts.Simulation.RollingStocks.SubSystems.PowerSupplies;
 using Orts.Viewer3D.Processes;
 using Orts.Viewer3D.RollingStock;
 using ORTS.Common;
@@ -68,6 +69,7 @@ namespace Orts.Viewer3D
         public bool HornOn;
         public bool BellOn;
         public int MU;
+        public bool CarMasterKeyOn;
 
         // Caching for shape object world coordinate matricies
         public Dictionary<int, Matrix> ShapeXNATranslations = new Dictionary<int, Matrix>();
@@ -408,6 +410,8 @@ namespace Orts.Viewer3D
             bool newBellOn = !Car.Lights.IgnoredConditions[13] && leadLocomotive != null && leadLocomotive.BellRecent;
             // Multiple unit configuration, -1: this loco is the lead loco, 0: this loco is not directly connected to the lead loco (distributed power), 1: this loco is directly connected to the lead loco
             int newMU = !Car.Lights.IgnoredConditions[14] ? (Car is MSTSLocomotive loco && leadLocomotive != null && loco.DPUnitID == leadLocomotive.DPUnitID ? loco == leadLocomotive ? -1 : 1 : 0) : 0;
+            // Master key of this vehicle, vehicles without a master key are considered to have it off
+            bool newCarMasterKeyOn = !Car.Lights.IgnoredConditions[15] && Car is MSTSLocomotive keyLocomotive && IsMasterKeyOn(keyLocomotive);
 
             if (
                 (TrainHeadlight != newTrainHeadlight) ||
@@ -428,7 +432,8 @@ namespace Orts.Viewer3D
                 (RightDoorOpen != newRightDoorOpen) ||
                 (HornOn != newHornOn) ||
                 (BellOn != newBellOn) ||
-                (MU != newMU)
+                (MU != newMU) ||
+                (CarMasterKeyOn != newCarMasterKeyOn)
                 )
             {
                 TrainHeadlight = newTrainHeadlight;
@@ -450,6 +455,7 @@ namespace Orts.Viewer3D
                 HornOn = newHornOn;
                 BellOn = newBellOn;
                 MU = newMU;
+                CarMasterKeyOn = newCarMasterKeyOn;
 
 #if DEBUG_LIGHT_STATES
                 Console.WriteLine();
@@ -479,6 +485,22 @@ namespace Orts.Viewer3D
                 return true;
             }
             return false;
+        }
+
+        /// <summary>
+        /// Determines whether the master key of a locomotive should be considered on for lighting purposes.
+        /// AI trains have no driver to operate a manual master key, so only the locomotive closest to the front is considered to have it on.
+        /// </summary>
+        static bool IsMasterKeyOn(MSTSLocomotive locomotive)
+        {
+            var masterKey = locomotive.LocomotivePowerSupply?.MasterKey;
+            if (masterKey == null)
+                return false;
+
+            if (masterKey.Mode == MasterKey.ModeType.Manual && locomotive.Train?.TrainType == Train.TRAINTYPE.AI)
+                return locomotive.Train.Cars.Find(car => car is MSTSLocomotive) == locomotive;
+
+            return masterKey.On;
         }
     }
 
@@ -689,6 +711,15 @@ namespace Orts.Viewer3D
                         case LightMUCondition.Lead:             thisEnabled &= lightViewer.MU == -1; break;
                         case LightMUCondition.Local:            thisEnabled &= lightViewer.MU != 0; break;
                         case LightMUCondition.Remote:           thisEnabled &= lightViewer.MU == 0; break;
+                        default: thisEnabled = false; break;
+                    }
+                }
+                if (thisEnabled && condition.MasterKey != LightMasterKeyCondition.Ignore)
+                {
+                    switch (condition.MasterKey)
+                    {
+                        case LightMasterKeyCondition.On:        thisEnabled &= lightViewer.CarMasterKeyOn; break;
+                        case LightMasterKeyCondition.Off:       thisEnabled &= !lightViewer.CarMasterKeyOn; break;
                         default: thisEnabled = false; break;
                     }
                 }
