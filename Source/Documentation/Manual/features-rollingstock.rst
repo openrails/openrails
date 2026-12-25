@@ -317,6 +317,32 @@ for the purposes of calculation.
     - This condition will also be fulfilled for the lead locomotive itself.
 - ``MU ( 3 )`` Locomotive must be in a different group to the lead locomotive
 
+.. index::
+   single: Conditions(ORTSMasterKey
+
+Master Key
+''''''''''
+
+The light condition ``ORTSMasterKey`` allows a light to respond to the state of
+the :ref:`master key <physics-master-key>` of the locomotive or control car the
+light belongs to. The master keys of other vehicles in the train have no effect,
+so the lights at each end of a multiple unit can depend on which cab is in use.
+
+- ``ORTSMasterKey ( 0 )`` Master key state is ignored (default)
+- ``ORTSMasterKey ( 1 )`` Master key must be on
+- ``ORTSMasterKey ( 2 )`` Master key must be off
+
+If a switch off delay is set with ``DelayOff``, the light only responds after the
+delay. Vehicles without a master key are treated as if it was off.
+
+The master key is always on unless ``ORTSMasterKey ( Mode ( Manual ) )`` is set in
+the Engine section of the .eng file. Without it, ``ORTSMasterKey ( 1 )`` is always
+fulfilled and ``ORTSMasterKey ( 2 )`` is never fulfilled, in both player and AI trains.
+
+AI trains have no driver to operate a manual master key. In an AI train, only the
+locomotive or control car closest to the front of the train is treated as having its
+manual master key on, and all the others are treated as having it off.
+
 
 Multiple type locomotive light glows
 ------------------------------------
