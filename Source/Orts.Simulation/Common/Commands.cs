@@ -1503,30 +1503,45 @@ namespace Orts.Common
         }
     }
 
-
     [Serializable()]
-    public sealed class ToggleBatterySwitchCommand : BooleanCommand
+    public sealed class ToggleBatterySwitchCommand : BooleanIndexCommand
     {
-        public static BatterySwitch Receiver { get; set; }
+        public static Train Receiver { get; set; }
+
+        public ToggleBatterySwitchCommand(CommandLog log, int carIndex, bool toState)
+            : base(log, carIndex, toState)
+        {
+            Redo();
+        }
 
         public ToggleBatterySwitchCommand(CommandLog log, MSTSWagon wagon, bool toState)
-            : base(log, toState)
+            : base(log, 0, toState)
         {
-            Receiver = wagon?.PowerSupply?.BatterySwitch;
+            Index = wagon.Train.GetCarPosition(wagon);
             Redo();
         }
 
         public override void Redo()
         {
-            if (Receiver?.Mode == BatterySwitch.ModeType.Switch)
+            if (Index >= 0 && Index < Receiver.Cars.Count && Receiver.Cars[Index].PowerSupply?.BatterySwitch != null)
             {
-                Receiver?.HandleEvent(ToState ? PowerSupplyEvent.CloseBatterySwitch : PowerSupplyEvent.OpenBatterySwitch);
+                var wagon = (MSTSWagon)Receiver.Cars[Index];
+                Redo(wagon);
             }
-            else if (Receiver?.Mode == BatterySwitch.ModeType.PushButtons)
+            else Trace.TraceWarning($"Invalid wagon index {Index} in command: {ToString()}");
+        }
+
+        private void Redo(MSTSWagon wagon)
+        {
+            if (wagon.PowerSupply.BatterySwitch.Mode == BatterySwitch.ModeType.Switch)
             {
-                Receiver?.HandleEvent(ToState ? PowerSupplyEvent.CloseBatterySwitchButtonPressed : PowerSupplyEvent.OpenBatterySwitchButtonPressed);
-                Receiver?.Update(0f);
-                Receiver?.HandleEvent(ToState ? PowerSupplyEvent.CloseBatterySwitchButtonReleased : PowerSupplyEvent.OpenBatterySwitchButtonReleased);
+                wagon.PowerSupply.BatterySwitch.HandleEvent(ToState ? PowerSupplyEvent.CloseBatterySwitch : PowerSupplyEvent.OpenBatterySwitch);
+            }
+            else if (wagon.PowerSupply.BatterySwitch.Mode == BatterySwitch.ModeType.PushButtons)
+            {
+                wagon.PowerSupply.BatterySwitch.HandleEvent(ToState ? PowerSupplyEvent.CloseBatterySwitchButtonPressed : PowerSupplyEvent.OpenBatterySwitchButtonPressed);
+                wagon.PowerSupply.BatterySwitch.Update(0f);
+                wagon.PowerSupply.BatterySwitch.HandleEvent(ToState ? PowerSupplyEvent.CloseBatterySwitchButtonReleased : PowerSupplyEvent.OpenBatterySwitchButtonReleased);
             }
         }
     }

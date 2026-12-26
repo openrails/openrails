@@ -773,6 +773,7 @@ namespace Orts.Simulation
             ToggleBleedOffValveCommand.Receiver = PlayerLocomotive.Train;
             ToggleMUCommand.Receiver = PlayerLocomotive.Train;
             ConnectElectricTrainSupplyCableCommand.Receiver = PlayerLocomotive.Train;
+            ToggleBatterySwitchCommand.Receiver = PlayerLocomotive.Train;
         }
 
         public void SetWagonCommandReceivers(MSTSWagon wag)

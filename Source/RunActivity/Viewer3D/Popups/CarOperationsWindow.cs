@@ -305,7 +305,7 @@ protected override ControlLayout Layout(ControlLayout layout)
             if (Viewer.PlayerTrain.Cars[CarPosition] is MSTSWagon wagon
                 && wagon.PowerSupply is IPowerSupply)
             {
-                new ToggleBatterySwitchCommand(Viewer.Log, wagon, !wagon.PowerSupply.BatterySwitch.On);
+                new ToggleBatterySwitchCommand(Viewer.Log, CarPosition, !wagon.PowerSupply.BatterySwitch.On);
                 if (wagon.PowerSupply.BatterySwitch.On)
                     Viewer.Simulator.Confirmer.Information(Viewer.Catalog.GetString("Switch off battery command sent"));
                 else
