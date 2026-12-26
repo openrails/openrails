@@ -26,6 +26,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Orts.Common;
 using Orts.Formats.Msts;
+using Orts.Parsers.Msts;
 using Orts.Simulation;
 using Orts.Simulation.Physics;
 using Orts.Simulation.RollingStocks;
@@ -1672,6 +1673,18 @@ namespace Orts.Viewer3D.RollingStock
             return (float)((data - (offsetFromZero && Control.MinValue < 0 ? 0 : Control.MinValue)) / (Control.MaxValue - Control.MinValue));
         }
 
+        /// <summary>
+        /// Gets the position (or angle) on a scale defined by points.
+        /// </summary>
+        /// <param name="scalePoints">Table with the position for each value</param>
+        /// <param name="rangeFraction">Value to look for, as a fraction of the range of the control</param>
+        protected float GetScalePosition(Interpolator scalePoints, float rangeFraction)
+        {
+            // The interpolator extrapolates outside of its range, so limit the value to stop at the first and last points
+            var value = (float)(Control.MinValue + rangeFraction * (Control.MaxValue - Control.MinValue));
+            return scalePoints[MathHelper.Clamp(value, scalePoints.MinX(), scalePoints.MaxX())];
+        }
+
         public CABViewControlStyles GetStyle()
         {
             return Control.ControlStyle;
@@ -1754,6 +1767,12 @@ namespace Orts.Viewer3D.RollingStock
             ScaleToScreen = (float)Viewer.CabWidthPixels / 640 * Scale;
 
             var rangeFraction = GetRangeFraction();
+            if (ControlDial.ScalePoints != null)
+            {
+                Rotation = MathHelper.WrapAngle(MathHelper.ToRadians(GetScalePosition(ControlDial.ScalePoints, rangeFraction)));
+                return;
+            }
+
             var direction = ControlDial.Direction == 0 ? 1 : -1;
             var rangeDegrees = direction * (ControlDial.ToDegree - ControlDial.FromDegree);
             while (rangeDegrees <= 0)
@@ -1846,6 +1865,8 @@ namespace Orts.Viewer3D.RollingStock
             float percent, xpos, ypos, zeropos;
 
             percent = IsFire ? 1f : GetRangeFraction();
+            if (Gauge.ScalePoints != null)
+                percent = GetScalePosition(Gauge.ScalePoints, percent) / 100;
 
             if (!IsPowered && Control.ValueIfDisabled != null)
                 Num = (float)Control.ValueIfDisabled;
@@ -1864,6 +1885,11 @@ namespace Orts.Viewer3D.RollingStock
                 zeropos = (float)(Gauge.Height * -Control.MinValue / (Control.MaxValue - Control.MinValue));
                 ypos = (float)Gauge.Height * percent;
             }
+            if (Gauge.ScalePoints != null)
+            {
+                var zeroFraction = (float)(-Control.MinValue / (Control.MaxValue - Control.MinValue));
+                zeropos = (float)(Gauge.Orientation == 0 ? Gauge.Width : Gauge.Height) * GetScalePosition(Gauge.ScalePoints, zeroFraction) / 100;
+            }
 
             int destX, destY, destW, destH;
             if (Gauge.ControlStyle == CABViewControlStyles.SOLID || Gauge.ControlStyle == CABViewControlStyles.LIQUID)
@@ -1881,7 +1907,9 @@ namespace Orts.Viewer3D.RollingStock
                     else
                     {
                         destX = (int)(xratio * Control.PositionX) +(int)(xratio * (Gauge.Direction == 0 && ypos > zeropos ? (ypos - zeropos) * Math.Sin(DrawRotation) : 0));
-                        if (Gauge.Direction != 1 && !IsFire)
+                        if (Gauge.Direction != 1 && Gauge.ScalePoints != null) // column grows from bottom
+                            destY = (int)(yratio * (Control.PositionY + Gauge.Height - (zeropos > ypos ? zeropos : ypos)));
+                        else if (Gauge.Direction != 1 && !IsFire)
                             destY = (int)(yratio * (Control.PositionY + zeropos)) + (ypos > zeropos ? (int)(yratio * (zeropos - ypos)) : 0);
                         else
                             destY = (int)(yratio * (Control.PositionY + (zeropos < ypos ? zeropos : ypos)));
