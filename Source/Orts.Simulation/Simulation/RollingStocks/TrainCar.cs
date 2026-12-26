@@ -689,6 +689,7 @@ namespace Orts.Simulation.RollingStocks
         public SmoothedData CouplerForceUSmoothed = new SmoothedData(1.0f);
         public float PreviousCouplerSlackM;
         public float SmoothedCouplerForceUN;
+        public float PreviousSmoothedCouplerForceUN;
         public bool CouplerExceedBreakLimit; //true when coupler force is higher then Break limit (set by 2nd parameter in Break statement)
         public bool CouplerOverloaded; //true when coupler force is higher then Proof limit, thus overloaded, but not necessarily broken (set by 1nd parameter in Break statement)
         public bool BrakesStuck; //true when brakes stuck
@@ -809,6 +810,13 @@ namespace Orts.Simulation.RollingStocks
 
         public virtual void Initialize()
         {
+            // Check to see whether car has Advanced Coupler or not
+            if (IsAdvancedCoupler)
+            {
+                Train.UseLongitudinalCouplerForces = true;
+                Trace.WriteLine($"Train {Train.Number} has advanced coupler on car {CarID}, using longitudinal coupler forces");
+            }
+
             BrakeSystem.Initialize();
             CurveSpeedDependent = Simulator.Settings.CurveSpeedDependent;
 
@@ -2524,6 +2532,39 @@ public string GetCurveDirection()
             // TODO
         }
 
+        /// <summary>
+        /// Calculate the unloading force of a coupler based upon the current coupler force and the unloading factor. This is used to determine the amount of force 
+        /// that will be applied to the coupler when it is unloaded.
+        /// </summary>
+        /// <param name="couplerforce"></param>
+        /// <param name="unloadingfactor"></param>
+        /// <param name="unloadingforce"></param>
+        /// <returns></returns>
+        public float GetCouplerUnloadingForceCalculation(float couplerforce, float unloadingfactor, float zone2slackm, float zone1slackm, float stiffnessatzone2, out float unloadingforce)
+        {
+            unloadingforce = 0.0f;
+            float slackdiff = zone2slackm - zone1slackm;
+            float slopestiffness = stiffnessatzone2 / slackdiff; // Calculate gradient of line, assumes zone 2 force starts at zero
+            float ComputedZone2SlackM = (Math.Abs(couplerforce) / slopestiffness); // Current slack distance in this zone of coupler only
+
+            // Calculate unloading force based upon above computed coupler slack
+            float slopeunloadingstiffness = (stiffnessatzone2 * unloadingfactor) / slackdiff; // Calculate gradient of unloading line, assumes zone 2 force starts at zero
+
+            unloadingforce = ComputedZone2SlackM * slopeunloadingstiffness;
+
+            return unloadingforce;
+        }
+
+
+        public float GetCouplerSlackCalculation(float couplerforce, float slack2m, float slack1m, float stiffnessatzone2, float stiffnessatzone1, out float couplerslackm)
+        {
+            float slackdiff = slack2m - slack1m;
+            float slopestiffness = (stiffnessatzone2 - stiffnessatzone1) / slackdiff; // Calculate gradient of line, assumes zone force starts at zero
+            couplerslackm = (Math.Abs(couplerforce) / slopestiffness) + slack1m; // Current slack distance in this zone of coupler only
+
+            return couplerslackm;
+        }
+
         public virtual float GetCouplerZeroLengthM()
         {
             return 0;
@@ -2584,6 +2625,26 @@ public string GetCurveDirection()
         public virtual float GetCouplerTensionStiffness2N()
         {
             return 2e7f;
+        }
+
+        public virtual float GetTensionPreloadForceN()
+        {
+            return 70e3f; 
+        }
+
+        public virtual float GetCompressionPreloadForceN()
+        {
+            return 70e3f; 
+        }
+
+        public virtual float GetTensionUnloadingForceFactor()
+        {
+            return 0.75f;
+        }
+
+        public virtual float GetCompressionUnloadingForceFactor()
+        {
+            return 0.8f;
         }
 
         public virtual float GetCouplerCompressionStiffness1N()

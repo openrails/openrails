@@ -120,6 +120,8 @@ namespace Orts.Simulation.Physics
         public float SlipperySpotDistanceM;              // distance to extra slippery part of track
         public float SlipperySpotLengthM;
 
+        public bool UseLongitudinalCouplerForces = false; // Use longitudinal coupler forces for train movement calculations
+
         public float WagonCoefficientFriction = 0.35f; // Initialise coefficient of Friction for wagons - 0.35 for dry rails, 0.1 - 0.25 for wet rails
         public float LocomotiveCoefficientFriction = 0.35f; // Initialise coefficient of Friction for locomotives - 0.5 for dry rails, 0.1 - 0.25 for wet rails
 
@@ -4713,94 +4715,254 @@ namespace Orts.Simulation.Physics
 
         //================================================================================================//
         /// <summary>
-        /// Distance is the signed distance the cars are moving.
+        /// Updates the track-derived world position of each car, traversing the consist from
+        /// front to rear.
         /// </summary>
-        /// <param name="distance"></param>
-
+        /// <remarks>
+        /// FrontTDBTraveller is the placement anchor. If it has not yet been initialized, it
+        /// is seeded from RearTDBTraveller by moving forward by the calculated consist length.
+        /// It is then advanced using the first car's displacement for this update.
+        ///
+        /// A scratch traveller is reversed from the front anchor and advanced through each car
+        /// and the coupler gap behind it. Each car's world pose and related track-dependent
+        /// state are updated during this traversal. The final scratch position is copied to
+        /// RearTDBTraveller, with its direction restored, so the canonical rear endpoint remains
+        /// consistent with the placed consist.
+        ///
+        /// RearTDBTraveller and FrontTDBTraveller are both used by train-position and route
+        /// processing. Keep the rear endpoint aligned with the final car position, and keep the
+        /// front anchor aligned with Cars[0]. The distance parameter is still used for car
+        /// positioning side effects and travelled-distance accumulation; it is not the distance
+        /// used to advance FrontTDBTraveller.
+        ///
+        /// Cars[0] is assumed to be the geometric front of the consist. This need not be the
+        /// player-controlled lead locomotive.
+        /// </remarks>
+        /// <param name="elapsedTime">Elapsed time for this position update, in seconds.</param>
+        /// <param name="distance">Train displacement supplied by the caller; used by car-position
+        /// side effects and travelled-distance accumulation.</param>
+        // 
+        //  ************* Broader effects may need to be keep in mind:  *****************
+        // •	UpdateTrainPosition reads both travellers to set the train’s front and rear track-circuit positions. A bad rear endpoint can therefore affect route tracking and occupancy—not just the appearance of the last car.
+        // •	Length includes car lengths and current coupler gaps. Changes in coupler slack affect the calculated rear position when the front is anchored.
+        // •	The front anchor now advances from Cars[0].SpeedMpS, while the existing distance parameter is still used elsewhere in the method. That distinction is intentional in this implementation,
+        // but should be documented and tested during acceleration, braking, reverse movement, and coupler slack changes.
+        // •	Train reversal, restore/initialization, and consists where Cars[0] is not the lead locomotive deserve explicit tests, since they affect traveller direction or which car supplies the anchor displacement.
+        //
+        //
         public void CalculatePositionOfCars(float elapsedTime, float distance)
         {
-            if (float.IsNaN(distance)) distance = 0;//sanity check
-
-            RearTDBTraveller.Move(distance);
-
-            // TODO : check if train moved back into previous section
-
-            CalculatorTraveller = CalculatorTraveller ?? new Traveller(RearTDBTraveller);
-            var traveller = CalculatorTraveller;
-            traveller.Copy(RearTDBTraveller);
-            // The traveller location represents the back of the train.
-            var length = 0f;
-
-            // process the cars last to first
-            for (var i = Cars.Count - 1; i >= 0; --i)
+            if (UseLongitudinalCouplerForces)
             {
-                var car = Cars[i];
-                if (i < Cars.Count - 1)
+
+                if (float.IsNaN(distance))
+                    distance = 0; // sanity check
+
+                // Calculate the consist length. Cars are listed front to back; each car's
+                // coupler data describes the gap between it and the car behind it.
+                var trainLength = 0f;
+                for (var i = 0; i < Cars.Count; i++)
                 {
-                    traveller.Move(car.CouplerSlackM + car.GetCouplerZeroLengthM());
-                    length += car.CouplerSlackM + car.GetCouplerZeroLengthM();
+                    var car = Cars[i];
+                    trainLength += car.CarLengthM;
+                    if (i < Cars.Count - 1)
+                        trainLength += car.CouplerSlackM + car.GetCouplerZeroLengthM();
                 }
-                if (car.WheelAxlesLoaded)
+
+                // Seed the front reference if this is the first position calculation.
+                // The rear traveller is the persisted/initial reference; move from it to
+                // the front, then advance the front by this update's signed distance.
+                if (FrontTDBTraveller == null)
                 {
-                    car.ComputePosition(traveller, true, elapsedTime, distance, SpeedMpS);
+                    FrontTDBTraveller = new Traveller(RearTDBTraveller);
+                    FrontTDBTraveller.Move(trainLength);
                 }
-                else
+                var frontDistance = Cars.Count > 0 ? Cars[0].SpeedMpS * elapsedTime : distance;
+
+                if (float.IsNaN(frontDistance))
+                    frontDistance = 0;
+
+                FrontTDBTraveller.Move(frontDistance);
+
+                // Traverse toward the rear. Reverse the scratch traveller's direction so
+                // positive moves go from the front car toward the last car.
+                CalculatorTraveller = CalculatorTraveller ?? new Traveller(FrontTDBTraveller);
+                CalculatorTraveller.Copy(FrontTDBTraveller);
+                CalculatorTraveller.ReverseDirection();
+                var traveller = CalculatorTraveller;
+
+                var length = 0f;
+
+                for (var i = 0; i < Cars.Count; i++)
                 {
-                    // traveller is positioned at the back of the car
-                    // advance to the first bogie 
-                    traveller.Move((car.CarLengthM - car.CarBogieCentreLengthM) / 2.0f);
-                    Vector3 rearLoc = traveller.CalcElevationPositionOffset(0.0f, Simulator.UseSuperElevation, out float rearRoll);
-                    rearLoc += traveller.Location;
+                    var car = Cars[i];
 
-                    var tileX = traveller.TileX;
-                    var tileZ = traveller.TileZ;
-
-                    // Update car's curve radius and superelevation based on bogie position and move traveller to front bogie
-                    // Outputs rotation angle for superelevation, used below
-                    car.UpdateCurvePhys(traveller, new[] { 0, car.CarBogieCentreLengthM });
-                    Vector3 frontLoc = traveller.CalcElevationPositionOffset(0.0f, Simulator.UseSuperElevation, out float frontRoll);
-                    frontLoc += traveller.Location;
-
-                    float roll = (rearRoll + frontRoll) / 2.0f;
-
-                    // Normalize across tile boundaries
-                    rearLoc.X += 2048 * (tileX - traveller.TileX);
-                    rearLoc.Z += 2048 * (tileZ - traveller.TileZ);
-
-                    car.WorldPosition.XNAMatrix = Matrix.Identity;
-                    if (car.Flipped)
+                    if (car.WheelAxlesLoaded)
                     {
-                        //  Rotate matrix 180' around Y axis.
-                        car.WorldPosition.XNAMatrix.M11 = -1;
-                        car.WorldPosition.XNAMatrix.M33 = -1;
+                        car.ComputePosition(traveller, false, elapsedTime, distance, SpeedMpS);
+                    }
+                    else
+                    {
+                        // The traveller starts at the front of the car. Move to the front
+                        // bogie, then across the bogie centres to the rear bogie.
+                        var bogieOffset = (car.CarLengthM - car.CarBogieCentreLengthM) / 2.0f;
+                        traveller.Move(bogieOffset);
+
+                        Vector3 frontLoc = traveller.CalcElevationPositionOffset(
+                            0.0f, Simulator.UseSuperElevation, out float frontRoll);
+                        frontLoc += traveller.Location;
+
+                        var frontTileX = traveller.TileX;
+                        var frontTileZ = traveller.TileZ;
+
+                        car.UpdateCurvePhys(traveller, new[] { 0, car.CarBogieCentreLengthM });
+
+                        Vector3 rearLoc = traveller.CalcElevationPositionOffset(
+                            0.0f, Simulator.UseSuperElevation, out float rearRoll);
+                        rearLoc += traveller.Location;
+
+                        var roll = (frontRoll + rearRoll) / 2.0f;
+
+                        // Normalize the rear bogie location into the front bogie's tile.
+                        rearLoc.X += 2048 * (frontTileX - traveller.TileX);
+                        rearLoc.Z += 2048 * (frontTileZ - traveller.TileZ);
+
+                        car.WorldPosition.XNAMatrix = Matrix.Identity;
+                        if (car.Flipped)
+                        {
+                            // Rotate matrix 180' around Y axis.
+                            car.WorldPosition.XNAMatrix.M11 = -1;
+                            car.WorldPosition.XNAMatrix.M33 = -1;
+                        }
+
+                        car.WorldPosition.XNAMatrix *= Simulator.XNAMatrixFromMSTSCoordinates(
+                            frontLoc.X, frontLoc.Y, frontLoc.Z,
+                            rearLoc.X, rearLoc.Y, rearLoc.Z);
+
+                        car.UpdateGravity();
+
+                        if (roll != 0)
+                            car.WorldPosition.XNAMatrix =
+                                Matrix.CreateRotationZ((car.Flipped ? -1.0f : 1.0f) * roll) *
+                                car.WorldPosition.XNAMatrix;
+
+                        car.WorldPosition.TileX = frontTileX;
+                        car.WorldPosition.TileZ = frontTileZ;
+
+                        // Finish traversing the car to its rear end.
+                        traveller.Move(bogieOffset);
+
+                        car.UpdateVibration(traveller, elapsedTime, distance);
                     }
 
-                    // Position car based on position of the front and rear of the car
-                    car.WorldPosition.XNAMatrix *= Simulator.XNAMatrixFromMSTSCoordinates(frontLoc.X, frontLoc.Y, frontLoc.Z, rearLoc.X, rearLoc.Y, rearLoc.Z);
+                    length += car.CarLengthM;
+                    car.UpdateFreightAnimationDiscretePositions();
 
-                    // Update gravity force when position is updated, but before any secondary motion is added
-                    car.UpdateGravity();
-
-                    // Apply superelevation to car
-                    if (roll != 0)
-                        car.WorldPosition.XNAMatrix = Matrix.CreateRotationZ((car.Flipped ? -1.0f : 1.0f) * roll) * car.WorldPosition.XNAMatrix;
-
-                    car.WorldPosition.TileX = traveller.TileX;
-                    car.WorldPosition.TileZ = traveller.TileZ;
-
-                    traveller.Move((car.CarLengthM - car.CarBogieCentreLengthM) / 2.0f);  // Move to the front of the car 
-
-                    car.UpdateVibration(traveller, elapsedTime, distance);
+                    // Move across the gap to the next car. The gap belongs to this car,
+                    // which is ahead of the next car in the consist.
+                    if (i < Cars.Count - 1)
+                    {
+                        var couplerGap = car.CouplerSlackM + car.GetCouplerZeroLengthM();
+                        traveller.Move(couplerGap);
+                        length += couplerGap;
+                    }
                 }
-                length += car.CarLengthM;
-                // update position of container in discrete freight animations
-                car.UpdateFreightAnimationDiscretePositions();
-            }
 
-            (FrontTDBTraveller, CalculatorTraveller) = (CalculatorTraveller, FrontTDBTraveller);
-            Length = length;
-            travelled += distance;
-        } // CalculatePositionOfCars
+                // The traversal traveller points toward the rear. Copy its location to the
+                // canonical rear traveller, restoring the canonical front-to-rear direction.
+                RearTDBTraveller.Copy(traveller);
+                RearTDBTraveller.ReverseDirection();
+
+                Length = length;
+                travelled += distance;
+            }
+            else
+            {
+                // Legacy operation - all car positions determined by the rear traveller. The front traveller is not used.
+
+                if (float.IsNaN(distance)) distance = 0;//sanity check
+
+                RearTDBTraveller.Move(distance);
+
+                // TODO : check if train moved back into previous section
+
+                CalculatorTraveller = CalculatorTraveller ?? new Traveller(RearTDBTraveller);
+                var traveller = CalculatorTraveller;
+                traveller.Copy(RearTDBTraveller);
+                // The traveller location represents the back of the train.
+                var length = 0f;
+
+                // process the cars last to first
+                for (var i = Cars.Count - 1; i >= 0; --i)
+                {
+                    var car = Cars[i];
+                    if (i < Cars.Count - 1)
+                    {
+                        traveller.Move(car.CouplerSlackM + car.GetCouplerZeroLengthM());
+                        length += car.CouplerSlackM + car.GetCouplerZeroLengthM();
+                    }
+                    if (car.WheelAxlesLoaded)
+                    {
+                        car.ComputePosition(traveller, true, elapsedTime, distance, SpeedMpS);
+                    }
+                    else
+                    {
+                        // traveller is positioned at the back of the car
+                        // advance to the first bogie 
+                        traveller.Move((car.CarLengthM - car.CarBogieCentreLengthM) / 2.0f);
+                        Vector3 rearLoc = traveller.CalcElevationPositionOffset(0.0f, Simulator.UseSuperElevation, out float rearRoll);
+                        rearLoc += traveller.Location;
+
+                        var tileX = traveller.TileX;
+                        var tileZ = traveller.TileZ;
+
+                        // Update car's curve radius and superelevation based on bogie position and move traveller to front bogie
+                        // Outputs rotation angle for superelevation, used below
+                        car.UpdateCurvePhys(traveller, new[] { 0, car.CarBogieCentreLengthM });
+                        Vector3 frontLoc = traveller.CalcElevationPositionOffset(0.0f, Simulator.UseSuperElevation, out float frontRoll);
+                        frontLoc += traveller.Location;
+
+                        float roll = (rearRoll + frontRoll) / 2.0f;
+
+                        // Normalize across tile boundaries
+                        rearLoc.X += 2048 * (tileX - traveller.TileX);
+                        rearLoc.Z += 2048 * (tileZ - traveller.TileZ);
+
+                        car.WorldPosition.XNAMatrix = Matrix.Identity;
+                        if (car.Flipped)
+                        {
+                            //  Rotate matrix 180' around Y axis.
+                            car.WorldPosition.XNAMatrix.M11 = -1;
+                            car.WorldPosition.XNAMatrix.M33 = -1;
+                        }
+
+                        // Position car based on position of the front and rear of the car
+                        car.WorldPosition.XNAMatrix *= Simulator.XNAMatrixFromMSTSCoordinates(frontLoc.X, frontLoc.Y, frontLoc.Z, rearLoc.X, rearLoc.Y, rearLoc.Z);
+
+                        // Update gravity force when position is updated, but before any secondary motion is added
+                        car.UpdateGravity();
+
+                        // Apply superelevation to car
+                        if (roll != 0)
+                            car.WorldPosition.XNAMatrix = Matrix.CreateRotationZ((car.Flipped ? -1.0f : 1.0f) * roll) * car.WorldPosition.XNAMatrix;
+
+                        car.WorldPosition.TileX = traveller.TileX;
+                        car.WorldPosition.TileZ = traveller.TileZ;
+
+                        traveller.Move((car.CarLengthM - car.CarBogieCentreLengthM) / 2.0f);  // Move to the front of the car 
+
+                        car.UpdateVibration(traveller, elapsedTime, distance);
+                    }
+                    length += car.CarLengthM;
+                    // update position of container in discrete freight animations
+                    car.UpdateFreightAnimationDiscretePositions();
+                }
+
+                (FrontTDBTraveller, CalculatorTraveller) = (CalculatorTraveller, FrontTDBTraveller);
+                Length = length;
+                travelled += distance;
+            }
+        }
 
         //================================================================================================//
         /// <summary>
@@ -5254,9 +5416,10 @@ namespace Orts.Simulation.Physics
         /// forces are taking the full weight of the following car. The breaking capacity of the coupler could be considered zone 3
         /// 
         /// Advanced - has three extension zones, and the breaking zone - #1 where the coupler faces have not come into contact, and hence 
-        /// CouplerForceU is zero, #2 where the spring is taking the load, and car is able to oscilate in the train as it moves backwards and 
-        /// forwards due to the action of the spring, #3 - where the coupler is fully extended against the friction brake, and the full force of the 
-        /// following wagons will be applied to the coupler.
+        /// CouplerForceU is zero (ie tension slack < MaxZ1TensionM or compression slack < MaxZ1CompressionM), #2 where the spring is taking the load, 
+        /// and car is able to oscillate in the train as it moves backwards and forwards due to the action of the spring, ( tension slack > MaxZ2TensionM 
+        /// and < MaxZ3TensionM, or compression slack > MaxZ2CompressionM and < MaxZ3CompressionM ) - where the coupler is fully extended against the friction 
+        /// brake, and the full force of the following wagons will be applied to the coupler (tension slack > MaxZ3TensionM or compression slack > MaxZ3CompressionM).
         /// 
         /// Coupler Force (CouplerForceU) : Fwd = -ve, Rev = +ve,  Total Force (TotalForceN): Fwd = -ve, Rev = +ve
         /// 
@@ -5325,8 +5488,6 @@ namespace Orts.Simulation.Physics
                 SolveCouplerForceEquations();
             while (FixCouplerForceEquations());
 
-           
-
             for (int i = 0; i < Cars.Count - 1; i++)
             {
                 // Calculate total forces on cars
@@ -5349,20 +5510,22 @@ namespace Orts.Simulation.Physics
                 if (MaximumCouplerForceN < Math.Abs(car.CouplerForceU))
                     MaximumCouplerForceN = Math.Abs(car.CouplerForceU);
 
-                // Update coupler slack which acts as the  upper limit in slack calculations
+                // Update coupler slack which acts as the upper limit in slack calculations
                 // For the advanced coupler the slack limit is "dynamic", and depends upon the force applied to the coupler, and hence how far it will extend. 
                 // This gives the effect that coupler extension will decrease down the train as the coupler force decreases. CouplerForce has a small smoothing 
                 // effect to redcuce jerk, especially when starting.
 
-                // As a coupler is defined in terms of force for one car only, then force/slack calculations need to be done with half the slack (IndividualCouplerSlackM) for calculation puposes.
-                // The calculated slack will then be doubled to compensate.
+                // As a coupler is defined in terms of force for one car only, then force/slack calculations need to be done with half the slack (IndividualCouplerSlackM)
+                // for calculation puposes. The calculated slack will then be doubled to compensate.
 
-                // The location of each car in the train is referenced from the last car in the train. Hence when starting a jerking motion can be present if the last car is still stationary
-                // and the coupler slack increases and decreases along the train. This section of the code attempts to reduce this jerking motion by holding the coupler extension (slack) distance
-                // to a "fixed" value until the last car has commenced moving. This is consistent with real life as the coupler would be extended as each car starts moving. 
-                // A damping factor is also used to reduce any large variations during train start. CouplerForce is also smoothed slightly to also reduce any jerkiness
+                // The location of each car in the train is referenced from the last car in the train. Hence when starting a jerking motion can be present if the last car
+                // is still stationary and the coupler slack increases and decreases along the train. This section of the code attempts to reduce this jerking motion by
+                // holding the coupler extension (slack) distance to a "fixed" value until the last car has commenced moving. This is consistent with real life as the
+                // coupler would be extended as each car starts moving. A damping factor is also used to reduce any large variations during train start. CouplerForce is
+                // also smoothed slightly to also reduce any jerkiness
 
-                if (car.IsPlayerTrain && !Simulator.Settings.SimpleControlPhysics && car.IsAdvancedCoupler) // "Advanced coupler" - operates in three extension zones
+                if (car.IsPlayerTrain && !Simulator.Settings.SimpleControlPhysics && car.IsAdvancedCoupler) // "Advanced coupler" -
+                // operates in three extension zones - mimics automatic coupler with spring and friction brake. Coupler faces not in contact, so set coupler forces to zero
                 {
 
                     // Note different slack lengths can be used depending upon whether the coupler is in tension or compression
@@ -5407,7 +5570,6 @@ namespace Orts.Simulation.Physics
                     {
                         if (!IsRigidCoupler)
                         {
-
                             if (IndividualCouplerSlackM < 0 && FirstCar.SpeedMpS > 0 && LastCar.SpeedMpS >= LastCarZeroSpeedMpS && LastCar.SpeedMpS < LastCarTensionMoveSpeedMpS && LeadLocomotive.Direction == Direction.Forward)
                             {
                                 // Whilst train is starting in forward direction, don't allow negative coupler slack.
@@ -5423,7 +5585,7 @@ namespace Orts.Simulation.Physics
                             {
                                 if (IndividualCouplerSlackM > 0)
                                 {
-                                    // Train is starting to move reverse, don't allow positive coupler slack - should either be negative or zero
+                                    // Train is starting to move in reverse, don't allow positive coupler slack - should either be negative or zero
                                     car.CouplerSlackM = car.PreviousCouplerSlackM;
                                     car.CouplerSlackM = MathHelper.Clamp(car.CouplerSlackM, car.CouplerSlackM, 0);
                                     car.AdvancedCouplerDynamicCompressionSlackLimitM = car.CouplerSlackM;
@@ -5436,23 +5598,45 @@ namespace Orts.Simulation.Physics
                             }
 
                             else if (IndividualCouplerSlackM > MaxZ1TensionM && IndividualCouplerSlackM <= MaxZ3TensionM)
+                            // If coupler slack is in Zone 2 or 3 then calculate the coupler slack based upon the force on the coupler
                             {
                                 // A linear curve is assumed for coupler stiffness - this curve is then used to calculate the amount of slack that the coupler should have. 
                                 //These values are set to "lock" the coupler at this maximum slack length
 
                                 if (Math.Abs(car.SmoothedCouplerForceUN) < car.GetCouplerTensionStiffness1N())
+                                // Zone 2 Tension Operation - coupler is in tension, but not fully extended against the friction brake.
                                 {
-                                    // Calculate coupler slack based upon force on coupler
-                                    float SlackDiff = MaxZ2TensionM - MaxZ1TensionM;
-                                    float GradStiffness = car.GetCouplerTensionStiffness1N() / (SlackDiff); // Calculate gradient of line
-                                    float ComputedZone2SlackM = (Math.Abs(car.SmoothedCouplerForceUN) / GradStiffness) + MaxZ1TensionM; // Current slack distance in this zone of coupler
+                                    // Calculate coupler slack based upon force on current coupler force
+                                    float ComputedZone2SlackM = car.GetCouplerSlackCalculation(Math.Abs(car.SmoothedCouplerForceUN), MaxZ2TensionM, MaxZ1TensionM, car.GetCouplerTensionStiffness1N(), 0, out _);
+
+                                    // If Zone 2 force is less than the preload force, then set coupler slack to the maximum Zone 1 slack distance, as coupler is not fully extended yet.
+                                    if (Math.Abs(car.SmoothedCouplerForceUN) < car.GetTensionPreloadForceN())
+                                    {
+                                        ComputedZone2SlackM = MaxZ1TensionM;
+                                    }
+
+                                    // If coupler force is above the hysteresis force, but less then the previous force then hold the coupler slack to the previous value
+                                    // , as the coupler is not fully extended yet.
+                                    float UnloadingForceN = car.GetCouplerUnloadingForceCalculation(car.PreviousSmoothedCouplerForceUN, car.GetTensionUnloadingForceFactor(), MaxZ2TensionM, MaxZ1TensionM, car.GetCouplerTensionStiffness1N(), out _);
+
+                                    if (Math.Abs(car.SmoothedCouplerForceUN) > (UnloadingForceN) && Math.Abs(car.SmoothedCouplerForceUN) < Math.Abs(car.PreviousSmoothedCouplerForceUN) && Math.Abs(car.SmoothedCouplerForceUN) > 0 )
+                                    {
+                                        ComputedZone2SlackM = Math.Abs(car.PreviousCouplerSlackM) / AdvancedCouplerDuplicationFactor;
+                                    }
+                                    else if (Math.Abs(car.SmoothedCouplerForceUN) < (UnloadingForceN * Math.Abs(car.PreviousSmoothedCouplerForceUN)) && Math.Abs(car.SmoothedCouplerForceUN) > 0)
+                                    // If coupler force is less then unloading curve then calculate new slack
+                                    {
+                                        float ComputedZone2SlackUnloadM = car.GetCouplerSlackCalculation(Math.Abs(car.SmoothedCouplerForceUN), MaxZ2TensionM, MaxZ1TensionM, car.GetCouplerTensionStiffness1N() * car.GetTensionUnloadingForceFactor(), 0, out _);
+
+                                        ComputedZone2SlackM = ComputedZone2SlackUnloadM;
+                                    }
 
                                     if (LastCar.SpeedMpS >= LastCarZeroSpeedMpS && LastCar.SpeedMpS < LastCarTensionMoveSpeedMpS)
                                     {
                                         // Whilst train is starting
                                         if (ComputedZone2SlackM < (Math.Abs(car.PreviousCouplerSlackM) / AdvancedCouplerDuplicationFactor))
                                         {
-                                            // Train is starting, don't allow coupler slack to decrease untill complete train is moving
+                                            // Train is starting, don't allow coupler slack to decrease until complete train is moving
                                             car.CouplerSlackM = car.PreviousCouplerSlackM;
                                             car.AdvancedCouplerDynamicTensionSlackLimitM = car.CouplerSlackM;
                                         }
@@ -5482,6 +5666,7 @@ namespace Orts.Simulation.Physics
                                 {
                                     // A linear curve is assumed for coupler stiffness - this curve is then used to calculate the amount of slack that the coupler should have. 
                                     //These values are set to "lock" the coupler at this maximum slack length
+                                    // Zone 3 Tension Operation - coupler is in tension, and fully extended against the friction brake.
                                     float SlackDiff = MaxZ3TensionM - MaxZ2TensionM;
                                     float GradStiffness = (car.GetCouplerTensionStiffness2N() - car.GetCouplerTensionStiffness1N()) / (SlackDiff);
                                     float ComputedZone3SlackM = (Math.Abs(car.SmoothedCouplerForceUN) / GradStiffness) + MaxZ2TensionM;
@@ -5532,9 +5717,7 @@ namespace Orts.Simulation.Physics
                                 {
                                     // A linear curve is assumed for coupler stiffness - this curve is then used to calculate the amount of slack that the coupler should have. 
                                     //These values are set to "lock" the coupler at this maximum slack length
-                                    float SlackDiff = MaxZ3TensionM - MaxZ2TensionM;
-                                    float GradStiffness = (car.GetCouplerTensionStiffness2N() - car.GetCouplerTensionStiffness1N()) / (SlackDiff);
-                                    float ComputedZone4SlackM = (Math.Abs(car.SmoothedCouplerForceUN) / GradStiffness) + MaxZ2TensionM;
+                                    float ComputedZone4SlackM = car.GetCouplerSlackCalculation(Math.Abs(car.SmoothedCouplerForceUN), MaxZ3TensionM, MaxZ2TensionM, car.GetCouplerTensionStiffness2N(), car.GetCouplerTensionStiffness1N(), out _);
 
                                     if (ComputedZone4SlackM < MaxZ3TensionM && ComputedZone4SlackM > car.PreviousCouplerSlackM / AdvancedCouplerDuplicationFactor)
                                     {
@@ -5558,7 +5741,7 @@ namespace Orts.Simulation.Physics
                             }
                         }
                     }
-
+                    // Couper Force is zero, but coupler slack is greater then the Z1 limit - this is a special case when the train is starting to move and the coupler slack is greater then the Z1 limit, but no coupler force is generated.
                     else if (car.SmoothedCouplerForceUN == 0) // In this instance the coupler slack must be greater then the Z1 limit, as no coupler force is generated, and train will not move.
                     {
                         if (car.SpeedMpS == 0)
@@ -5614,14 +5797,35 @@ namespace Orts.Simulation.Physics
                             }
                             else if (MaxZ3CompressionM < IndividualCouplerSlackM && IndividualCouplerSlackM <= MaxZ1CompressionM)
                             {
+                                // Zone 2 compression operation - coupler is in compression, but not fully extended against the friction brake.
                                 // A linear curve is assumed for coupler stiffness - this curve is then used to calculate the amount of slack that the coupler should have. 
                                 //These values are set to "lock" the coupler at this maximum slack length
 
                                 if (Math.Abs(car.SmoothedCouplerForceUN) < car.GetCouplerCompressionStiffness1N())
                                 {
-                                    float SlackDiff = Math.Abs(MaxZ2CompressionM - MaxZ1CompressionM);
-                                    float GradStiffness = car.GetCouplerCompressionStiffness1N() / (SlackDiff); // Calculate gradient of line
-                                    float ComputedZone2SlackM = (Math.Abs(car.SmoothedCouplerForceUN) / GradStiffness) + Math.Abs(MaxZ1CompressionM); // Current slack distance in this zone of coupler
+
+                                    // Calculate current coupler slack based upon force on current coupler force
+                                    float ComputedZone2SlackM = car.GetCouplerSlackCalculation(Math.Abs(car.SmoothedCouplerForceUN), MaxZ2CompressionM, MaxZ1CompressionM, car.GetCouplerCompressionStiffness1N(), 0, out _);
+
+                                    // Set preload force is applied to the coupler, so if Zone 2 force is less than the preload force, then set coupler slack to the maximum Zone 1 slack distance, as coupler is not fully extended yet.
+                                    if (Math.Abs(car.SmoothedCouplerForceUN) > car.GetCompressionPreloadForceN())
+                                    {
+                                        ComputedZone2SlackM = Math.Abs(MaxZ1CompressionM);
+                                    }
+
+                                    // If coupler force is above the hysteresis force, but less then the previous force then hold the coupler slack to the previous value
+                                    // , as the coupler is not fully extended yet.
+                                    if (Math.Abs(car.SmoothedCouplerForceUN) > (car.GetCompressionUnloadingForceFactor() * Math.Abs(car.PreviousSmoothedCouplerForceUN)) && Math.Abs(car.SmoothedCouplerForceUN) < Math.Abs(car.PreviousSmoothedCouplerForceUN) && Math.Abs(car.SmoothedCouplerForceUN) > 0)
+                                    {
+                                        ComputedZone2SlackM = Math.Abs(car.PreviousCouplerSlackM) / AdvancedCouplerDuplicationFactor;
+                                    }
+                                    else if (Math.Abs(car.SmoothedCouplerForceUN) < (car.GetCompressionUnloadingForceFactor() * Math.Abs(car.PreviousSmoothedCouplerForceUN)) && Math.Abs(car.SmoothedCouplerForceUN) > 0)
+                                        // If coupler force is less then unloading curve then calculate new slack
+                                    {
+                                        float ComputedZone2SlackUnloadM = car.GetCouplerSlackCalculation(Math.Abs(car.SmoothedCouplerForceUN), MaxZ2CompressionM, MaxZ1CompressionM, car.GetCouplerCompressionStiffness1N() * car.GetCompressionUnloadingForceFactor(), 0, out _);
+
+                                        ComputedZone2SlackM = ComputedZone2SlackUnloadM;
+                                    }
 
                                     if (LastCar.SpeedMpS > LastCarCompressionMoveSpeedMpS && LastCar.SpeedMpS <= LastCarZeroSpeedMpS)
                                     {
@@ -5657,9 +5861,7 @@ namespace Orts.Simulation.Physics
                                 {
                                     // A linear curve is assumed for coupler stiffness - this curve is then used to calculate the amount of slack that the coupler should have. 
                                     //These values are set to "lock" the coupler at this maximum slack length
-                                    float SlackDiff = Math.Abs(MaxZ3CompressionM - MaxZ2CompressionM);
-                                    float GradStiffness = (car.GetCouplerCompressionStiffness2N() - car.GetCouplerCompressionStiffness1N()) / (SlackDiff);
-                                    float ComputedZone3SlackM = (Math.Abs(car.SmoothedCouplerForceUN) / GradStiffness) + Math.Abs(MaxZ2CompressionM);
+                                    float ComputedZone3SlackM = car.GetCouplerSlackCalculation(Math.Abs(car.SmoothedCouplerForceUN), MaxZ3CompressionM, MaxZ2CompressionM, car.GetCouplerCompressionStiffness2N(), car.GetCouplerCompressionStiffness1N(), out _);
 
                                     if (LastCar.SpeedMpS > LastCarCompressionMoveSpeedMpS && LastCar.SpeedMpS <= LastCarZeroSpeedMpS)
                                     {
@@ -5731,8 +5933,12 @@ namespace Orts.Simulation.Physics
                             }
                         }
                     }
+
+                    car.PreviousSmoothedCouplerForceUN = car.SmoothedCouplerForceUN; // Save value for comparison next iteration. This is used to determine if the coupler force is increasing or decreasing, and therefore whether to increase or decrease the coupler slack.
                 }
-                else  // Update couplerslack2m which acts as an upper limit in slack calculations for the simple coupler
+                else  // Legacy simple coupler - operates in two extension zones only.
+                // This is the default coupler type for all non-player trains, and for player trains if "SimpleControlPhysics" is enabled.
+                // Update couplerslack2m which acts as an upper limit in slack calculations for the simple coupler
                 {
                     float maxs = car.GetMaximumSimpleCouplerSlack2M();
 
