@@ -4224,22 +4224,22 @@ namespace Orts.Simulation.RollingStocks
             return Coupler.Rigid ? 10 * Coupler.CompressionPreloadForceN : Coupler.CompressionPreloadForceN;
         }
 
-        public override float GetTensionHysteresis()
+        public override float GetTensionUnloadingForceFactor()
         {
             if (Coupler == null)
             {
-                return base.GetTensionHysteresis();
+                return base.GetTensionUnloadingForceFactor();
             }
-            return Coupler.Rigid ? 10 * Coupler.TensionHysteresis : Coupler.TensionHysteresis;
+            return Coupler.TensionUnloadingForceFactor;
         }
 
-        public override float GetCompressionHysteresis()
+        public override float GetCompressionUnloadingForceFactor()
         {
             if (Coupler == null)
             {
-                return base.GetCompressionHysteresis();
+                return base.GetCompressionUnloadingForceFactor();
             }
-            return Coupler.Rigid ? 10 * Coupler.CompressionHysteresis : Coupler.CompressionHysteresis;
+            return Coupler.CompressionUnloadingForceFactor;
         }
 
         public override float GetCouplerTensionSlackAM()
@@ -4387,7 +4387,6 @@ namespace Orts.Simulation.RollingStocks
             return Coupler.CompressionR0Y;
         }
 
-
         // TODO: This code appears to be being called by ReverseCars (in Trains.cs). 
         // Reverse cars moves the couplers along by one car, however this may be encountering a null coupler at end of train. 
         // Thus all coupler parameters need to be tested for null coupler and default values inserted (To be confirmed)
@@ -4419,7 +4418,7 @@ namespace Orts.Simulation.RollingStocks
             coupler.TensionStiffness1N = other.GetCouplerTensionStiffness1N();
             coupler.TensionStiffness2N = other.GetCouplerTensionStiffness2N();
             coupler.TensionPreloadForceN = other.GetTensionPreloadForceN();
-            coupler.TensionHysteresis = other.GetTensionHysteresis();
+            coupler.TensionUnloadingForceFactor = other.GetTensionUnloadingForceFactor();
 
             coupler.CompressionR0X = GetCouplerZeroLengthM();
             coupler.CompressionR0Y = other.GetCouplerCompressionR0Y();
@@ -4428,7 +4427,7 @@ namespace Orts.Simulation.RollingStocks
             coupler.CompressionStiffness1N = other.GetCouplerCompressionStiffness1N();
             coupler.CompressionStiffness2N = other.GetCouplerCompressionStiffness2N();
             coupler.CompressionPreloadForceN = other.GetCompressionPreloadForceN();
-            coupler.CompressionHysteresis = other.GetCompressionHysteresis();
+            coupler.CompressionUnloadingForceFactor = other.GetCompressionUnloadingForceFactor();
 
             if (Couplers.Count == 0)
                 Couplers.Add(coupler);
@@ -4666,15 +4665,17 @@ namespace Orts.Simulation.RollingStocks
         public float TensionR0X;
         public float TensionR0Y;
         public float TensionPreloadForceN; // 70kN is the default preload for MCB couplers, this is the force required to start moving the coupler pin in the coupler housing
-        public float TensionHysteresis = 0.75f; // 80% of the tension force is required to return the coupler to its original position, this is a typical value for MCB couplers
+        public float TensionUnloadingForceFactor = 0.75f; // 80% of the tension force is required to return the coupler to its original position, this is a typical value for MCB couplers
         public float CompressionR0X;
         public float CompressionR0Y;
         public float CompressionPreloadForceN; // 70kN is the default preload for MCB couplers, this is the force required to start moving the coupler pin in the coupler housing
-        public float CompressionHysteresis = 0.8f; // 80% of the compression force is required to return the coupler to its original position, this is a typical value for MCB couplers
+        public float CompressionUnloadingForceFactor = 0.8f; // 80% of the compression force is required to return the coupler to its original position, this is a typical value for MCB couplers
         public float CompressionStiffness1N;
         public float CompressionStiffness2N;
         public float CouplerCompressionSlackAM;
         public float CouplerCompressionSlackBM;
+
+
 
 
         public MSTSCoupling()
@@ -4770,11 +4771,11 @@ namespace Orts.Simulation.RollingStocks
             TensionPreloadForceN = a;
         }
 
-        public void SetTensionHysteresis(float a)
+        public void SetTensionUnloadingForceFactor(float a)
         {
             if (a < 0 || a > 1)
                 return;
-            TensionHysteresis = a;
+            TensionUnloadingForceFactor = a;
         }
 
         public void SetCompressionPreloadForce(float a)
@@ -4784,11 +4785,11 @@ namespace Orts.Simulation.RollingStocks
             CompressionPreloadForceN = a;
         }
 
-        public void SetCompressionHysteresis(float a)
+        public void SetCompressionUnloadingForceFactor(float a)
         {
             if (a < 0 || a > 1)
                 return;
-            CompressionHysteresis = a;
+            CompressionUnloadingForceFactor = a;
         }
 
         public void SetTensionSlack(float a, float b)
