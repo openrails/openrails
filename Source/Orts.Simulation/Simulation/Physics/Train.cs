@@ -113,7 +113,7 @@ namespace Orts.Simulation.Physics
         public float MaximumCouplerForceN;
         public int NPull;                                // Count of number of couplings being stretched (pulled)
         public int NPush;                                // Count of number of couplings being compressed (pushed)
-        public float AdvancedCouplerDuplicationFactor = 2.0f;
+       // public float AdvancedCouplerDuplicationFactor = 2.0f;
         public int LeadLocomotiveIndex = -1;
         public bool IsFreight;                           // has at least one freight car
         public int PassengerCarsNumber = 0;              // Number of passenger cars
@@ -5170,7 +5170,7 @@ namespace Orts.Simulation.Physics
 
                 if (car.IsPlayerTrain && !Simulator.Settings.SimpleControlPhysics && car.IsAdvancedCoupler) // "Advanced coupler" - operates in three extension zones
                 {
-                    float MaxZ1TensionM = car.GetMaximumCouplerTensionSlack1M() * AdvancedCouplerDuplicationFactor;
+                    float MaxZ1TensionM = car.GetMaximumCouplerTensionSlack1M();
                     // If coupler in Zone 1 tension, ie ( -ve CouplerForceU ) then set coupler forces to zero, as coupler faces not touching yet
 
                     if (car.CouplerSlackM < MaxZ1TensionM && car.CouplerSlackM >= 0)
@@ -5202,7 +5202,7 @@ namespace Orts.Simulation.Physics
 
                 if (car.IsPlayerTrain && !Simulator.Settings.SimpleControlPhysics && car.IsAdvancedCoupler) // "Advanced coupler" - operates in three extension zones
                 {
-                    float MaxZ1CompressionM = -car.GetMaximumCouplerCompressionSlack1M() * AdvancedCouplerDuplicationFactor;
+                    float MaxZ1CompressionM = -car.GetMaximumCouplerCompressionSlack1M();
 
                     if (car.CouplerSlackM > MaxZ1CompressionM && car.CouplerSlackM < 0) // In Zone 1 set coupler forces to zero
                     {
@@ -5438,6 +5438,14 @@ namespace Orts.Simulation.Physics
                     Cars[i].TotalForceN += Cars[i].FrictionForceN + Cars[i].BrakeForceN + Cars[i].CurveForceN + Cars[i].WindForceN + Cars[i].TunnelForceN;
             }
 
+
+
+            if (Cars.Count > 0)
+            {
+                // The last car has no following car, so it has no outgoing coupler force.
+                Cars[Cars.Count - 1].CouplerForceU = 0;
+            }
+
             if (Cars.Count < 2)
                 return;
 
@@ -5457,9 +5465,7 @@ namespace Orts.Simulation.Physics
                     float MaxZ1TensionM = car.GetMaximumCouplerTensionSlack1M();
                     float MaxZ1CompressionM = -car.GetMaximumCouplerCompressionSlack1M();
 
-                    float IndividualCouplerSlackM = car.CouplerSlackM / AdvancedCouplerDuplicationFactor;
-
-                    if (IndividualCouplerSlackM >= MaxZ1CompressionM && IndividualCouplerSlackM <= MaxZ1TensionM) // Zone 1 coupler faces not in contact - no force generated
+                    if (car.CouplerSlackM >= MaxZ1CompressionM && car.CouplerSlackM <= MaxZ1TensionM) // Zone 1 coupler faces not in contact - no force generated
                     {
                         car.CouplerForceB = 1;
                         car.CouplerForceA = car.CouplerForceC = car.CouplerForceR = 0;
@@ -5493,11 +5499,14 @@ namespace Orts.Simulation.Physics
                 // Calculate total forces on cars
                 TrainCar car = Cars[i];
 
+                /*  // To be removed - this section is not required as the coupler force equations are solved for all cars, and hence the last car will have a zero coupler force if there is no following car.
+
                 // Check to make sure that last car does not have any coulpler force on its coupler (no cars connected). When cars reversed, there is sometimes a "residual" coupler force.
                 if (i == Cars.Count-1 && Cars[i+1].CouplerForceU != 0)
                 {
                     Cars[i].CouplerForceU = 0;
                 }
+                */
 
                 car.CouplerForceUSmoothed.Update(elapsedTime, car.CouplerForceU);
                 car.SmoothedCouplerForceUN = car.CouplerForceUSmoothed.SmoothedValue;
@@ -5559,23 +5568,20 @@ namespace Orts.Simulation.Physics
                     }
 
                     // Default initialisation of limits
-                    car.AdvancedCouplerDynamicTensionSlackLimitM = MaxZ3TensionM * AdvancedCouplerDuplicationFactor;
-                    car.AdvancedCouplerDynamicCompressionSlackLimitM = MaxZ3CompressionM * AdvancedCouplerDuplicationFactor;
+                    car.AdvancedCouplerDynamicTensionSlackLimitM = MaxZ3TensionM;
+                    car.AdvancedCouplerDynamicCompressionSlackLimitM = MaxZ3CompressionM;
                     bool IsRigidCoupler = car.GetCouplerRigidIndication();
-
-                    // For calculation purposes use only have the individual coupler distance between each car for calculations.
-                    float IndividualCouplerSlackM = car.CouplerSlackM / AdvancedCouplerDuplicationFactor;
 
                     if (car.SmoothedCouplerForceUN < 0) // Tension
                     {
                         if (!IsRigidCoupler)
                         {
-                            if (IndividualCouplerSlackM < 0 && FirstCar.SpeedMpS > 0 && LastCar.SpeedMpS >= LastCarZeroSpeedMpS && LastCar.SpeedMpS < LastCarTensionMoveSpeedMpS && LeadLocomotive.Direction == Direction.Forward)
+                            if (car.CouplerSlackM < 0 && FirstCar.SpeedMpS > 0 && LastCar.SpeedMpS >= LastCarZeroSpeedMpS && LastCar.SpeedMpS < LastCarTensionMoveSpeedMpS && LeadLocomotive.Direction == Direction.Forward)
                             {
                                 // Whilst train is starting in forward direction, don't allow negative coupler slack.
 
                                 float TempDiff = car.PreviousCouplerSlackM * (1.0f - CouplerChangeDampingFactor);
-                                if (car.PreviousCouplerSlackM - TempDiff > IndividualCouplerSlackM)
+                                if (car.PreviousCouplerSlackM - TempDiff > car.CouplerSlackM)
                                 {
                                     car.CouplerSlackM = car.PreviousCouplerSlackM - TempDiff;
                                     car.AdvancedCouplerDynamicTensionSlackLimitM = car.CouplerSlackM;
@@ -5583,21 +5589,21 @@ namespace Orts.Simulation.Physics
                             }
                             else if (FirstCar.SpeedMpS < 0 && LastCar.SpeedMpS > LastCarCompressionMoveSpeedMpS && LastCar.SpeedMpS <= LastCarZeroSpeedMpS && LeadLocomotive.Direction == Direction.Reverse)
                             {
-                                if (IndividualCouplerSlackM > 0)
+                                if (car.CouplerSlackM > 0)
                                 {
                                     // Train is starting to move in reverse, don't allow positive coupler slack - should either be negative or zero
                                     car.CouplerSlackM = car.PreviousCouplerSlackM;
                                     car.CouplerSlackM = MathHelper.Clamp(car.CouplerSlackM, car.CouplerSlackM, 0);
                                     car.AdvancedCouplerDynamicCompressionSlackLimitM = car.CouplerSlackM;
                                 }
-                                else if (IndividualCouplerSlackM < MaxZ1CompressionM)
+                                else if (car.CouplerSlackM < MaxZ1CompressionM)
                                 {
-                                    car.CouplerSlackM = MaxZ1CompressionM * AdvancedCouplerDuplicationFactor;
+                                    car.CouplerSlackM = MaxZ1CompressionM;
                                     car.AdvancedCouplerDynamicCompressionSlackLimitM = car.CouplerSlackM;
                                 }
                             }
 
-                            else if (IndividualCouplerSlackM > MaxZ1TensionM && IndividualCouplerSlackM <= MaxZ3TensionM)
+                            else if (car.CouplerSlackM > MaxZ1TensionM && car.CouplerSlackM <= MaxZ3TensionM)
                             // If coupler slack is in Zone 2 or 3 then calculate the coupler slack based upon the force on the coupler
                             {
                                 // A linear curve is assumed for coupler stiffness - this curve is then used to calculate the amount of slack that the coupler should have. 
@@ -5621,7 +5627,7 @@ namespace Orts.Simulation.Physics
 
                                     if (Math.Abs(car.SmoothedCouplerForceUN) > (UnloadingForceN) && Math.Abs(car.SmoothedCouplerForceUN) < Math.Abs(car.PreviousSmoothedCouplerForceUN) && Math.Abs(car.SmoothedCouplerForceUN) > 0 )
                                     {
-                                        ComputedZone2SlackM = Math.Abs(car.PreviousCouplerSlackM) / AdvancedCouplerDuplicationFactor;
+                                        ComputedZone2SlackM = Math.Abs(car.PreviousCouplerSlackM);
                                     }
                                     else if (Math.Abs(car.SmoothedCouplerForceUN) < (UnloadingForceN * Math.Abs(car.PreviousSmoothedCouplerForceUN)) && Math.Abs(car.SmoothedCouplerForceUN) > 0)
                                     // If coupler force is less then unloading curve then calculate new slack
@@ -5634,21 +5640,21 @@ namespace Orts.Simulation.Physics
                                     if (LastCar.SpeedMpS >= LastCarZeroSpeedMpS && LastCar.SpeedMpS < LastCarTensionMoveSpeedMpS)
                                     {
                                         // Whilst train is starting
-                                        if (ComputedZone2SlackM < (Math.Abs(car.PreviousCouplerSlackM) / AdvancedCouplerDuplicationFactor))
+                                        if (ComputedZone2SlackM < (Math.Abs(car.PreviousCouplerSlackM)))
                                         {
                                             // Train is starting, don't allow coupler slack to decrease until complete train is moving
                                             car.CouplerSlackM = car.PreviousCouplerSlackM;
                                             car.AdvancedCouplerDynamicTensionSlackLimitM = car.CouplerSlackM;
                                         }
-                                        else if (ComputedZone2SlackM > Math.Abs(car.PreviousCouplerSlackM) / AdvancedCouplerDuplicationFactor)
+                                        else if (ComputedZone2SlackM > Math.Abs(car.PreviousCouplerSlackM))
                                         {
                                             // Allow coupler slack to slowly increase
                                             car.CouplerSlackM = car.PreviousCouplerSlackM * (1.0f / CouplerChangeDampingFactor);
-                                            car.CouplerSlackM = MathHelper.Clamp(car.CouplerSlackM, 0, MaxZ3TensionM * AdvancedCouplerDuplicationFactor);
+                                            car.CouplerSlackM = MathHelper.Clamp(car.CouplerSlackM, 0, MaxZ3TensionM);
                                             car.AdvancedCouplerDynamicTensionSlackLimitM = car.CouplerSlackM;
                                         }
                                     }
-                                    else if (ComputedZone2SlackM < (Math.Abs(car.PreviousCouplerSlackM) / AdvancedCouplerDuplicationFactor))
+                                    else if (ComputedZone2SlackM < (Math.Abs(car.PreviousCouplerSlackM)))
                                     {
                                         // Once train is moving then allow gradual reduction in coupler slack
                                         car.CouplerSlackM = car.PreviousCouplerSlackM * CouplerChangeDampingFactor;
@@ -5657,8 +5663,8 @@ namespace Orts.Simulation.Physics
                                     else
                                     {
                                         // If train moving then allow coupler slack to increase depending upon the caclulated slack
-                                        car.CouplerSlackM = ComputedZone2SlackM * AdvancedCouplerDuplicationFactor * CouplerChangeDampingFactor;
-                                        car.CouplerSlackM = MathHelper.Clamp(car.CouplerSlackM, 0, MaxZ3TensionM * AdvancedCouplerDuplicationFactor);
+                                        car.CouplerSlackM = ComputedZone2SlackM * CouplerChangeDampingFactor;
+                                        car.CouplerSlackM = MathHelper.Clamp(car.CouplerSlackM, 0, MaxZ3TensionM);
                                         car.AdvancedCouplerDynamicTensionSlackLimitM = car.CouplerSlackM;
                                     }
                                 }
@@ -5674,43 +5680,43 @@ namespace Orts.Simulation.Physics
                                     if (LastCar.SpeedMpS >= LastCarZeroSpeedMpS && LastCar.SpeedMpS < LastCarTensionMoveSpeedMpS )
                                     {
                                         // Train is starting, don't allow coupler slack to decrease until complete train is moving
-                                        if (ComputedZone3SlackM < (Math.Abs(car.PreviousCouplerSlackM) / AdvancedCouplerDuplicationFactor))
+                                        if (ComputedZone3SlackM < (Math.Abs(car.PreviousCouplerSlackM)))
                                         {
                                             car.CouplerSlackM = car.PreviousCouplerSlackM;
                                             car.AdvancedCouplerDynamicTensionSlackLimitM = car.CouplerSlackM;
                                         }
-                                        else if (ComputedZone3SlackM > Math.Abs(car.PreviousCouplerSlackM) / AdvancedCouplerDuplicationFactor)
+                                        else if (ComputedZone3SlackM > Math.Abs(car.PreviousCouplerSlackM))
                                         {
                                             // Allow coupler slack to slowly increase
     
                                                     // Increase slack value
                                                     car.CouplerSlackM = car.PreviousCouplerSlackM * (1.0f / CouplerChangeDampingFactor);
-                                                    car.CouplerSlackM = MathHelper.Clamp(car.CouplerSlackM, 0, MaxZ3TensionM * AdvancedCouplerDuplicationFactor);
+                                                    car.CouplerSlackM = MathHelper.Clamp(car.CouplerSlackM, 0, MaxZ3TensionM);
                                                     car.AdvancedCouplerDynamicTensionSlackLimitM = car.CouplerSlackM;
                                         }
                                     }
-                                    else if (ComputedZone3SlackM < (Math.Abs(car.PreviousCouplerSlackM) / AdvancedCouplerDuplicationFactor))
+                                    else if (ComputedZone3SlackM < (Math.Abs(car.PreviousCouplerSlackM)))
                                     {
                                         // Decrease coupler slack - moving
-                                        // car.CouplerSlackM = ComputedZone3SlackM * AdvancedCouplerDuplicationFactor * CouplerChangeDampingFactor;
+                                        // car.CouplerSlackM = ComputedZone3SlackM * CouplerChangeDampingFactor;
                                         car.CouplerSlackM = car.PreviousCouplerSlackM * CouplerChangeDampingFactor;
                                         car.AdvancedCouplerDynamicTensionSlackLimitM = car.CouplerSlackM;
                                     }
                                     else
                                     {
                                         // Allow coupler slack to be increased - moving
-                                        car.CouplerSlackM = ComputedZone3SlackM * AdvancedCouplerDuplicationFactor * CouplerChangeDampingFactor;
-                                        car.CouplerSlackM = MathHelper.Clamp(car.CouplerSlackM, 0, MaxZ3TensionM * AdvancedCouplerDuplicationFactor);
+                                        car.CouplerSlackM = ComputedZone3SlackM * CouplerChangeDampingFactor;
+                                        car.CouplerSlackM = MathHelper.Clamp(car.CouplerSlackM, 0, MaxZ3TensionM);
                                         car.AdvancedCouplerDynamicTensionSlackLimitM = car.CouplerSlackM;
                                     }
                                 }
                             }
-                            else if (IndividualCouplerSlackM > MaxZ3TensionM)  // Make sure that a new computed slack value does not take slack into the next zone.
+                            else if (car.CouplerSlackM > MaxZ3TensionM)  // Make sure that a new computed slack value does not take slack into the next zone.
                             {
                                 // If computed slack is higher then Zone 3 limit, then set to max Z3. 
                                 if (LastCar.SpeedMpS >= LastCarZeroSpeedMpS && LastCar.SpeedMpS < LastCarTensionMoveSpeedMpS)
                                 {
-                                    car.CouplerSlackM = MaxZ3TensionM * AdvancedCouplerDuplicationFactor;
+                                    car.CouplerSlackM = MaxZ3TensionM;
                                     car.AdvancedCouplerDynamicTensionSlackLimitM = car.CouplerSlackM;
                                 }
                                 else
@@ -5719,19 +5725,19 @@ namespace Orts.Simulation.Physics
                                     //These values are set to "lock" the coupler at this maximum slack length
                                     float ComputedZone4SlackM = car.GetCouplerSlackCalculation(Math.Abs(car.SmoothedCouplerForceUN), MaxZ3TensionM, MaxZ2TensionM, car.GetCouplerTensionStiffness2N(), car.GetCouplerTensionStiffness1N(), out _);
 
-                                    if (ComputedZone4SlackM < MaxZ3TensionM && ComputedZone4SlackM > car.PreviousCouplerSlackM / AdvancedCouplerDuplicationFactor)
+                                    if (ComputedZone4SlackM < MaxZ3TensionM && ComputedZone4SlackM > car.PreviousCouplerSlackM)
                                     {
                                         // Increase coupler slack
-                                        car.CouplerSlackM = ComputedZone4SlackM * AdvancedCouplerDuplicationFactor * (1.0f / CouplerChangeDampingFactor);
-                                        car.CouplerSlackM = MathHelper.Clamp(car.CouplerSlackM, 0, MaxZ3TensionM * AdvancedCouplerDuplicationFactor);
+                                        car.CouplerSlackM = ComputedZone4SlackM * (1.0f / CouplerChangeDampingFactor);
+                                        car.CouplerSlackM = MathHelper.Clamp(car.CouplerSlackM, 0, MaxZ3TensionM);
                                         car.AdvancedCouplerDynamicTensionSlackLimitM = car.CouplerSlackM;
                                     }
                                     else if (ComputedZone4SlackM > MaxZ3TensionM)
                                     {
-                                        car.CouplerSlackM = MaxZ3TensionM * AdvancedCouplerDuplicationFactor;
+                                        car.CouplerSlackM = MaxZ3TensionM;
                                         car.AdvancedCouplerDynamicTensionSlackLimitM = car.CouplerSlackM;
                                     }
-                                    else if (ComputedZone4SlackM < MaxZ3TensionM && ComputedZone4SlackM < car.PreviousCouplerSlackM / AdvancedCouplerDuplicationFactor)
+                                    else if (ComputedZone4SlackM < MaxZ3TensionM && ComputedZone4SlackM < car.PreviousCouplerSlackM)
                                     {
                                         // Decrease coupler slack
                                         car.CouplerSlackM = car.PreviousCouplerSlackM * CouplerChangeDampingFactor;
@@ -5741,14 +5747,15 @@ namespace Orts.Simulation.Physics
                             }
                         }
                     }
-                    // Couper Force is zero, but coupler slack is greater then the Z1 limit - this is a special case when the train is starting to move and the coupler slack is greater then the Z1 limit, but no coupler force is generated.
+                    // Couper Force is zero, but coupler slack is greater then the Z1 limit - this is a special case when the train is starting to move and the coupler slack is greater then the Z1 limit,
+                    // but no coupler force is generated.
                     else if (car.SmoothedCouplerForceUN == 0) // In this instance the coupler slack must be greater then the Z1 limit, as no coupler force is generated, and train will not move.
                     {
                         if (car.SpeedMpS == 0)
                         {
                             // In this instance the coupler slack must be greater then the Z1 limit, otherwise no coupler force is generated, and train will not move.
-                            car.AdvancedCouplerDynamicTensionSlackLimitM = MaxZ1TensionM * AdvancedCouplerDuplicationFactor * 1.05f;
-                            car.AdvancedCouplerDynamicCompressionSlackLimitM = MaxZ1CompressionM * AdvancedCouplerDuplicationFactor * 1.05f;
+                            car.AdvancedCouplerDynamicTensionSlackLimitM = MaxZ1TensionM * 1.05f;
+                            car.AdvancedCouplerDynamicCompressionSlackLimitM = MaxZ1CompressionM * 1.05f;
 
                             if (car.CouplerSlackM < 0 && LastCar.SpeedMpS >= 0 && LastCar.SpeedMpS < LastCarTensionMoveSpeedMpS && FirstCar.SpeedMpS > 0)
                             {
@@ -5770,11 +5777,11 @@ namespace Orts.Simulation.Physics
                     {
                         if (!IsRigidCoupler)
                         {
-                            if (IndividualCouplerSlackM > 0 && FirstCar.SpeedMpS < 0 && LastCar.SpeedMpS <= LastCarZeroSpeedMpS && LastCar.SpeedMpS > LastCarCompressionMoveSpeedMpS && LeadLocomotive.Direction == Direction.Reverse)
+                            if (car.CouplerSlackM > 0 && FirstCar.SpeedMpS < 0 && LastCar.SpeedMpS <= LastCarZeroSpeedMpS && LastCar.SpeedMpS > LastCarCompressionMoveSpeedMpS && LeadLocomotive.Direction == Direction.Reverse)
                             {
                                 // Train is moving in reverse, don't allow positive coupler slack.
                                 float TempDiff = Math.Abs(car.PreviousCouplerSlackM) * (1.0f - CouplerChangeDampingFactor);
-                                if (Math.Abs(car.PreviousCouplerSlackM) - TempDiff > Math.Abs(IndividualCouplerSlackM))
+                                if (Math.Abs(car.PreviousCouplerSlackM) - TempDiff > Math.Abs(car.CouplerSlackM))
                                 {
                                     car.CouplerSlackM = -1.0f * Math.Abs(car.PreviousCouplerSlackM) - TempDiff;
                                     car.AdvancedCouplerDynamicCompressionSlackLimitM = car.CouplerSlackM;
@@ -5782,20 +5789,20 @@ namespace Orts.Simulation.Physics
                             }
                             else if (FirstCar.SpeedMpS > 0 && LastCar.SpeedMpS >= LastCarZeroSpeedMpS && LastCar.SpeedMpS < LastCarTensionMoveSpeedMpS && LeadLocomotive.Direction == Direction.Forward)
                             {
-                                if (IndividualCouplerSlackM < 0)
+                                if (car.CouplerSlackM < 0)
                                 {
                                     // Train is starting to move forward, don't allow negative coupler slack - should either be positive or zero
                                     car.CouplerSlackM = car.PreviousCouplerSlackM;
                                     car.CouplerSlackM = MathHelper.Clamp(car.CouplerSlackM, 0, car.CouplerSlackM);
                                     car.AdvancedCouplerDynamicTensionSlackLimitM = car.CouplerSlackM;
                                 }
-                                else if (IndividualCouplerSlackM > MaxZ1TensionM)
+                                else if (car.CouplerSlackM > MaxZ1TensionM)
                                 {
-                                    car.CouplerSlackM = MaxZ1TensionM * AdvancedCouplerDuplicationFactor;
+                                    car.CouplerSlackM = MaxZ1TensionM;
                                     car.AdvancedCouplerDynamicTensionSlackLimitM = car.CouplerSlackM;
                                 }
                             }
-                            else if (MaxZ3CompressionM < IndividualCouplerSlackM && IndividualCouplerSlackM <= MaxZ1CompressionM)
+                            else if (MaxZ3CompressionM < car.CouplerSlackM && car.CouplerSlackM <= MaxZ1CompressionM)
                             {
                                 // Zone 2 compression operation - coupler is in compression, but not fully extended against the friction brake.
                                 // A linear curve is assumed for coupler stiffness - this curve is then used to calculate the amount of slack that the coupler should have. 
@@ -5817,7 +5824,7 @@ namespace Orts.Simulation.Physics
                                     // , as the coupler is not fully extended yet.
                                     if (Math.Abs(car.SmoothedCouplerForceUN) > (car.GetCompressionUnloadingForceFactor() * Math.Abs(car.PreviousSmoothedCouplerForceUN)) && Math.Abs(car.SmoothedCouplerForceUN) < Math.Abs(car.PreviousSmoothedCouplerForceUN) && Math.Abs(car.SmoothedCouplerForceUN) > 0)
                                     {
-                                        ComputedZone2SlackM = Math.Abs(car.PreviousCouplerSlackM) / AdvancedCouplerDuplicationFactor;
+                                        ComputedZone2SlackM = Math.Abs(car.PreviousCouplerSlackM);
                                     }
                                     else if (Math.Abs(car.SmoothedCouplerForceUN) < (car.GetCompressionUnloadingForceFactor() * Math.Abs(car.PreviousSmoothedCouplerForceUN)) && Math.Abs(car.SmoothedCouplerForceUN) > 0)
                                         // If coupler force is less then unloading curve then calculate new slack
@@ -5829,21 +5836,21 @@ namespace Orts.Simulation.Physics
 
                                     if (LastCar.SpeedMpS > LastCarCompressionMoveSpeedMpS && LastCar.SpeedMpS <= LastCarZeroSpeedMpS)
                                     {
-                                        if (ComputedZone2SlackM < (Math.Abs(car.PreviousCouplerSlackM) / AdvancedCouplerDuplicationFactor))
+                                        if (ComputedZone2SlackM < (Math.Abs(car.PreviousCouplerSlackM)))
                                         {
                                             // Train is starting, don't allow coupler slack to decrease until complete train is moving
                                             car.CouplerSlackM = car.PreviousCouplerSlackM;
                                             car.AdvancedCouplerDynamicCompressionSlackLimitM = car.CouplerSlackM;
                                         }
-                                        else if (ComputedZone2SlackM > Math.Abs(car.PreviousCouplerSlackM) / AdvancedCouplerDuplicationFactor)
+                                        else if (ComputedZone2SlackM > Math.Abs(car.PreviousCouplerSlackM))
                                         {
                                             // Increase coupler slack slowly
                                             car.CouplerSlackM = car.PreviousCouplerSlackM * (1.0f / CouplerChangeDampingFactor);
-                                            car.CouplerSlackM = MathHelper.Clamp(car.CouplerSlackM, MaxZ3CompressionM * AdvancedCouplerDuplicationFactor, 0);
+                                            car.CouplerSlackM = MathHelper.Clamp(car.CouplerSlackM, MaxZ3CompressionM, 0);
                                             car.AdvancedCouplerDynamicCompressionSlackLimitM = car.CouplerSlackM;
                                         }
                                     }
-                                    else if (ComputedZone2SlackM < (Math.Abs(car.PreviousCouplerSlackM) / AdvancedCouplerDuplicationFactor))
+                                    else if (ComputedZone2SlackM < (Math.Abs(car.PreviousCouplerSlackM)))
                                     {
                                         // Once train is moving then allow gradual reduction in coupler slack
                                         car.CouplerSlackM = car.PreviousCouplerSlackM * CouplerChangeDampingFactor;
@@ -5852,8 +5859,8 @@ namespace Orts.Simulation.Physics
                                     else
                                     {
                                         // If train moving then allow coupler slack to increase slowly depending upon the caclulated slack
-                                        car.CouplerSlackM = -1.0f * ComputedZone2SlackM * AdvancedCouplerDuplicationFactor * CouplerChangeDampingFactor;
-                                        car.CouplerSlackM = MathHelper.Clamp(car.CouplerSlackM, MaxZ3CompressionM * AdvancedCouplerDuplicationFactor, 0);
+                                        car.CouplerSlackM = -1.0f * ComputedZone2SlackM * CouplerChangeDampingFactor;
+                                        car.CouplerSlackM = MathHelper.Clamp(car.CouplerSlackM, MaxZ3CompressionM, 0);
                                         car.AdvancedCouplerDynamicCompressionSlackLimitM = car.CouplerSlackM;
                                     }
                                 }
@@ -5866,20 +5873,20 @@ namespace Orts.Simulation.Physics
                                     if (LastCar.SpeedMpS > LastCarCompressionMoveSpeedMpS && LastCar.SpeedMpS <= LastCarZeroSpeedMpS)
                                     {
                                         // Train is starting, don't allow coupler slack to decrease until complete train is moving
-                                        if (ComputedZone3SlackM < (Math.Abs(car.PreviousCouplerSlackM) / AdvancedCouplerDuplicationFactor))
+                                        if (ComputedZone3SlackM < (Math.Abs(car.PreviousCouplerSlackM)))
                                         {
                                             car.CouplerSlackM = car.PreviousCouplerSlackM;
                                             car.AdvancedCouplerDynamicCompressionSlackLimitM = car.CouplerSlackM;
                                         }
-                                        else if (ComputedZone3SlackM > Math.Abs(car.PreviousCouplerSlackM) / AdvancedCouplerDuplicationFactor)
+                                        else if (ComputedZone3SlackM > Math.Abs(car.PreviousCouplerSlackM))
                                         {
                                             // Increase slack
                                             car.CouplerSlackM = car.PreviousCouplerSlackM * (1.0f / CouplerChangeDampingFactor);
-                                            car.CouplerSlackM = MathHelper.Clamp(car.CouplerSlackM, MaxZ3CompressionM * AdvancedCouplerDuplicationFactor, 0);
+                                            car.CouplerSlackM = MathHelper.Clamp(car.CouplerSlackM, MaxZ3CompressionM, 0);
                                             car.AdvancedCouplerDynamicCompressionSlackLimitM = car.CouplerSlackM;
                                         }
                                     }
-                                    else if (ComputedZone3SlackM < (Math.Abs(car.PreviousCouplerSlackM) / AdvancedCouplerDuplicationFactor))
+                                    else if (ComputedZone3SlackM < (Math.Abs(car.PreviousCouplerSlackM)))
                                     {
                                         // Train moving - Decrease slack if Computed Slack is less then the previous slack value
                                         car.CouplerSlackM = car.PreviousCouplerSlackM * CouplerChangeDampingFactor;
@@ -5888,20 +5895,20 @@ namespace Orts.Simulation.Physics
                                     else
                                     {
                                         // Train moving - Allow coupler slack to be slowly increased if it is not the same as the computed value
-                                        car.CouplerSlackM = -1.0f * ComputedZone3SlackM * AdvancedCouplerDuplicationFactor * CouplerChangeDampingFactor;
-                                        car.CouplerSlackM = MathHelper.Clamp(car.CouplerSlackM, MaxZ3CompressionM * AdvancedCouplerDuplicationFactor, 0);
+                                        car.CouplerSlackM = -1.0f * ComputedZone3SlackM * CouplerChangeDampingFactor;
+                                        car.CouplerSlackM = MathHelper.Clamp(car.CouplerSlackM, MaxZ3CompressionM, 0);
                                         car.AdvancedCouplerDynamicCompressionSlackLimitM = car.CouplerSlackM;
                                     }
                                 }
                             }
-                            else if (IndividualCouplerSlackM < MaxZ3CompressionM)  // Make sure that a new computed slack value does not take slack into the next zone.
+                            else if (car.CouplerSlackM < MaxZ3CompressionM)  // Make sure that a new computed slack value does not take slack into the next zone.
                             {
                                 // If computed slack is higher then Zone 3 limit, then set to max Z3. 
 
                                 if (LastCar.SpeedMpS > LastCarCompressionMoveSpeedMpS && LastCar.SpeedMpS <= LastCarZeroSpeedMpS)
                                 {
                                     // Train starting - limit slack to maximum
-                                    car.CouplerSlackM = MaxZ3CompressionM * AdvancedCouplerDuplicationFactor;
+                                    car.CouplerSlackM = MaxZ3CompressionM;
                                     car.AdvancedCouplerDynamicCompressionSlackLimitM = car.CouplerSlackM;
                                 }
                                 else
@@ -5912,18 +5919,18 @@ namespace Orts.Simulation.Physics
                                     float GradStiffness = (car.GetCouplerCompressionStiffness2N() - car.GetCouplerCompressionStiffness1N()) / (SlackDiff);
                                     float ComputedZone4SlackM = (Math.Abs(car.SmoothedCouplerForceUN) / GradStiffness) + Math.Abs(MaxZ2CompressionM);
 
-                                    if (ComputedZone4SlackM < Math.Abs(MaxZ3CompressionM) && ComputedZone4SlackM > Math.Abs(car.PreviousCouplerSlackM) / AdvancedCouplerDuplicationFactor)
+                                    if (ComputedZone4SlackM < Math.Abs(MaxZ3CompressionM) && ComputedZone4SlackM > Math.Abs(car.PreviousCouplerSlackM))
                                     {
-                                        car.CouplerSlackM = -1.0f * ComputedZone4SlackM * AdvancedCouplerDuplicationFactor * (1.0f / CouplerChangeDampingFactor);
-                                        car.CouplerSlackM = MathHelper.Clamp(car.CouplerSlackM, MaxZ3CompressionM * AdvancedCouplerDuplicationFactor, 0);
+                                        car.CouplerSlackM = -1.0f * ComputedZone4SlackM * (1.0f / CouplerChangeDampingFactor);
+                                        car.CouplerSlackM = MathHelper.Clamp(car.CouplerSlackM, MaxZ3CompressionM, 0);
                                         car.AdvancedCouplerDynamicCompressionSlackLimitM = car.CouplerSlackM;
                                     }
                                     else if (ComputedZone4SlackM > Math.Abs(MaxZ3CompressionM))
                                     {
-                                        car.CouplerSlackM = MaxZ3CompressionM * AdvancedCouplerDuplicationFactor;
+                                        car.CouplerSlackM = MaxZ3CompressionM;
                                         car.AdvancedCouplerDynamicCompressionSlackLimitM = car.CouplerSlackM;
                                     }
-                                    else if (ComputedZone4SlackM < Math.Abs(MaxZ3CompressionM) && ComputedZone4SlackM < Math.Abs(car.PreviousCouplerSlackM) / AdvancedCouplerDuplicationFactor)
+                                    else if (ComputedZone4SlackM < Math.Abs(MaxZ3CompressionM) && ComputedZone4SlackM < Math.Abs(car.PreviousCouplerSlackM))
                                     {
                                         // Decrease coupler slack
                                         car.CouplerSlackM = car.PreviousCouplerSlackM * CouplerChangeDampingFactor;
@@ -6187,8 +6194,8 @@ namespace Orts.Simulation.Physics
                 }
 
                 // Proportion coupler slack across the rear coupler of this car, and the front coupler of the following car
-                car.RearCouplerSlackM = car.CouplerSlackM / AdvancedCouplerDuplicationFactor;
-                Cars[i + 1].FrontCouplerSlackM = car.CouplerSlackM / AdvancedCouplerDuplicationFactor;
+                car.RearCouplerSlackM = car.CouplerSlackM / car.GetCouplerMultiplicationFactor();
+                Cars[i + 1].FrontCouplerSlackM = car.CouplerSlackM / car.GetCouplerMultiplicationFactor();
 
                 // Update coupler open/closed status; it is assumed that:
                 //   - the front coupler on first car will always be open

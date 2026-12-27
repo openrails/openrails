@@ -304,7 +304,7 @@ namespace Orts.Simulation.RollingStocks
         public float AbsSpeedMpS; // Math.Abs(SpeedMps) expression is repeated many times in the subclasses, maybe this deserves a class variable
         public float WheelSpeedMpS;
         public float AbsWheelSpeedMpS; // Math.Abs(WheelSpeedMpS) is used frequently in the subclasses, maybe it's more efficient to compute it once
-        public float CouplerSlackM;  // extra distance between cars (calculated based on relative speeds)
+        public float CouplerSlackM;  // extra distance between cars (calculated based on relative speeds), this is the combined slack for the two cars
         public int HUDCouplerForceIndication = 0; // Flag to indicate whether coupler is 1 - pulling, 2 - pushing or 0 - neither
         public float CouplerSlack2M;  // slack calculated using draft gear force
         public bool IsAdvancedCoupler = false; // Flag to indicate that coupler is to be treated as an advanced coupler
@@ -814,7 +814,6 @@ namespace Orts.Simulation.RollingStocks
             if (IsAdvancedCoupler)
             {
                 Train.UseLongitudinalCouplerForces = true;
-                Trace.WriteLine($"Train {Train.Number} has advanced coupler on car {CarID}, using longitudinal coupler forces");
             }
 
             BrakeSystem.Initialize();
@@ -2727,7 +2726,10 @@ public string GetCurveDirection()
             return 0.0001f;
         }
 
-
+        public virtual float GetCouplerMultiplicationFactor()
+        {
+            return 1.0f;
+        }
 
         public virtual void CopyCoupler(TrainCar other)
         {
