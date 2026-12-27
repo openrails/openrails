@@ -624,7 +624,7 @@ namespace Orts.Common
             : base(log, 0, toState)
         {
             Index = locomotive.Train.GetCarPosition(locomotive);
-            Redo();
+            Redo(locomotive);
         }
 
         public override void Redo()
@@ -1533,7 +1533,7 @@ namespace Orts.Common
             : base(log, 0, toState)
         {
             Index = wagon.Train.GetCarPosition(wagon);
-            Redo();
+            Redo(wagon);
         }
 
         public override void Redo()
@@ -1686,12 +1686,12 @@ namespace Orts.Common
             : base(log, 0, toState)
         {
             Index = car.Train.GetCarPosition(car);
-            Redo();
+            Redo(car);
         }
 
         public override void Redo()
         {
-            if (Index >= 0 && Index < Receiver.Cars.Count)
+            if (Index >= 0 && Index < Receiver.Cars.Count && Receiver.Cars[Index].PowerSupply != null)
             {
                 MSTSWagon car = (MSTSWagon)Receiver.Cars[Index];
                 Redo(car);

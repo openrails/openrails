@@ -289,7 +289,7 @@ protected override ControlLayout Layout(ControlLayout layout)
             {
                 MSTSLocomotive locomotive = Viewer.PlayerTrain.Cars[CarPosition] as MSTSLocomotive;
 
-                new ToggleMUCommand(Viewer.Log, CarPosition, locomotive.RemoteControlGroup < 0);
+                new ToggleMUCommand(Viewer.Log, locomotive, locomotive.RemoteControlGroup < 0);
                 if (locomotive.RemoteControlGroup >= 0)
                     Viewer.Simulator.Confirmer.Information(Viewer.Catalog.GetString("MU signal connected"));
                 else
@@ -305,7 +305,7 @@ protected override ControlLayout Layout(ControlLayout layout)
             if (Viewer.PlayerTrain.Cars[CarPosition] is MSTSWagon wagon
                 && wagon.PowerSupply is IPowerSupply)
             {
-                new ToggleBatterySwitchCommand(Viewer.Log, CarPosition, !wagon.PowerSupply.BatterySwitch.On);
+                new ToggleBatterySwitchCommand(Viewer.Log, wagon, !wagon.PowerSupply.BatterySwitch.On);
                 if (wagon.PowerSupply.BatterySwitch.On)
                     Viewer.Simulator.Confirmer.Information(Viewer.Catalog.GetString("Switch off battery command sent"));
                 else
@@ -320,7 +320,7 @@ protected override ControlLayout Layout(ControlLayout layout)
 
             if (wagon.PowerSupply != null)
             {
-                new ConnectElectricTrainSupplyCableCommand(Viewer.Log, CarPosition, !wagon.PowerSupply.FrontElectricTrainSupplyCableConnected);
+                new ConnectElectricTrainSupplyCableCommand(Viewer.Log, wagon, !wagon.PowerSupply.FrontElectricTrainSupplyCableConnected);
                 if (wagon.PowerSupply.FrontElectricTrainSupplyCableConnected)
                     Viewer.Simulator.Confirmer.Information(Viewer.Catalog.GetString("Front ETS cable connected"));
                 else
