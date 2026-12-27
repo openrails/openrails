@@ -571,20 +571,35 @@ namespace Orts.Common
 
     // Power
     [Serializable()]
-    public sealed class PowerCommand : BooleanCommand
+    public sealed class PowerCommand : BooleanIndexCommand
     {
-        public static MSTSLocomotive Receiver { get; set; }
+        public static Train Receiver { get; set; }
 
-        public PowerCommand(CommandLog log, MSTSLocomotive receiver, bool toState)
-            : base(log, toState)
+        public PowerCommand(CommandLog log, int carIndex, bool toState)
+            : base(log, carIndex, toState)
         {
-            Receiver = receiver;
             Redo();
+        }
+
+        public PowerCommand(CommandLog log, MSTSLocomotive loco, bool toState)
+            : base(log, 0, toState)
+        {
+            Index = loco.Train.GetCarPosition(loco);
+            Redo(loco);
         }
 
         public override void Redo()
         {
-            Receiver?.SetPower(ToState);
+            if (Index >= 0 && Index < Receiver.Cars.Count && Receiver.Cars[Index] is MSTSLocomotive)
+            {
+                var loco = (MSTSLocomotive)Receiver.Cars[Index];
+                Redo(loco);
+            }
+        }
+
+        private void Redo(MSTSLocomotive loco)
+        {
+            loco.SetPower(ToState);
         }
 
         public override string ToString()
