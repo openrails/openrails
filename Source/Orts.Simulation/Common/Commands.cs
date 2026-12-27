@@ -595,6 +595,7 @@ namespace Orts.Common
                 var loco = (MSTSLocomotive)Receiver.Cars[Index];
                 Redo(loco);
             }
+            else Trace.TraceWarning($"Invalid locomotive index {Index} in command: {ToString()}");
         }
 
         private void Redo(MSTSLocomotive loco)
