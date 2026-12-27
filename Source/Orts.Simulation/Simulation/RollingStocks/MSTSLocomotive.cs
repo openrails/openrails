@@ -3940,6 +3940,7 @@ namespace Orts.Simulation.RollingStocks
 
         public void StartSteamHeatDecrease(float? target)
         {
+            SteamHeatController.CommandStartTime = Simulator.ClockTime;
             if (IsPlayerTrain)
                 Simulator.Confirmer.ConfirmWithPerCent(CabControl.SteamHeat, CabSetting.Decrease, SteamHeatController.CurrentValue * 100);
             SteamHeatController.StartDecrease(target);

@@ -1855,10 +1855,11 @@ namespace Orts.Common
 
         public override void Redo()
         {
-            if (Receiver == null) return;
+            if (Receiver != null)
             {
                 Receiver.SteamHeatChangeTo(ToState, Target);
             }
+            else Trace.TraceWarning($"No receiver for command: {ToString()}");
             // Report();
         }
     }
@@ -2019,8 +2020,11 @@ namespace Orts.Common
 
         public override void Redo()
         {
-            if (Receiver == null) return;
-            Receiver.FireboxDoorChangeTo(ToState, Target);
+            if (Receiver != null)
+            {
+                Receiver.FireboxDoorChangeTo(ToState, Target);
+            }
+            else Trace.TraceWarning($"No receiver for command: {ToString()}");
             // Report();
         }
     }

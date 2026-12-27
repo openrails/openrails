@@ -653,6 +653,7 @@ namespace Orts.Simulation
             ToggleWaterScoopCommand.Receiver = (MSTSLocomotive)PlayerLocomotive;
             if (PlayerLocomotive is MSTSSteamLocomotive steamLocomotive)
             {
+                ContinuousSteamHeatCommand.Receiver = steamLocomotive;
                 ContinuousReverserCommand.Receiver = steamLocomotive;
                 ContinuousInjectorCommand.Receiver = steamLocomotive;
                 ContinuousSmallEjectorCommand.Receiver = steamLocomotive;
@@ -664,6 +665,7 @@ namespace Orts.Simulation
                 ToggleSteamBoosterLatchCommand.Receiver = steamLocomotive;
                 ContinuousBlowerCommand.Receiver = steamLocomotive;
                 ContinuousDamperCommand.Receiver = steamLocomotive;
+                ContinuousFireboxDoorCommand.Receiver = steamLocomotive;
                 ContinuousFiringRateCommand.Receiver = steamLocomotive;
                 ToggleManualFiringCommand.Receiver = steamLocomotive;
                 ToggleCylinderCocksCommand.Receiver = steamLocomotive;
