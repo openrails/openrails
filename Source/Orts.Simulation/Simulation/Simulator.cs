@@ -774,6 +774,7 @@ namespace Orts.Simulation
             ToggleMUCommand.Receiver = PlayerLocomotive.Train;
             ConnectElectricTrainSupplyCableCommand.Receiver = PlayerLocomotive.Train;
             ToggleBatterySwitchCommand.Receiver = PlayerLocomotive.Train;
+            PowerCommand.Receiver = PlayerLocomotive.Train;
         }
 
         public void SetWagonCommandReceivers(MSTSWagon wag)
