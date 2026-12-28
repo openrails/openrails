@@ -1200,14 +1200,29 @@ namespace Orts.Viewer3D
         public void Set2DRenderer(RollingStock.CabViewControlRenderer cabViewControlRenderer)
         {
             ScreenRenderer = cabViewControlRenderer;
-            Texture = new RenderTarget2D(Viewer.GraphicsDevice,
-                (int)ScreenRenderer.Control.Width, (int)ScreenRenderer.Control.Height, false, SurfaceFormat.Color, DepthFormat.None, 8, RenderTargetUsage.DiscardContents);
+            UpdateRenderTarget();
+        }
+
+        /// <summary>
+        /// Creates the texture where the screen is drawn, or replaces it if the size of the screen has changed.
+        /// </summary>
+        void UpdateRenderTarget()
+        {
+            var width = (int)ScreenRenderer.Control.Width;
+            var height = (int)ScreenRenderer.Control.Height;
+            if (Texture is RenderTarget2D renderTarget)
+            {
+                if (renderTarget.Width == width && renderTarget.Height == height) return;
+                renderTarget.Dispose();
+            }
+            Texture = new RenderTarget2D(Viewer.GraphicsDevice, width, height, false, SurfaceFormat.Color, DepthFormat.None, 8, RenderTargetUsage.DiscardContents);
         }
 
         public override void Render(GraphicsDevice graphicsDevice, IEnumerable<RenderItem> renderItems, ref Matrix XNAViewMatrix, ref Matrix XNAProjectionMatrix)
         {
             if (ScreenRenderer != null)
             {
+                UpdateRenderTarget();
                 var originalRenderTargets = graphicsDevice.GetRenderTargets();
                 graphicsDevice.SetRenderTarget(Texture as RenderTarget2D);
                 ScreenRenderer.ControlView.SpriteBatch.Begin();

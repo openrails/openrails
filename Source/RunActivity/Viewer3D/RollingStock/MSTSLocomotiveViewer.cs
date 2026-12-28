@@ -1337,6 +1337,15 @@ namespace Orts.Viewer3D.RollingStock
                                 count[cvc.ControlType]++;
                                 continue;
                             }
+                            else if (screen.ControlType.Type == CABViewControlTypes.ORTS_EXTERNAL_SCREEN)
+                            {
+                                var cvr = new ExternalScreenRenderer(viewer, car, screen, _Shader);
+                                cvr.SortIndex = controlSortIndex;
+                                CabViewControlRenderersList[i].Add(cvr);
+                                if (!ControlMap.ContainsKey(key)) ControlMap.Add(key, cvr);
+                                count[cvc.ControlType]++;
+                                continue;
+                            }
                         }
                     }
                 }
@@ -1453,6 +1462,15 @@ namespace Orts.Viewer3D.RollingStock
                     else if (screen.ControlType.Type == CABViewControlTypes.ORTS_DISTRIBUTED_POWER)
                     {
                         var cvr = new DistributedPowerInterfaceRenderer(viewer, car, screen, _Shader);
+                        cvr.SortIndex = controlSortIndex;
+                        CabViewControlRenderersList[i].Add(cvr);
+                        if (!ControlMap.ContainsKey(key)) ControlMap.Add(key, cvr);
+                        count[cvc.ControlType]++;
+                        continue;
+                    }
+                    else if (screen.ControlType.Type == CABViewControlTypes.ORTS_EXTERNAL_SCREEN)
+                    {
+                        var cvr = new ExternalScreenRenderer(viewer, car, screen, _Shader);
                         cvr.SortIndex = controlSortIndex;
                         CabViewControlRenderersList[i].Add(cvr);
                         if (!ControlMap.ContainsKey(key)) ControlMap.Add(key, cvr);
@@ -1690,6 +1708,14 @@ namespace Orts.Viewer3D.RollingStock
         {
             Viewer.TextureManager.Mark(Texture);
         }
+    }
+
+    /// <summary>
+    /// Interface for CabViewControls which can be drawn on a texture of the 3D cab
+    /// </summary>
+    public interface ICabViewScreenRenderer
+    {
+        void SetTexture3D();
     }
 
     /// <summary>
@@ -3474,21 +3500,30 @@ namespace Orts.Viewer3D.RollingStock
             }
 
             // Find the animated textures, like screens
-            if (locoViewer.ThreeDimentionCabRenderer.ControlMap.Values.FirstOrDefault(c => c is DriverMachineInterfaceRenderer) is DriverMachineInterfaceRenderer cvcr
-                && cvcr.Control?.ACEFile is var textureName && textureName != null)
+            foreach (var control in locoViewer.ThreeDimentionCabRenderer.ControlMap)
             {
-                textureName = Path.GetFileName(textureName).ToLower();
-                if (TrainCarShape?.SharedShape?.LodControls?.FirstOrDefault()?.DistanceLevels?.FirstOrDefault()?
-                .SubObjects?.SelectMany(s => s.ShapePrimitives).Where(p => p.Material.Key.Contains(textureName)).FirstOrDefault() is var primitive && primitive != null)
-                {
-                    cvcr.SetTexture3D();
-                    var material = Viewer.MaterialManager.Load("Screen", TrainCarShape.SharedShape.ReferencePath + cvcr.Control.ACEFile, primitive.HierarchyIndex) as ScreenMaterial;
-                    material.Set2DRenderer(cvcr);
-                    primitive.SetMaterial(material);
-                    ScreenDisplays3D.Add((new CabViewControlType(CABViewControlTypes.ORTS_ETCS), 0),
-                        new ThreeDimCabScreen(Viewer, material.HierarchyIndex, TrainCarShape, cvcr));
-                }
+                if (control.Value is ICabViewScreenRenderer)
+                    AddScreenDisplay(control.Key, control.Value);
             }
+        }
+
+        /// <summary>
+        /// Replaces the static texture designated by the Graphic parameter of a screen with its dynamic image
+        /// </summary>
+        void AddScreenDisplay((CabViewControlType, int) key, CabViewControlRenderer cvcr)
+        {
+            var textureName = Path.GetFileName(cvcr.Control.ACEFile)?.ToLower();
+            if (string.IsNullOrEmpty(textureName)) return;
+
+            var primitive = TrainCarShape?.SharedShape?.LodControls?.FirstOrDefault()?.DistanceLevels?.FirstOrDefault()?
+                .SubObjects?.SelectMany(s => s.ShapePrimitives).Where(p => p.Material.Key.Contains(textureName)).FirstOrDefault();
+            if (primitive == null) return;
+
+            ((ICabViewScreenRenderer)cvcr).SetTexture3D();
+            var material = Viewer.MaterialManager.Load("Screen", TrainCarShape.SharedShape.ReferencePath + cvcr.Control.ACEFile, primitive.HierarchyIndex) as ScreenMaterial;
+            material.Set2DRenderer(cvcr);
+            primitive.SetMaterial(material);
+            ScreenDisplays3D.Add(key, new ThreeDimCabScreen(Viewer, material.HierarchyIndex, TrainCarShape, cvcr));
         }
 
         public override void InitializeUserInputCommands() { }
