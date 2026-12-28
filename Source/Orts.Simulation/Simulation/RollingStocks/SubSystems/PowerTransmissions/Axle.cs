@@ -1031,7 +1031,7 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
         /// If the wheel slip threshold is below this value, the Polach integrator
         /// may diverge, so a different method should be used
         /// </summary>
-        public const double MinWheelSlipThresholdMpS = 0.01;
+        public const float MinWheelSlipThresholdMpS = 0.01f;
 
         /// <summary>
         /// Determines the maximum axle adhesion (MaximumWheelAdhesion) at the current conditions,
@@ -1192,7 +1192,7 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
         {
             get
             {
-                var temp = (SlipSpeedMpS / WheelSlipThresholdMpS) * 100.0f;
+                var temp = (SlipSpeedMpS / Math.Max(WheelSlipThresholdMpS, MinWheelSlipThresholdMpS)) * 100.0f;
                 if (float.IsNaN(temp)) temp = 0;//avoid NaN on HuD display when first starting OR
                 return Math.Abs(temp);
             }
@@ -1408,13 +1408,13 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
             double internalForceN = axleInForceN - Math.Sign(axleSpeedMpS) * totalFrictionForceN; // All forces except rail
             double accelerationMpSS = (internalForceN - axleOutForceN) * forceToAccelerationFactor; // Resulting acceleration from the sum of all forces (including rail)
             // Rail force is divided in 3 components: due to engine (motive), brake and axle friction
-            // Usually only the total rail force is relevant for train physics, splitted in 3 for debug (HUD) purposes
+            // Usually only the total rail force is relevant for train physics, split in 3 for debug (HUD) purposes
             // However, distinguishing between motive and frictional forces is required to start from 0 speed, as motion force must exceed friction losses, otherwise speed stays at 0
             double axleMotiveForceN = axleInForceN;
             double axleBrakeForceN = BrakeRetardForceN;
             // Case when axle speed == 0, drive+rail forces must overcome friction to start moving the wheel
             // For Polach, axleOutForceN is bad-behaved for low train speeds. Thus, for low speeds, since axle speed == 0 in this clause, consider out force to be zero. Otherwise use the real out force.
-            if (Math.Abs(axleInForceN - (axleStaticForceN > 0 && Math.Abs(slipSpeedMpS) < 0.1f ? 0 : axleOutForceN)) < totalFrictionForceN && (Math.Abs(axleSpeedMpS) < 0.001f || Math.Sign(axleSpeedMpS + accelerationMpSS * elapsedClockSeconds) != Math.Sign(axleSpeedMpS)))
+            if (Math.Abs(axleInForceN - (axleStaticForceN > 0 && Math.Abs(slipSpeedMpS) < 0.001 ? 0 : axleOutForceN)) < totalFrictionForceN && (Math.Abs(axleSpeedMpS) < 0.001 || Math.Sign(axleSpeedMpS + accelerationMpSS * elapsedClockSeconds) != Math.Sign(axleSpeedMpS)))
             {
                 // Require that wheel speed stays at 0
                 accelerationMpSS = -axleSpeedMpS / elapsedClockSeconds;
@@ -1429,7 +1429,7 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
             // In the static adhesion regime (low speeds for Polach formula), unless the static adhesion coefficient is exceeded,
             // all forces (including rail output force) are balanced, so slip speed stays at 0
             else if (Math.Abs(internalForceN) < axleStaticForceN
-                    && (Math.Abs(slipSpeedMpS) < 0.001f || Math.Sign(slipSpeedMpS) != Math.Sign(slipSpeedMpS + accelerationMpSS * elapsedClockSeconds)))
+                    && (Math.Abs(slipSpeedMpS) < 0.001 || Math.Sign(slipSpeedMpS) != Math.Sign(slipSpeedMpS + accelerationMpSS * elapsedClockSeconds)))
             {
                 accelerationMpSS = -slipSpeedMpS / elapsedClockSeconds;
                 axleOutForceN = internalForceN - accelerationMpSS / forceToAccelerationFactor;
@@ -1869,11 +1869,15 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
 
             float forceRatio = DriveForceN / targetForceN;
 
+            // Only correct for slip in the same direction as the applied force
+            bool ignoreSlip = Math.Sign(AxleSpeedMpS - TrainSpeedMpS) != Math.Sign(DriveForceN);
+            bool slipControl = HuDIsWheelSlip && !ignoreSlip;
+
             if (slipSystem == SlipControlType.ReduceForce || slipSystem == SlipControlType.Full)
             {
                 // Shared behavior for both standard and fully capable slip control
                 // Reduces tractive effort only after slip has actually happened
-                if (!HuDIsWheelSlip && SlipControlFraction < 1.0f)
+                if (!slipControl && SlipControlFraction < 1.0f)
                 {
                     if (useRampRates)
                     {
@@ -1889,7 +1893,7 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
                             SlipControlFraction = 1.0f;
                     }
                 }
-                else if (HuDIsWheelSlip && SlipControlFraction > 0.0f)
+                else if (slipControl && SlipControlFraction > 0.0f)
                 {
                     // Reduce target force to mitigate wheel slip
                     if (useRampRates)
@@ -1910,7 +1914,7 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
                     }
                 }
 
-                if (slipSystem == SlipControlType.Full)
+                if (slipSystem == SlipControlType.Full && !ignoreSlip)
                 {
                     // Fully capable slip control (creep control)
                     // In addition to standard behavior, directly overrides the target tractive effort
@@ -1935,7 +1939,7 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
                 // Rudimentary slip control
                 // Completely eliminates tractive effort after slip happens
                 // and only restores effort after resetting throttle
-                if (!HuDIsWheelSlip && ((Car.ThrottlePercent == 0.0f && Car.DynamicBrakePercent < 0.0f) || SlipControlFraction > 0.0f))
+                if (!slipControl && ((Car.ThrottlePercent == 0.0f && Car.DynamicBrakePercent < 0.0f) || SlipControlFraction > 0.0f))
                 {
                     if (useRampRates)
                     {
@@ -1951,7 +1955,7 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
                             SlipControlFraction = 1.0f;
                     }
                 }
-                else if (HuDIsWheelSlip && SlipControlFraction > 0.0f)
+                else if (slipControl && SlipControlFraction > 0.0f)
                 {
                     // If slipping, immediately reduce effort limit to 0%
                     SlipControlFraction = 0.0f;
@@ -1987,7 +1991,7 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
             bool toZero = Math.Sign(forceN) != Math.Sign(targetForceN);
 
             // Consider influence of power rate of change
-            if (AxleSpeedMpS != 0)
+            if (float.IsNormal((float)AxleSpeedMpS))
             {
                 float powerW = forceN * (float)PreviousAxleSpeedMpS;
                 float targetPowerW = targetForceN * (float)AxleSpeedMpS;
