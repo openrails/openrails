@@ -1075,7 +1075,7 @@ non-linear scale, such as speedometers whose scale changes part-way or asymmetri
 - It only applies to 2D cabs. In 3D cabs, the needle follows the animation of the shape.
 
 ``ORTSScalePoints`` can also be added to a ``Gauge``. In this case, each point is a pair of position and value. The
-position is a percentage of the length of the gauge, where 0 is the end that corresponds to the minimum value and 100
+position is a fraction of the length of the gauge, where 0 is the end that corresponds to the minimum value and 1
 is the end that corresponds to the maximum value::
 
     Gauge (
@@ -1085,9 +1085,9 @@ is the end that corresponds to the maximum value::
         Style ( SOLID )
         ScaleRange ( -150 300 )
         ORTSScalePoints (
-              0 -150
-             50    0
-            100  300
+            0   -150
+            0.5    0
+            1    300
         )
         Units ( KILO_NEWTONS )
         Orientation ( 1 )

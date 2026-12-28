@@ -1866,7 +1866,7 @@ namespace Orts.Viewer3D.RollingStock
 
             percent = IsFire ? 1f : GetRangeFraction();
             if (Gauge.ScalePoints != null)
-                percent = GetScalePosition(Gauge.ScalePoints, percent) / 100;
+                percent = GetScalePosition(Gauge.ScalePoints, percent);
 
             if (!IsPowered && Control.ValueIfDisabled != null)
                 Num = (float)Control.ValueIfDisabled;
@@ -1888,7 +1888,7 @@ namespace Orts.Viewer3D.RollingStock
             if (Gauge.ScalePoints != null)
             {
                 var zeroFraction = (float)(-Control.MinValue / (Control.MaxValue - Control.MinValue));
-                zeropos = (float)(Gauge.Orientation == 0 ? Gauge.Width : Gauge.Height) * GetScalePosition(Gauge.ScalePoints, zeroFraction) / 100;
+                zeropos = (float)(Gauge.Orientation == 0 ? Gauge.Width : Gauge.Height) * GetScalePosition(Gauge.ScalePoints, zeroFraction);
             }
 
             int destX, destY, destW, destH;
