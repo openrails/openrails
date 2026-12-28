@@ -796,7 +796,7 @@ namespace Orts.Formats.Msts
         public color DecreaseColor { get; set; }
         public float Rotation { get; set; }
         /// <summary>
-        /// Optional table with the position along the gauge (in percent of its length) for each value, used instead of a linear scale.
+        /// Optional table with the position along the gauge (from 0 to 1) for each value, used instead of a linear scale.
         /// </summary>
         public Interpolator ScalePoints;
 
