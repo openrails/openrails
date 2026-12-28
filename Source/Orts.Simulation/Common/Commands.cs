@@ -1859,7 +1859,7 @@ namespace Orts.Common
             {
                 Receiver.SteamHeatChangeTo(ToState, Target);
             }
-            else Trace.TraceWarning($"No receiver for command: {ToString()}");
+            // do not report a warning, as the command can be triggered from locomotives that do not have steam heat
             // Report();
         }
     }
@@ -2024,7 +2024,7 @@ namespace Orts.Common
             {
                 Receiver.FireboxDoorChangeTo(ToState, Target);
             }
-            else Trace.TraceWarning($"No receiver for command: {ToString()}");
+            // do not report a warning, as the command can be triggered from locomotives that do not support firebox door changes
             // Report();
         }
     }
