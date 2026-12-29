@@ -1567,7 +1567,7 @@ namespace Orts.Common
         }
 
         private void Redo(MSTSWagon wagon)
-            {
+        {
             if (wagon.PowerSupply.BatterySwitch.Mode == BatterySwitch.ModeType.Switch)
             {
                 wagon.PowerSupply.BatterySwitch.HandleEvent(ToState ? PowerSupplyEvent.CloseBatterySwitch : PowerSupplyEvent.OpenBatterySwitch);
@@ -2104,7 +2104,7 @@ namespace Orts.Common
         {
             if (Receiver != null)
             {
-            Receiver.FireboxDoorChangeTo(ToState, Target);
+                Receiver.FireboxDoorChangeTo(ToState, Target);
             }
             // do not report a warning, as the command can be triggered from locomotives that do not support firebox door changes
             // Report();
