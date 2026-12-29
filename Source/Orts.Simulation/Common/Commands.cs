@@ -1855,10 +1855,11 @@ namespace Orts.Common
 
         public override void Redo()
         {
-            if (Receiver == null) return;
+            if (Receiver != null)
             {
                 Receiver.SteamHeatChangeTo(ToState, Target);
             }
+            // do not report a warning, as the command can be triggered from locomotives that do not have steam heat
             // Report();
         }
     }
@@ -2019,8 +2020,11 @@ namespace Orts.Common
 
         public override void Redo()
         {
-            if (Receiver == null) return;
-            Receiver.FireboxDoorChangeTo(ToState, Target);
+            if (Receiver != null)
+            {
+                Receiver.FireboxDoorChangeTo(ToState, Target);
+            }
+            // do not report a warning, as the command can be triggered from locomotives that do not support firebox door changes
             // Report();
         }
     }
