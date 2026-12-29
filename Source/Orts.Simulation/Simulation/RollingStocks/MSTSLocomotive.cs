@@ -272,6 +272,7 @@ namespace Orts.Simulation.RollingStocks
         }
 
         public SandingSystemTypes SandingSystemType;
+        public bool HasSander = false; // Is there a manual sander switch?
         public float SanderMaxEffectiveSpeedMpS;
         public float ManualSanderMaxSpeedMpS = -1.0f; // -1: No limit on sanding speed
         public float AutomaticSanderTimeS = -1.0f; // -1: No automatic sanding
@@ -1058,6 +1059,7 @@ namespace Orts.Simulation.RollingStocks
                 case "engine(enginecontrollers(brake_dynamic": DynamicBrakeController.Parse(stf); break;
                 case "engine(enginecontrollers(orts_force_selector": if (CruiseControl != null) CruiseControl.MaxForceSelectorController = new MSTSNotchController(stf); break;
                 case "engine(enginecontrollers(orts_speed_selector": if (CruiseControl != null) CruiseControl.SpeedSelectorController = new MSTSNotchController(stf); break;
+                case "engine(enginecontrollers(sanding": HasSander = true; break;
                 case "engine(ortslocomotivedrivewheelonlybraking":
                     var wheelbraking = stf.ReadIntBlock(null);
                     if (wheelbraking == 1)

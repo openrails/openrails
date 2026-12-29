@@ -1177,14 +1177,17 @@ namespace Orts.Common
 
         public override void Redo()
         {
-            if (ToState)
+            if (Receiver.HasSander)
             {
-                if (!Receiver.Sander)
-                    Receiver.Train.SignalEvent(Event.SanderOn);
-            }
-            else
-            {
-                Receiver.Train.SignalEvent(Event.SanderOff);
+                if (ToState)
+                {
+                    if (!Receiver.Sander)
+                        Receiver.Train.SignalEvent(Event.SanderOn);
+                }
+                else
+                {
+                    Receiver.Train.SignalEvent(Event.SanderOff);
+                }
             }
             // Report();
         }
