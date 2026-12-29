@@ -53,8 +53,8 @@ namespace Orts.Viewer3D
         readonly string MassUnit = FormatStrings.kg;
         readonly string VolumeUnit = FormatStrings.l;
         readonly string TemperatureUnit = FormatStrings.c;
-        readonly string VolumeConsumptionUnit = FormatStrings.lps;
-        readonly string MassConsumptionUnit = FormatStrings.kgps;
+        readonly string VolumeRateUnit = FormatStrings.lps;
+        readonly string MassRateUnit = FormatStrings.kgps;
         private PressureUnit MainPressureUnit = PressureUnit.PSI;  // may change when train or loco changes
 
         // conversion factors not defined in Conversions.cs
@@ -89,8 +89,8 @@ namespace Orts.Viewer3D
                 MassUnit = IsMetric ? FormatStrings.kg : FormatStrings.lb;
                 VolumeUnit = IsMetric ? FormatStrings.l : IsUK ? FormatStrings.galUK : FormatStrings.galUS;
                 TemperatureUnit = IsMetric ? FormatStrings.c : FormatStrings.f;
-                VolumeConsumptionUnit = IsMetric ? FormatStrings.lph : IsUK ? FormatStrings.gphUK : FormatStrings.gphUS;
-                MassConsumptionUnit = IsMetric ? FormatStrings.kgph : FormatStrings.lbph;
+                VolumeRateUnit = IsMetric ? FormatStrings.lph : IsUK ? FormatStrings.gphUK : FormatStrings.gphUS;
+                MassRateUnit = IsMetric ? FormatStrings.kgph : FormatStrings.lbph;
                 // MainPressureUnit will be set in DataLoggerStart()
             }
 
@@ -187,9 +187,9 @@ namespace Orts.Viewer3D
                         Logger.Data(ConvertPressure(firstSteamEngine.LogBackPressurePSI, MainPressureUnit));
                         Logger.Data(ConvertPressure(firstSteamEngine.MeanEffectivePressurePSI, MainPressureUnit));
                         Logger.Data(ConvertTemp(steam.CurrentSuperheatTempF, true));
-                        Logger.Data(ConvertMassConsumption(steam.CylinderSteamUsageLBpS, true));
-                        Logger.Data(ConvertVolumeConsumption(steam.WaterConsumptionLbpS, true, WaterDensityKgpL));
-                        Logger.Data(ConvertMassConsumption(steam.FuelBurnRateSmoothedKGpS));
+                        Logger.Data(ConvertMassRate(steam.CylinderSteamUsageLBpS, true));
+                        Logger.Data(ConvertVolumeRate(steam.WaterConsumptionLbpS, true, WaterDensityKgpL));
+                        Logger.Data(ConvertMassRate(steam.FuelBurnRateSmoothedKGpS));
                         Logger.Data(steam.SuperheaterSteamUsageFactor.ToString("F2"));
                         Logger.Data(ConvertMass(steam.CumulativeCylinderSteamConsumptionLbs, true));
                         Logger.Data(ConvertVolume(steam.CumulativeWaterConsumptionLbs, true, WaterDensityKgpL));
@@ -273,7 +273,7 @@ namespace Orts.Viewer3D
                         Logger.Data(diesel.DieselEngines[0].RealRPM.ToString("F0"));
                         Logger.Data(diesel.DieselEngines[0].DemandedRPM.ToString("F0"));
                         Logger.Data(diesel.DieselEngines[0].LoadPercent.ToString("F0"));
-                        Logger.Data(ConvertVolumeConsumption(diesel.DieselFlowLps));
+                        Logger.Data(ConvertVolumeRate(diesel.DieselFlowLps));
                         Logger.Data(ConvertVolume(diesel.DieselLevelL));
                         if (diesel.DieselEngines.HasGearBox)
                         {
@@ -293,13 +293,13 @@ namespace Orts.Viewer3D
                     else if (Viewer.PlayerLocomotive is MSTSSteamLocomotive steam)
                     {
                         // Logger.Data(ConvertPower(W.FromHp(steam.IndicatedHorsePowerHP)));  -- for now using axle power
-                        Logger.Data(ConvertMassConsumption(steam.BlowerSteamUsageLBpS, true));
+                        Logger.Data(ConvertMassRate(steam.BlowerSteamUsageLBpS, true));
                         Logger.Data(ConvertPressure(steam.BoilerPressurePSI, MainPressureUnit));
                         Logger.Data(steam.CylinderCocksAreOpen.ToString());
                         Logger.Data(steam.CylinderCompoundOn.ToString());
-                        Logger.Data(ConvertMassConsumption(steam.EvaporationLBpS, true));
+                        Logger.Data(ConvertMassRate(steam.EvaporationLBpS, true));
                         Logger.Data(ConvertMass(steam.FireMassKG));
-                        Logger.Data(ConvertMassConsumption(steam.CylinderSteamUsageLBpS, true));
+                        Logger.Data(ConvertMassRate(steam.CylinderSteamUsageLBpS, true));
                         Logger.Data(steam.BlowerController?.CurrentValue.ToString("F0"));
                         Logger.Data(steam.DamperController?.CurrentValue.ToString("F0"));
                         Logger.Data(steam.FiringRateController?.CurrentValue.ToString("F0"));
@@ -343,9 +343,9 @@ namespace Orts.Viewer3D
                 Logger.Data($"Back Pressure [{MainPressureUnit.ToString()}]");
                 Logger.Data($"MEP [{MainPressureUnit.ToString()}]");
                 Logger.Data($"Superheat Temp [{(UseNativeUnits ? FormatStrings.f : TemperatureUnit)}]");
-                Logger.Data($"Steam consumption [{(UseNativeUnits ? FormatStrings.lbps : MassConsumptionUnit)}]");
-                Logger.Data($"Water consumption [{(UseNativeUnits ? FormatStrings.lbps : VolumeConsumptionUnit)}]");
-                Logger.Data($"Coal consumption [{MassConsumptionUnit}]");
+                Logger.Data($"Steam consumption [{(UseNativeUnits ? FormatStrings.lbps : MassRateUnit)}]");
+                Logger.Data($"Water consumption [{(UseNativeUnits ? FormatStrings.lbps : VolumeRateUnit)}]");
+                Logger.Data($"Coal consumption [{MassRateUnit}]");
                 Logger.Data("Cylinder Thermal Efficiency");
                 Logger.Data($"Cumulative Steam [{(UseNativeUnits ? FormatStrings.lb : MassUnit)}]");
                 Logger.Data($"Cumulative Water [{(UseNativeUnits ? FormatStrings.lb : VolumeUnit)}]");
@@ -414,7 +414,7 @@ namespace Orts.Viewer3D
                         Logger.Data("Real RPM");
                         Logger.Data("Demanded RPM");
                         Logger.Data("Load [%]");
-                        Logger.Data($"Fuel Flow [{VolumeConsumptionUnit}]");
+                        Logger.Data($"Fuel Flow [{VolumeRateUnit}]");
                         Logger.Data($"Fuel level [{VolumeUnit}]");
                         if (diesel.DieselEngines.HasGearBox)
                         {
@@ -434,13 +434,13 @@ namespace Orts.Viewer3D
                     else if (Viewer.PlayerLocomotive is MSTSSteamLocomotive steam)
                     {
                         // Logger.Data($"Available Traction Power [{PowerUnit}]");  -- for now using axle power
-                        Logger.Data($"Blower usage [{(UseNativeUnits ? FormatStrings.lbps : MassConsumptionUnit)}]");
+                        Logger.Data($"Blower usage [{(UseNativeUnits ? FormatStrings.lbps : MassRateUnit)}]");
                         Logger.Data($"Boiler [{MainPressureUnit.ToString()}]");
                         Logger.Data("Cylinder Cocks open");
                         Logger.Data("Cylinder Compound on");
-                        Logger.Data($"Evaporation [{(UseNativeUnits ? FormatStrings.lbps : MassConsumptionUnit)}]");
+                        Logger.Data($"Evaporation [{(UseNativeUnits ? FormatStrings.lbps : MassRateUnit)}]");
                         Logger.Data($"Fire Mass [{MassUnit}]");
-                        Logger.Data($"Steam usage [{(UseNativeUnits ? FormatStrings.lbps : MassConsumptionUnit)}]");
+                        Logger.Data($"Steam usage [{(UseNativeUnits ? FormatStrings.lbps : MassRateUnit)}]");
                         Logger.Data("Blower");
                         Logger.Data("Damper");
                         Logger.Data("Firing Rate");
@@ -532,24 +532,24 @@ namespace Orts.Viewer3D
             return string.Format(CultureInfo.CurrentCulture, "{0:F0}", value);
         }
 
-        /// <summary>Convert consumption in kilogram per second (or lb/s) to kg/h or lb/h, but without appending the unit.</summary>
-        string ConvertMassConsumption(float consumption, bool isPounds = false)
+        /// <summary>Convert mass rate in kilogram per second (or lb/s) to kg/h or lb/h, but without appending the unit.</summary>
+        string ConvertMassRate(float massRate, bool isPounds = false)
         {
-            if (UseNativeUnits) return consumption.ToString("F3");
-            if (isPounds) consumption = KgpS.FromLbpS(consumption);
-            float value = IsMetric ? consumption * 3600f : Kg.ToLb(consumption) * 3600f;
+            if (UseNativeUnits) return massRate.ToString("F3");
+            if (isPounds) massRate = KgpS.FromLbpS(massRate);
+            float value = IsMetric ? massRate * 3600f : Kg.ToLb(massRate) * 3600f;
             return string.Format(CultureInfo.CurrentCulture, "{0:F0}", value);
         }
 
         /// <summary>
-        /// Convert consumption in Liters per second (or lb/s) to L/h or gal-us/h or gal-uk/h, but without appending the unit.
+        /// Convert volume rate in Liters per second (or lb/s) to L/h or gal-us/h or gal-uk/h, but without appending the unit.
         /// Option to convert from lb/s to volume, using specified density.
         /// </summary>
-        string ConvertVolumeConsumption(float consumption, bool isPounds = false, float densityKgpL = WaterDensityKgpL)
+        string ConvertVolumeRate(float volumeRate, bool isPounds = false, float densityKgpL = WaterDensityKgpL)
         {
-            if (UseNativeUnits) return consumption.ToString("F3");
-            if (isPounds) consumption = KgpS.FromLbpS(consumption) / densityKgpL;
-            float value = IsMetric ? consumption * 3600f : IsUK ? L.ToGUK(consumption) * 3600f : L.ToGUS(consumption) * 3600f;
+            if (UseNativeUnits) return volumeRate.ToString("F3");
+            if (isPounds) volumeRate = KgpS.FromLbpS(volumeRate) / densityKgpL;
+            float value = IsMetric ? volumeRate * 3600f : IsUK ? L.ToGUK(volumeRate) * 3600f : L.ToGUS(volumeRate) * 3600f;
             return string.Format(CultureInfo.CurrentCulture, "{0:F1}", value);
         }
 
