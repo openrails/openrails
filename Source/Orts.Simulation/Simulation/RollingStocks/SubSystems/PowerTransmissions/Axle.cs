@@ -1861,6 +1861,16 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
         /// <returns>The tractive effort this axle should attempt to output after considering slip control.</returns>
         public float UpdateSlipControl(float targetForceN, SlipControlType slipSystem, float elapsedClockSeconds, bool useRampRates = false)
         {
+            MSTSLocomotive loco = Car as MSTSLocomotive;
+
+            // Only correct for slip in the same direction as the applied force
+            bool ignoreSlip = Math.Sign(AxleSpeedMpS - TrainSpeedMpS) != Math.Sign(DriveForceN);
+            bool slipControl = HuDIsWheelSlip && !ignoreSlip;
+
+            // If slipping, request automatic sanding from locomotive
+            if (slipControl && loco != null)
+                loco.AutomaticSanderTimer.Start();
+
             if (slipSystem == SlipControlType.Unknown || slipSystem == SlipControlType.None)
             {
                 // No slip control, do not limit the target tractive effort
@@ -1868,10 +1878,6 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
             }
 
             float forceRatio = DriveForceN / targetForceN;
-
-            // Only correct for slip in the same direction as the applied force
-            bool ignoreSlip = Math.Sign(AxleSpeedMpS - TrainSpeedMpS) != Math.Sign(DriveForceN);
-            bool slipControl = HuDIsWheelSlip && !ignoreSlip;
 
             if (slipSystem == SlipControlType.ReduceForce || slipSystem == SlipControlType.Full)
             {
@@ -1921,6 +1927,28 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
                     // by limiting target force to the limit of adhesion
                     float adhesionLimitN = MaximumWheelAdhesion * AxleGradientForceN;
 
+                    // Automatic sanding behavior
+                    if (loco != null && !slipControl)
+                    {
+                        if (!loco.AutomaticSanderTimer.Started)
+                        {
+                            if (Math.Abs(DriveForceN) > 0.95f * adhesionLimitN)
+                            {
+                                // Request automatic sanding from locomotive if actual tractive effort is close to adhesion limit
+                                loco.AutomaticSanderTimer.Start();
+                            }
+                        }
+                        else // Automatic sanding already requested
+                        {
+                            if (Math.Abs(DriveForceN) > 0.65f * adhesionLimitN)
+                            {
+                                // Extend duration of automatic sanding from locomotive if actual tractive effort is close to adhesion limit without sand
+                                // Estimating that sand gives ~50% extra adhesion limit
+                                loco.AutomaticSanderTimer.Start();
+                            }
+                        }
+                    }
+
                     // If ramp rates are defined, more precise creep control can be employed
                     if (useRampRates)
                     {
@@ -1930,8 +1958,8 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
                     }
 
                     // Consider that target force may be negative, sign of adhesion limit should match sign of target force
-                    if (Math.Abs(targetForceN) > Math.Abs(adhesionLimitN))
-                        targetForceN = Math.Abs(adhesionLimitN) * Math.Sign(targetForceN);
+                    if (Math.Abs(targetForceN) > adhesionLimitN)
+                        targetForceN = adhesionLimitN * Math.Sign(targetForceN);
                 }
             }
             else if (slipSystem == SlipControlType.CutPower)
