@@ -571,20 +571,36 @@ namespace Orts.Common
 
     // Power
     [Serializable()]
-    public sealed class PowerCommand : BooleanCommand
+    public sealed class PowerCommand : BooleanIndexCommand
     {
-        public static MSTSLocomotive Receiver { get; set; }
+        public static Train Receiver { get; set; }
 
-        public PowerCommand(CommandLog log, MSTSLocomotive receiver, bool toState)
-            : base(log, toState)
+        public PowerCommand(CommandLog log, int carIndex, bool toState)
+            : base(log, carIndex, toState)
         {
-            Receiver = receiver;
             Redo();
+        }
+
+        public PowerCommand(CommandLog log, MSTSLocomotive loco, bool toState)
+            : base(log, 0, toState)
+        {
+            Index = loco.Train.GetCarPosition(loco);
+            Redo(loco);
         }
 
         public override void Redo()
         {
-            Receiver?.SetPower(ToState);
+            if (Index >= 0 && Index < Receiver.Cars.Count && Receiver.Cars[Index] is MSTSLocomotive)
+            {
+                var loco = (MSTSLocomotive)Receiver.Cars[Index];
+                Redo(loco);
+            }
+            else Trace.TraceWarning($"Invalid locomotive index {Index} in command: {ToString()}");
+        }
+
+        private void Redo(MSTSLocomotive loco)
+        {
+            loco.SetPower(ToState);
         }
 
         public override string ToString()
@@ -595,20 +611,36 @@ namespace Orts.Common
 
     // MU commands connection
     [Serializable()]
-    public sealed class ToggleMUCommand : BooleanCommand
+    public sealed class ToggleMUCommand : BooleanIndexCommand
     {
-        public static MSTSLocomotive Receiver { get; set; }
+        public static Train Receiver { get; set; }
 
-        public ToggleMUCommand(CommandLog log, MSTSLocomotive receiver, bool toState)
-            : base(log, toState)
+        public ToggleMUCommand(CommandLog log, int carIndex, bool toState)
+            : base(log, carIndex, toState)
         {
-            Receiver = receiver;
             Redo();
+        }
+
+        public ToggleMUCommand(CommandLog log, MSTSLocomotive locomotive, bool toState)
+            : base(log, 0, toState)
+        {
+            Index = locomotive.Train.GetCarPosition(locomotive);
+            Redo(locomotive);
         }
 
         public override void Redo()
         {
-            Receiver?.ToggleMUCommand(ToState);
+            if (Index >= 0 && Index < Receiver.Cars.Count && Receiver.Cars[Index] is MSTSLocomotive)
+            {
+                var locomotive = (MSTSLocomotive)Receiver.Cars[Index];
+                Redo(locomotive);
+            }
+            else Trace.TraceWarning($"Invalid locomotive index {Index} in command: {ToString()}");
+        }
+
+        private void Redo(MSTSLocomotive locomotive)
+        {
+            locomotive.ToggleMUCommand(ToState);
         }
 
         public override string ToString()
@@ -1487,30 +1519,45 @@ namespace Orts.Common
         }
     }
 
-
     [Serializable()]
-    public sealed class ToggleBatterySwitchCommand : BooleanCommand
+    public sealed class ToggleBatterySwitchCommand : BooleanIndexCommand
     {
-        public static BatterySwitch Receiver { get; set; }
+        public static Train Receiver { get; set; }
+
+        public ToggleBatterySwitchCommand(CommandLog log, int carIndex, bool toState)
+            : base(log, carIndex, toState)
+        {
+            Redo();
+        }
 
         public ToggleBatterySwitchCommand(CommandLog log, MSTSWagon wagon, bool toState)
-            : base(log, toState)
+            : base(log, 0, toState)
         {
-            Receiver = wagon?.PowerSupply?.BatterySwitch;
-            Redo();
+            Index = wagon.Train.GetCarPosition(wagon);
+            Redo(wagon);
         }
 
         public override void Redo()
         {
-            if (Receiver?.Mode == BatterySwitch.ModeType.Switch)
+            if (Index >= 0 && Index < Receiver.Cars.Count && Receiver.Cars[Index].PowerSupply?.BatterySwitch != null)
             {
-                Receiver?.HandleEvent(ToState ? PowerSupplyEvent.CloseBatterySwitch : PowerSupplyEvent.OpenBatterySwitch);
+                var wagon = (MSTSWagon)Receiver.Cars[Index];
+                Redo(wagon);
             }
-            else if (Receiver?.Mode == BatterySwitch.ModeType.PushButtons)
+            else Trace.TraceWarning($"Invalid wagon index {Index} in command: {ToString()}");
+        }
+
+        private void Redo(MSTSWagon wagon)
+        {
+            if (wagon.PowerSupply.BatterySwitch.Mode == BatterySwitch.ModeType.Switch)
             {
-                Receiver?.HandleEvent(ToState ? PowerSupplyEvent.CloseBatterySwitchButtonPressed : PowerSupplyEvent.OpenBatterySwitchButtonPressed);
-                Receiver?.Update(0f);
-                Receiver?.HandleEvent(ToState ? PowerSupplyEvent.CloseBatterySwitchButtonReleased : PowerSupplyEvent.OpenBatterySwitchButtonReleased);
+                wagon.PowerSupply.BatterySwitch.HandleEvent(ToState ? PowerSupplyEvent.CloseBatterySwitch : PowerSupplyEvent.OpenBatterySwitch);
+            }
+            else if (wagon.PowerSupply.BatterySwitch.Mode == BatterySwitch.ModeType.PushButtons)
+            {
+                wagon.PowerSupply.BatterySwitch.HandleEvent(ToState ? PowerSupplyEvent.CloseBatterySwitchButtonPressed : PowerSupplyEvent.OpenBatterySwitchButtonPressed);
+                wagon.PowerSupply.BatterySwitch.Update(0f);
+                wagon.PowerSupply.BatterySwitch.HandleEvent(ToState ? PowerSupplyEvent.CloseBatterySwitchButtonReleased : PowerSupplyEvent.OpenBatterySwitchButtonReleased);
             }
         }
     }
@@ -1626,20 +1673,36 @@ namespace Orts.Common
     }
 
     [Serializable()]
-    public sealed class ConnectElectricTrainSupplyCableCommand : BooleanCommand
+    public sealed class ConnectElectricTrainSupplyCableCommand : BooleanIndexCommand
     {
-        public static MSTSWagon Receiver { get; set; }
+        public static Train Receiver { get; set; }
+
+        public ConnectElectricTrainSupplyCableCommand(CommandLog log, int carIndex, bool toState)
+            : base(log, carIndex, toState)
+        {
+            Redo();
+        }
 
         public ConnectElectricTrainSupplyCableCommand(CommandLog log, MSTSWagon car, bool toState)
-            : base(log, toState)
+            : base(log, 0, toState)
         {
-            Receiver = car;
-            Redo();
+            Index = car.Train.GetCarPosition(car);
+            Redo(car);
         }
 
         public override void Redo()
         {
-            Receiver.PowerSupply.FrontElectricTrainSupplyCableConnected = ToState;
+            if (Index >= 0 && Index < Receiver.Cars.Count && Receiver.Cars[Index].PowerSupply != null)
+            {
+                MSTSWagon car = (MSTSWagon)Receiver.Cars[Index];
+                Redo(car);
+            }
+            else Trace.TraceWarning($"Invalid car index {Index} in command: {ToString()}");
+        }
+
+        private void Redo(MSTSWagon car)
+        {
+            car.PowerSupply.FrontElectricTrainSupplyCableConnected = ToState;
         }
 
         public override string ToString()
