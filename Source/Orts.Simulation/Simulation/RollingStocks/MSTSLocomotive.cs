@@ -136,6 +136,8 @@ namespace Orts.Simulation.RollingStocks
         public bool VigilanceMonitor;
         public bool Sander; // State of physical sander switch (true if manual sanding is requested)
         public bool Sanding; // True if sanding is occurring (manual or otherwise) 
+        public bool ManualSanding; // True if sanding is occurring due to a manual request
+        public bool AutoSanding; // True if sanding is occurring due to an automatic request
         public bool Wiper;
         public bool BailOff;
         public bool DynamicBrake;
@@ -1325,6 +1327,7 @@ namespace Orts.Simulation.RollingStocks
             IndividualAxleControl = locoCopy.IndividualAxleControl;
             EngineType = locoCopy.EngineType;
             SandingSystemType = locoCopy.SandingSystemType;
+            HasSander = locoCopy.HasSander;
             TractionMotorType = locoCopy.TractionMotorType;
             TractiveForceCurves = locoCopy.TractiveForceCurves;
             TractionForceRampUpNpS = locoCopy.TractionForceRampUpNpS;
@@ -3663,7 +3666,10 @@ namespace Orts.Simulation.RollingStocks
                 }
             }
 
-            if (manualSandDemand || automaticSandDemand || emergencySandDemand)
+            ManualSanding = manualSandDemand;
+            AutoSanding = automaticSandDemand || emergencySandDemand;
+
+            if (ManualSanding || AutoSanding)
             {
                 if (!Sanding)
                     SignalEvent(Event.SandingOn);
@@ -5822,14 +5828,12 @@ namespace Orts.Simulation.RollingStocks
                     }
                 case CABViewControlTypes.ORTS_MANUAL_SANDING:
                     {
-                        bool manualSand = Sander && (ManualSanderMaxSpeedMpS < 0 || AbsSpeedMpS < ManualSanderMaxSpeedMpS);
-                        data = (Sanding && manualSand) ? 1 : 0;
+                        data = ManualSanding ? 1 : 0;
                         break;
                     }
                 case CABViewControlTypes.ORTS_AUTOMATIC_SANDING:
                     {
-                        bool autoSand = !(Sander && (ManualSanderMaxSpeedMpS < 0 || AbsSpeedMpS < ManualSanderMaxSpeedMpS));
-                        data = (Sanding && autoSand) ? 1 : 0;
+                        data = AutoSanding ? 1 : 0;
                         break;
                     }
                 case CABViewControlTypes.CLOCK:
