@@ -236,10 +236,9 @@ namespace Orts.Formats.Msts
         ORTS_EOT_DISARM,
         ORTS_EOT_ARM_TWO_WAY,
         ORTS_EOT_EMERGENCY_BRAKE,
-
         ORTS_MANUAL_SANDING,
-
         ORTS_AUTOMATIC_SANDING,
+        ORTS_TRAINLINE_WHEELSLIP,
 
         // TCS Controls
         ORTS_TCS,

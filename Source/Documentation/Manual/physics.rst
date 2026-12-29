@@ -337,12 +337,12 @@ sequence of the wheel slip development is shown on the pictures below. The
 conditions for actual speed and weather. The value of 63% means very good
 force transition. For values higher than ``( ORTSadhesion (
 ORTSSlipWarningThreshold ) )`` or 70% by default, the *Wheel slip*
-warning is displayed, but the force transition is still very good. This
-indication should warn you to use the throttle very carefully. Exceeding
-100%, the *Wheel slip* message is displayed and the wheels are starting
-to speed up, which can be seen on the speedometer or in external view 2.
-To reduce the wheel slip, use *throttle down*, sanding or the locomotive
-brake.
+warning is displayed on the HUD, but the force transition is still very
+good. This indication should warn you to use the throttle very carefully.
+Exceeding 100%, the *Wheel slip* message is displayed and the wheels are
+starting to speed up, which can be seen on the speedometer or in external
+view 2. To reduce the wheel slip, use *throttle down*, sanding or the
+locomotive brake.
 
 .. |image-paw1| image:: images/physics-adhesion-wheelslip-none.png
   :width: 33%
@@ -352,6 +352,17 @@ brake.
   :width: 33%
 
 |image-paw1| |image-paw2| |image-paw3|
+
+.. index::
+   single: ORTS_TRAINLINE_WHEELSLIP
+
+Wheel slip can also be indicated in cab views. The ``WHEELSLIP`` cab view
+control from MSTS shows the slipping state of the current locomotive.
+As some types of MU cable can send a wheel slip signal between locomotives,
+OR additionally provides the ``ORTS_TRAINLINE_WHEELSLIP`` cab view
+control, which is activated by any locomotive in the entire train slipping.
+The choice of trainlined or local wheel slip indication will depend on the
+specific rolling stock being represented.
 
 The *actual maximum* of the tractive force is based on the
 Curtius-Kniffler adhesion theory and can be adjusted by the aforementioned
@@ -460,7 +471,7 @@ i) In the TSECTION.DAT file add the entry ``ORTSRackShape ( )`` into all the tra
 ii) In the Rack locomotive ENG file it will be necessary to add one or more :ref:`Steam Engines <physics-multiple-steam-engines>`
  depending upon the type of rack locomotive being crerated.
 
-iii) It will also be necessary to define which axles are Adhesion or Rack driven. This can be done by adjusting the :ref:`Axles <physics-adhesion:>` parameters.
+iii) It will also be necessary to define which axles are Adhesion or Rack driven. This can be done by adjusting the :ref:`Axles <physics-adhesion>` parameters.
 
 iv) In the WAG file (for wagons only) add the entry ``BrakingCogWheelFitted`` to indicate that the cog wheel is used for braking.
 

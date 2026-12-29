@@ -2192,6 +2192,7 @@ namespace Orts.Viewer3D.RollingStock
                 case CABViewControlTypes.ORTS_MANUAL_SANDING:
                 case CABViewControlTypes.ORTS_AUTOMATIC_SANDING:
                 case CABViewControlTypes.WHEELSLIP:
+                case CABViewControlTypes.ORTS_TRAINLINE_WHEELSLIP:
                 case CABViewControlTypes.FRONT_HLIGHT:
                 case CABViewControlTypes.PANTOGRAPH:
                 case CABViewControlTypes.PANTOGRAPH2:

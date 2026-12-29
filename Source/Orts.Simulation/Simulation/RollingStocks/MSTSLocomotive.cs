@@ -5843,12 +5843,14 @@ namespace Orts.Simulation.RollingStocks
                     }
                 case CABViewControlTypes.WHEELSLIP:
                     {
-                        // FUTURE: Implement "WHEELSLIP_TRAINLINED"
-                        // to show if ANY locomotive is wheelslipping, not just current one
                         data = HuDIsWheelSlip ? 1 : 0;
                         break;
                     }
-
+                case CABViewControlTypes.ORTS_TRAINLINE_WHEELSLIP:
+                    {
+                        data = Train.HuDIsWheelSlip ? 1 : 0;
+                        break;
+                    }
                 case CABViewControlTypes.DIRECTION:
                 case CABViewControlTypes.DIRECTION_DISPLAY:
                     {
