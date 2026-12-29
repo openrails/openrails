@@ -1861,21 +1861,15 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
         /// <returns>The tractive effort this axle should attempt to output after considering slip control.</returns>
         public float UpdateSlipControl(float targetForceN, SlipControlType slipSystem, float elapsedClockSeconds, bool useRampRates = false)
         {
-            MSTSLocomotive loco = Car as MSTSLocomotive;
-
-            // Only correct for slip in the same direction as the applied force
-            bool ignoreSlip = Math.Sign(AxleSpeedMpS - TrainSpeedMpS) != Math.Sign(DriveForceN);
-            bool slipControl = HuDIsWheelSlip && !ignoreSlip;
-
-            // If slipping, request automatic sanding from locomotive
-            if (slipControl && loco != null)
-                loco.AutomaticSanderTimer.Start();
-
             if (slipSystem == SlipControlType.Unknown || slipSystem == SlipControlType.None)
             {
                 // No slip control, do not limit the target tractive effort
                 return SlipControlForceN = targetForceN;
             }
+
+            // Only correct for slip in the same direction as the applied force
+            bool ignoreSlip = Math.Sign(AxleSpeedMpS - TrainSpeedMpS) != Math.Sign(DriveForceN);
+            bool slipControl = HuDIsWheelSlip && !ignoreSlip;
 
             float forceRatio = DriveForceN / targetForceN;
 
@@ -1928,7 +1922,7 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
                     float adhesionLimitN = MaximumWheelAdhesion * AxleGradientForceN;
 
                     // Automatic sanding behavior
-                    if (loco != null && !slipControl)
+                    if (Car is MSTSLocomotive loco)
                     {
                         if (!loco.AutomaticSanderTimer.Started)
                         {

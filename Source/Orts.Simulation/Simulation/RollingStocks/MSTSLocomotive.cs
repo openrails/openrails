@@ -3627,7 +3627,10 @@ namespace Orts.Simulation.RollingStocks
             bool automaticSandDemand = false;
             if (AutomaticSanderTimeS >= 0)
             {
-                // AutoSanderTimer is started by the slip control system
+                // AutomaticSanderTimer may also be started by axles with the Full slip control system
+                if (HuDIsWheelSlip)
+                    AutomaticSanderTimer.Start();
+
                 if (AutomaticSanderTimer.Started && (AutomaticSanderMaxSpeedMpS < 0 || AbsSpeedMpS < AutomaticSanderMaxSpeedMpS))
                 {
                     automaticSandDemand = true;
