@@ -176,7 +176,7 @@ namespace Orts.Viewer3D.RollingStock
             UserInputCommands.Add(UserCommand.ControlEmergencyPushButton, new Action[] { Noop, () => new EmergencyPushButtonCommand(Viewer.Log, !Locomotive.EmergencyButtonPressed) });
             UserInputCommands.Add(UserCommand.ControlEOTEmergencyBrake, new Action[] { Noop, () => new ToggleEOTEmergencyBrakeCommand(Viewer.Log) });
             UserInputCommands.Add(UserCommand.ControlSander, new Action[] { () => new SanderCommand(Viewer.Log, false), () => new SanderCommand(Viewer.Log, true) });
-            UserInputCommands.Add(UserCommand.ControlSanderToggle, new Action[] { Noop, () => new SanderCommand(Viewer.Log, !Locomotive.Sander) });
+            UserInputCommands.Add(UserCommand.ControlLeadAxleSander, new Action[] { () => new LeadAxleSanderCommand(Viewer.Log, false), () => new LeadAxleSanderCommand(Viewer.Log, true) });
             UserInputCommands.Add(UserCommand.ControlWiper, new Action[] { Noop, () => new WipersCommand(Viewer.Log, !Locomotive.Wiper) });
             UserInputCommands.Add(UserCommand.ControlHorn, new Action[] { () => new HornCommand(Viewer.Log, false), () => new HornCommand(Viewer.Log, true) });
             UserInputCommands.Add(UserCommand.ControlBell, new Action[] { () => new BellCommand(Viewer.Log, false), () => new BellCommand(Viewer.Log, true) });
@@ -2188,6 +2188,7 @@ namespace Orts.Viewer3D.RollingStock
                 case CABViewControlTypes.WHISTLE:
                 case CABViewControlTypes.BELL:
                 case CABViewControlTypes.SANDERS:
+                case CABViewControlTypes.ORTS_LEAD_AXLE_SANDER:
                 case CABViewControlTypes.SANDING:
                 case CABViewControlTypes.ORTS_MANUAL_SANDING:
                 case CABViewControlTypes.ORTS_AUTOMATIC_SANDING:
@@ -2413,6 +2414,7 @@ namespace Orts.Viewer3D.RollingStock
                 case CABViewControlTypes.VACUUM_EXHAUSTER: new VacuumExhausterCommand(Viewer.Log, ChangedValue(Locomotive.VacuumExhausterPressed ? 1 : 0) > 0); break;
                 case CABViewControlTypes.BELL: new BellCommand(Viewer.Log, ChangedValue(Locomotive.Bell ? 1 : 0) > 0); break;
                 case CABViewControlTypes.SANDERS: new SanderCommand(Viewer.Log, ChangedValue(Locomotive.Sander ? 1 : 0) > 0); break;
+                case CABViewControlTypes.ORTS_LEAD_AXLE_SANDER: new LeadAxleSanderCommand(Viewer.Log, ChangedValue(Locomotive.LeadAxleSander ? 1 : 0) > 0); break;
                 case CABViewControlTypes.PANTOGRAPH: new PantographCommand(Viewer.Log, 1, ChangedValue(Locomotive.Pantographs[1].CommandUp ? 1 : 0) > 0); break;
                 case CABViewControlTypes.PANTOGRAPH2: new PantographCommand(Viewer.Log, 2, ChangedValue(Locomotive.Pantographs[2].CommandUp ? 1 : 0) > 0); break;
                 case CABViewControlTypes.ORTS_PANTOGRAPH3: new PantographCommand(Viewer.Log, 3, ChangedValue(Locomotive.Pantographs[3].CommandUp ? 1 : 0) > 0); break;

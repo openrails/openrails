@@ -92,6 +92,7 @@ namespace Orts.Simulation
       , Overcharge
       // Cab Devices
       , Sander
+      , LeadAxleSander
       , Alerter
       , Horn
       , Whistle
@@ -244,7 +245,8 @@ namespace Orts.Simulation
                 , new string [] { GetString("Quick Release"), GetString("off"), null, GetString("on") }
                 , new string [] { GetString("Overcharge"), GetString("off"), null, GetString("on") }
                 // Cab Devices
-                , new string [] { GetString("Sander"), GetString("off"), null, GetString("on") } 
+                , new string [] { GetString("Sander"), GetString("off"), null, GetString("on") }
+                , new string [] { GetString("Lead Axle Sander"), GetString("off"), null, GetString("on") }
                 , new string [] { GetString("Alerter"), GetString("acknowledge"), null, GetParticularString("Alerter", "sound") } 
                 , new string [] { GetString("Horn"), GetString("off"), null, GetParticularString("Horn", "sound") } 
                 , new string [] { GetString("Whistle"), GetString("off"), null, GetString("blow") }        // Horn for steam locomotives

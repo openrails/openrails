@@ -5460,6 +5460,47 @@ direction, ie in front of wheel.
 direction, ie behind wheel. Leave this parameter out, or set it to 0, if reverse sander is not equipped.
 
 
+.. _physics-sander-controls:
+
+Sander Controls
+---------------
+
+.. index::
+   single: Sanding
+   single: SandingToggle
+   single: SANDERS
+
+Sanding can be requested manually by the user as long as a ``Sanding`` control is present in the ``EngineControllers``
+section of the locomotive's engine file, using the default keybind ``X``. If this sanding switch is desired to behave
+as a toggle instead of a momentary pushbutton, use the control ``SandingToggle`` instead. In cabviews, the ``SANDERS``
+cab view control can be used to control manual sanding. This control sends a message to all locomotives in the train
+to apply sand, though each locomotive will only actually apply sand if the locomotive speed is below the maximum
+sanding speed, specified by the ``Sanding`` parameter in the engine section of the locomotive's .eng file.
+
+.. index::
+   single: ORTS_Lead_Axle_Sanding
+   single: ORTS_Lead_Axle_Sanding_Toggle
+   single: ORTSLeadAxleSanderMaxSpeed
+   single: ORTS_LEAD_AXLE_SANDER
+
+However, many locomotives can only apply sand locally or have a secondary sand system that only applies sand
+locally. To support this, OR includes a *lead axle sanding* system that only applies sand on the locomotive
+being controlled.
+
+To enable lead axle sanding, add an ``ORTS_Lead_Axle_Sanding`` control to the ``EngineControllers`` section.
+If the real locomotive has a toggle switch for this system instead of a momentary pushbutton, then
+``ORTS_Lead_Axle_Sanding_Toggle`` should be used instead. The default keybind is ``Shift + X``.
+
+Lead axle sanding often has a different speed limit than trainlined sanding, or potentially no speed limit at all.
+To set the maximum speed for lead axle sanding, add ``ORTSLeadAxleSanderMaxSpeed ( v )`` to the engine section
+of the locomotive's .eng file. Lead axle sanding will only be allowed below the given speed ``v``. If the
+parameter is left out, there will be no speed limit on lead axle sanding (though other speed limits on
+other sanding modes will still apply.)
+
+In cab views, the control ``ORTS_LEAD_AXLE_SANDER`` can be used to control the state of the lead axle sander
+switch.
+
+
 .. _physics-automatic-sanding:
 
 Automatic Sanding
@@ -5487,12 +5528,13 @@ leave the speed limit disabled.
 
 ``ORTSEmergencySanderTime ( t )`` - Some locomotives automatically apply sand during an emergency brake
 application to reduce the chance of wheel slide. When this parameter is present, sanding will occur
-automatically on this locomotive when an emergency brake application happens (regardless of speed),
-and sanding will continue for the specified time ``t``. Specifying a time of 0 will result in sanding
-remaining on until the train comes to a stop. If this parameter is left out, automatic sanding will
-not happen during an emergency brake application.
+automatically on all locomotives when this locomotive initiates an emergency brake application
+(regardless of speed), and sanding will continue for the specified time ``t``. Specifying a time of 0
+will result in sanding remaining on until the train comes to a stop. If this parameter is left out,
+automatic sanding will not happen during an emergency brake application.
 
 .. index::
+   single: SANDING
    single: ORTS_MANUAL_SANDING
    single: ORTS_AUTOMATIC_SANDING
 
