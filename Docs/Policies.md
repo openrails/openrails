@@ -1,4 +1,4 @@
-# Project Policies
+# Policies for Open Rails
 
 This document records the policies currently in place under which the Project Team operates.
 

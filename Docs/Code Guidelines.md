@@ -1,4 +1,4 @@
-# Open Rails Code Guidelines
+# Code guidelines for Open Rails
 
 ## Logging
 
