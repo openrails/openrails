@@ -414,6 +414,7 @@ a 3 cylinder locomotive would be - ORTSWheelCrankAngleDifference ( 0deg, 120deg,
 
 Automatic Wheel Slip Control
 ----------------------------
+
 .. index::
    single: ORTSSlipControlSystem
    
@@ -426,6 +427,9 @@ such a system. A selection of common varieties of slip control system
 have been provided, the type of which depending on the setting of
 ``ORTSSlipControlSystem``.
 
+ * ``ORTSSlipControlSystem ( None )`` - The default behavior. Power is
+   not modulated at all during wheel slip, requiring manual adjustment
+   of the throttle/dynamic brake handle.
  * ``ORTSSlipControlSystem ( CutPower )`` - When wheel slip is detected,
    power/dynamic braking is immediately reduced to 0. Power/braking will
    not be restored until both the throttle and dynamic brake levers are
@@ -441,8 +445,70 @@ have been provided, the type of which depending on the setting of
    small levels of slip to maximize grip.
 
 Many of these systems also include automatic sanding in real life,
-which may be added to any of these systems using the dedicated
-:ref:`automatic sanding feature<physics-automatic-sanding>`.
+which may be added to any of these systems, even the ``None`` case,
+using the dedicated :ref:`automatic sanding feature<physics-automatic-sanding>`.
+
+
+.. _physics-anti-slip-brake:
+
+Anti Slip Brake
+---------------
+
+Instead of automatically modulating power output, or sometimes
+in combination with modulating power output, older locomotives
+often used a local application of locomotive brakes to mitigate
+wheel slip.
+
+.. index::
+   single: ORTSAutomaticAntiSlipBrakePressure
+
+Anti slip braking systems were produced in both automatic and
+manual forms, OR supports both. ``ORTSAutomaticAntiSlipBrakePressure ( p )``
+controls the automatic system. When weel slip is detected,
+brake pressure, specified by the value ``p``, is applied to
+this locomotive's engine brake line. When slip is no longer
+detected, this pressure is removed. Note that this is only used
+during wheel slip when powering, friction brakes are not helpful
+in resolving wheel skid during dynamic braking. If this parameter
+is not present, anti slip braking will not be used.
+
+.. index::
+   single: ORTSAntiSlipBrakePressure
+   single: ORTS_Anti_Slip_Brake
+   single: ORTS_Anti_Slip_Brake_Toggle
+   single: ORTS_ANTI_SLIP_BRAKE
+
+The manual system requires additional set-up. ``ORTSAntiSlipBrakePressure ( p )``
+specifies the pressure ``p`` to be applied to this locomotive's engine
+brake line when the anti slip brake button is pressed. To add an
+anti slip brake button to a locomotive, add the ``ORTS_Anti_Slip_Brake``
+parameter to the ``EngineControllers`` section of the locomotive's
+.eng file. If the anti slip brake is supposed to be a toggle switch
+instead of a momentary button, use ``ORTS_Anti_Slip_Brake_Toggle`` instead.
+The default keybind for the anti slip brake is ``Ctrl + X``. In
+cab views, an anti slip brake control can be added using the cab view control
+``ORTS_ANTI_SLIP_BRAKE``, though this will only function if the
+anti slip brake has also been added to the ``EngineControllers``.
+
+For best results on both the automatic and manual systems,
+anti slip braking should be used in conjunction with
+:ref:`relay valves<physics-relay-valve>`. The rate of
+application and release of anti slip braking will be
+controlled by ``ORTSBrakeRelayValveApplicationRate``
+and ``ORTSBrakeRelayValveReleaseRate``, respectively. Note
+that the actual brake cylinder pressure developed depends
+on the settings of ``ORTSEngineBrakeRelayValveRatio`` and
+``ORTSEngineBrakeRelayValveInshot`` (the pressure ``p``
+is the pressure **input** to the engine brake relay valve).
+If the current automatic brake or engine brake application
+results in a higher brake cylinder pressure, those take
+priority over the anti slip brake.
+
+Anti slip braking functions with or without any style of
+:ref:`wheel slip control<physics-slip-control>` and
+can optionally be used with
+:ref:`automatic sanding<physics-automatic-sanding>` to
+create a wide variety of adhesion management systems.
 
 
 .. _physics-rack_railway:
@@ -4068,6 +4134,9 @@ MaxAuxilaryChargingRate and EmergencyResChargingRate.
   pressure is electrically controlled at every fitted car.
 - ``Wagon(ORTSEPBrakeInhibitsTripleValve`` -- Set to 1 if the car is fitted with a
   selector valve that ignores brake pipe pressure when EP brakes are operational.
+
+.. _physics-relay-valve:
+
 - ``Wagon(ORTSBrakeRelayValveRatio`` -- Determines the proportionality constant
   between pressure as demanded by the triple valve and brake cylinder pressure.
   This is achieved via a relay valve which sets BC pressure proportionally.

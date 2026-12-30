@@ -146,6 +146,8 @@ namespace Orts.Common
         SanderOn,
         LeadAxleSanderOff,
         LeadAxleSanderOn,
+        AntiSlipBrakeOff,
+        AntiSlipBrakeOn,
         SandingOff,
         SandingOn,
         SemaphoreArm,

@@ -174,6 +174,7 @@ namespace ORTS.Common.Input
         [GetString("Control EOT Emergency Brake")] ControlEOTEmergencyBrake,
         [GetString("Control Sander")] ControlSander,
         [GetString("Control Lead Axle Sander")] ControlLeadAxleSander,
+        [GetString("Control Anti Slip Brake")] ControlAntiSlipBrake,
         [GetString("Control Wiper")] ControlWiper,
         [GetString("Control Horn")] ControlHorn,
         [GetString("Control Bell")] ControlBell,

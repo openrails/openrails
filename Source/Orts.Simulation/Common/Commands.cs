@@ -1253,6 +1253,50 @@ namespace Orts.Common
     }
 
     [Serializable()]
+    public sealed class AntiSlipBrakeCommand : BooleanCommand
+    {
+        public static MSTSLocomotive Receiver { get; set; }
+
+        public AntiSlipBrakeCommand(CommandLog log, bool toState)
+            : base(log, toState)
+        {
+            Redo();
+        }
+
+        public override void Redo()
+        {
+            if (Receiver.AntiSlipBrakeType == MSTSLocomotive.SwitchType.Momentary)
+            {
+                if (ToState)
+                {
+                    if (!Receiver.AntiSlipBrake)
+                        Receiver.SignalEvent(Event.AntiSlipBrakeOn);
+                }
+                else
+                {
+                    Receiver.SignalEvent(Event.AntiSlipBrakeOff);
+                }
+            }
+            else if (Receiver.AntiSlipBrakeType == MSTSLocomotive.SwitchType.Toggle)
+            {
+                if (ToState)
+                {
+                    if (Receiver.AntiSlipBrake)
+                        Receiver.SignalEvent(Event.AntiSlipBrakeOff);
+                    else
+                        Receiver.SignalEvent(Event.AntiSlipBrakeOn);
+                }
+            }
+            // Report();
+        }
+
+        public override string ToString()
+        {
+            return base.ToString() + " - " + (ToState ? "on" : "off");
+        }
+    }
+
+    [Serializable()]
     public sealed class AlerterCommand : BooleanCommand
     {
         public static MSTSLocomotive Receiver { get; set; }
