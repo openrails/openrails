@@ -115,6 +115,7 @@ namespace Orts.Simulation
       // Track Devices
       , SwitchAhead
       , SwitchBehind
+      , Switch
       // Simulation
       , SimulationSpeed
       , Uncouple
@@ -268,6 +269,7 @@ namespace Orts.Simulation
                 // Track Devices
                 , new string [] { GetString("Switch Ahead"), null, null, GetParticularString("Switch", "change"), null, null, GetString("locked. Use Control+M to change signals to manual mode then re-try.") } 
                 , new string [] { GetString("Switch Behind"), null, null, GetParticularString("Switch", "change"), null, null, GetString("locked. Use Control+M to change signals to manual mode then re-try.") } 
+                , new string [] { GetString("Switch"), null, null, GetParticularString("Switch", "change"), null, null, GetString("locked. Use Control+M to change signals to manual mode then re-try.") }
                 // Simulation
                 , new string [] { GetString("Simulation Speed"), GetString("reset"), null, null, GetString("decrease"), GetString("increase") } 
                 , new string [] { GetString("Uncouple After") } 
