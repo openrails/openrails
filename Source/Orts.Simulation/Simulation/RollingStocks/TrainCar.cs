@@ -315,8 +315,8 @@ namespace Orts.Simulation.RollingStocks
         public Vector3 RearCouplerLocation;
         public int RearCouplerLocationTileX;
         public int RearCouplerLocationTileZ;
-        public float AdvancedCouplerDynamicTensionSlackLimitM;   // Varies as coupler moves
-        public float AdvancedCouplerDynamicCompressionSlackLimitM; // Varies as coupler moves
+        public float AdvancedCouplerCurrentDynamicTensionSlackM;   // Current value of the tension slack in the coupler, varies as coupler moves, held and updated as required by the solver
+        public float AdvancedCouplerCurrentDynamicCompressionSlackM; // Current value of the compression slack in the coupler, varies as coupler moves, held and updated as required by the solver
 
         public bool WheelSlip;  // true if locomotive wheels slipping
         public bool WheelSlipWarning;
@@ -684,6 +684,9 @@ namespace Orts.Simulation.RollingStocks
         public float CouplerForceC; // left hand side value above diagonal
         public float CouplerForceG; // temporary value used by solver
         public float CouplerForceR; // right hand side value
+        /// <summary>
+        /// Resultant Coupler force, -ve when pulling (tension), +ve when pushing (compression). This is the force transmitted through the coupler to the next car.
+        /// </summary>
         public float CouplerForceU; // result
         public float ImpulseCouplerForceUN;
         public SmoothedData CouplerForceUSmoothed = new SmoothedData(1.0f);
@@ -2604,7 +2607,7 @@ public string GetCurveDirection()
             return 0.03f;
         }
         
-        public virtual float GetMaximumSimpleCouplerSlack2M()
+        public virtual float GetMaximumSimpleCouplerSlackZone2M()
         {
             return 0.035f;
         }
@@ -2616,12 +2619,12 @@ public string GetCurveDirection()
 
         // Advanced coupler parameters
 
-        public virtual float GetCouplerTensionStiffness1N()
+        public virtual float GetCouplerTensionForceAtZ2EndN()
         {
             return 1e7f;
         }
 
-        public virtual float GetCouplerTensionStiffness2N()
+        public virtual float GetCouplerTensionForceAtZ3EndN()
         {
             return 2e7f;
         }
@@ -2646,62 +2649,62 @@ public string GetCurveDirection()
             return 0.8f;
         }
 
-        public virtual float GetCouplerCompressionStiffness1N()
+        public virtual float GetCouplerCompressionForceAtZ2EndN()
         {
             return 1e7f;
         }
 
-        public virtual float GetCouplerCompressionStiffness2N()
+        public virtual float GetCouplerCompressionForceAtZ3EndN()
         {
             return 2e7f;
         }
 
-        public virtual float GetCouplerTensionSlackAM()
+        public virtual float GetCouplerTensionSlackAtZ2EndM()
         {
             return 0;
         }
 
-        public virtual float GetCouplerTensionSlackBM()
+        public virtual float GetCouplerTensionSlackAtZ3EndM()
         {
             return 0.1f;
         }
  
-        public virtual float GetCouplerCompressionSlackAM()
+        public virtual float GetCouplerCompressionSlackAtZ2EndM()
         {
             return 0;
         }
  
-        public virtual float GetCouplerCompressionSlackBM()
+        public virtual float GetCouplerCompressionSlackAtZ3EndM()
         {
             return 0.1f;
         }
 
-        public virtual float GetMaximumCouplerTensionSlack1M()
+        public virtual float GetMaximumCouplerTensionSlackForZ1M()
         {
             return 0.05f;
         }
          
-        public virtual float GetMaximumCouplerTensionSlack2M()
+        public virtual float GetMaximumCouplerTensionSlackForZ2M()
         {
             return 0.1f;
         }
  
-        public virtual float GetMaximumCouplerTensionSlack3M()
+        public virtual float GetMaximumCouplerTensionSlackForZ3M()
         {
             return 0.13f;
         }
 
-        public virtual float GetMaximumCouplerCompressionSlack1M()
+        public virtual float GetMaximumCouplerCompressionSlackForZ1M()
         {
             return 0.05f;
         }
 
-        public virtual float GetMaximumCouplerCompressionSlack2M()
+        public virtual float GetMaximumCouplerCompressionSlackForZ2M()
         {
             return 0.1f;
         }
  
-        public virtual float GetMaximumCouplerCompressionSlack3M()
+        public virtual float GetMaximumCouplerCompressionSlackForZ3M()
         {
             return 0.13f;
         }
@@ -2716,12 +2719,12 @@ public string GetCurveDirection()
             return 1e10f;
         }
 
-        public virtual float GetCouplerTensionR0Y() // Sets the break force????
+        public virtual float GetCouplerTensionSlackAtZ1End() 
         {
             return 0.0001f;
         }
 
-        public virtual float GetCouplerCompressionR0Y() // Sets the break force????
+        public virtual float GetCouplerCompressionSlackAtZ1EndM()
         {
             return 0.0001f;
         }
