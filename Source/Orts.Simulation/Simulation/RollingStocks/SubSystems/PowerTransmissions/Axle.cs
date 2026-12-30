@@ -1921,28 +1921,6 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
                     // by limiting target force to the limit of adhesion
                     float adhesionLimitN = MaximumWheelAdhesion * AxleGradientForceN;
 
-                    // Automatic sanding behavior
-                    if (Car is MSTSLocomotive loco)
-                    {
-                        if (!loco.AutomaticSanderTimer.Started)
-                        {
-                            if (Math.Abs(DriveForceN) > 0.95f * adhesionLimitN)
-                            {
-                                // Request automatic sanding from locomotive if actual tractive effort is close to adhesion limit
-                                loco.AutomaticSanderTimer.Start();
-                            }
-                        }
-                        else // Automatic sanding already requested
-                        {
-                            if (Math.Abs(DriveForceN) > 0.65f * adhesionLimitN)
-                            {
-                                // Extend duration of automatic sanding from locomotive if actual tractive effort is close to adhesion limit without sand
-                                // Estimating that sand gives ~50% extra adhesion limit
-                                loco.AutomaticSanderTimer.Start();
-                            }
-                        }
-                    }
-
                     // If ramp rates are defined, more precise creep control can be employed
                     if (useRampRates)
                     {
@@ -1952,8 +1930,8 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
                     }
 
                     // Consider that target force may be negative, sign of adhesion limit should match sign of target force
-                    if (Math.Abs(targetForceN) > adhesionLimitN)
-                        targetForceN = adhesionLimitN * Math.Sign(targetForceN);
+                    if (Math.Abs(targetForceN) > Math.Abs(adhesionLimitN))
+                        targetForceN = Math.Abs(adhesionLimitN) * Math.Sign(targetForceN);
                 }
             }
             else if (slipSystem == SlipControlType.CutPower)

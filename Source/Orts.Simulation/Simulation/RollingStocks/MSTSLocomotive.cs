@@ -107,13 +107,6 @@ namespace Orts.Simulation.RollingStocks
             ContinuousSound
         }
 
-        public enum SwitchType
-        {
-            None, // Switch is not present
-            Momentary, // Switch must be held continuously
-            Toggle // Switch swaps state every interaction
-        }
-
         public bool DriveCogWheelFitted = false;
 
         public float CogWheelGearingFactor = 1.0f; // gearing ratio for cog wheel to axle
@@ -142,13 +135,8 @@ namespace Orts.Simulation.RollingStocks
 
         public bool AlerterSnd;
         public bool VigilanceMonitor;
-        public bool Sander; // State of physical sander switch (true if manual sanding is requested)
-        public SwitchType SanderType = SwitchType.None;
-        public bool LeadAxleSander; // State of physical lead axle sander switch (true if manual sanding is requested)
-        public SwitchType LeadAxleSanderType = SwitchType.None;
+        public bool Sander; // State of physical sander switch
         public bool Sanding; // True if sanding is occurring (manual or otherwise) 
-        public bool ManualSanding; // True if sanding is occurring due to a manual request
-        public bool AutoSanding; // True if sanding is occurring due to an automatic request
         public bool Wiper;
         public bool BailOff;
         public bool DynamicBrake;
@@ -267,10 +255,6 @@ namespace Orts.Simulation.RollingStocks
         }
         public SlipControlType SlipControlSystem;
         public bool IndividualAxleControl = false; // Can the tractive effort of axles be managed individually? FUTURE: Add user input for this
-        public bool AntiSlipBrake; // State of physical anti-slip brake switch
-        public SwitchType AntiSlipBrakeType;
-        public float AntiSlipBrakePressurePSI;
-        public float AutomaticAntiSlipBrakePressurePSI;
         float BaseFrictionCoefficientFactor;  // Factor used to adjust Curtius formula depending upon weather conditions
         float SlipFrictionCoefficientFactor;
         public float SteamStaticWheelForce;
@@ -280,23 +264,6 @@ namespace Orts.Simulation.RollingStocks
         bool DebugSpeedReached = false; // Used for debugging adhesion coefficient
         float DebugSpeedIncrement = 1; // Used for debugging adhesion coefficient
         float DebugSpeed = 1; // Used for debugging adhesion coefficient
-        public enum SandingSystemTypes
-        {
-            Unknown,
-            Air,
-            Steam,
-            Gravity,
-        }
-
-        public SandingSystemTypes SandingSystemType;
-        public float SanderMaxEffectiveSpeedMpS;
-        public float ManualSanderMaxSpeedMpS = -1.0f; // -1: No limit on sanding speed
-        public float LeadAxleSanderMaxSpeedMpS = -1.0f; // -1: No limit on sanding speed
-        public float AutomaticSanderTimeS = -1.0f; // -1: No automatic sanding
-        public Timer AutomaticSanderTimer;
-        public float AutomaticSanderMaxSpeedMpS = -1.0f; // -1: No max speed
-        public float EmergencySanderTimeS = -1.0f; // -1: No emergency sanding
-        public Timer EmergencySanderTimer;
 
         // parameters for Track Sander, value of -1 means undefined, value of 0 means sander not equipped
         public float MaxTrackSandBoxCapacityM3 = -1; // Capacity of sandbox
@@ -494,6 +461,8 @@ namespace Orts.Simulation.RollingStocks
         public float MSTSSpeedOfMaxContinuousForceMpS;  // Speed where maximum tractive effort occurs - MSTS parameter if used
         public float ContinuousForceTimeFactor = 1800;
         public bool AdvancedAdhesionModel = false; // flag set depending upon adhesion model used.
+        public float SanderSpeedEffectUpToMpS;
+        public float SanderSpeedOfMpS = 30.0f;
         public string EngineOperatingProcedures;
 
         public bool EmergencyButtonPressed { get; set; }
@@ -1006,6 +975,18 @@ namespace Orts.Simulation.RollingStocks
                 case "engine(dieselenginespeedofmaxtractiveeffort": MSTSSpeedOfMaxContinuousForceMpS = stf.ReadFloatBlock(STFReader.UNITS.Speed, null); break;
                 case "engine(maxvelocity": MaxSpeedMpS = stf.ReadFloatBlock(STFReader.UNITS.Speed, null); break;
                 case "engine(ortsunloadingspeed": UnloadingSpeedMpS = stf.ReadFloatBlock(STFReader.UNITS.Speed, null); break;
+                case "engine(ortsslipcontrolsystem":
+                    stf.MustMatch("(");
+                    string slipControlType = stf.ReadString();
+                    try
+                    {
+                        SlipControlSystem = (SlipControlType)Enum.Parse(typeof(SlipControlType), slipControlType, true);
+                    }
+                    catch
+                    {
+                        STFException.TraceWarning(stf, "Skipped unknown slip control system " + slipControlType);
+                    }
+                    break;
                 case "engine(type":
                     stf.MustMatch("(");
                     var engineType = stf.ReadString();
@@ -1030,10 +1011,7 @@ namespace Orts.Simulation.RollingStocks
                         STFException.TraceWarning(stf, "Skipped unknown engine type " + sandingType);
                     }
                     break;
-                case "engine(ortsleadaxlesandermaxspeed": LeadAxleSanderMaxSpeedMpS = stf.ReadFloatBlock(STFReader.UNITS.Speed, null); break;
-                case "engine(ortsautomaticsandertime": AutomaticSanderTimeS = stf.ReadFloatBlock(STFReader.UNITS.Time, null); break;
-                case "engine(ortsautomaticsandermaxspeed": AutomaticSanderMaxSpeedMpS = stf.ReadFloatBlock(STFReader.UNITS.Speed, null); break;
-                case "engine(ortsemergencysandertime": EmergencySanderTimeS = stf.ReadFloatBlock(STFReader.UNITS.Time, null); break;
+
                 case "engine(ortstractionmotortype":
                     stf.MustMatch("(");
                     string tractionMotorType = stf.ReadString().ToUpper();
@@ -1064,12 +1042,6 @@ namespace Orts.Simulation.RollingStocks
                 case "engine(enginecontrollers(brake_dynamic": DynamicBrakeController.Parse(stf); break;
                 case "engine(enginecontrollers(orts_force_selector": if (CruiseControl != null) CruiseControl.MaxForceSelectorController = new MSTSNotchController(stf); break;
                 case "engine(enginecontrollers(orts_speed_selector": if (CruiseControl != null) CruiseControl.SpeedSelectorController = new MSTSNotchController(stf); break;
-                case "engine(enginecontrollers(sanding": SanderType = SwitchType.Momentary; break;
-                case "engine(enginecontrollers(sandingtoggle": SanderType = SwitchType.Toggle; break;
-                case "engine(enginecontrollers(orts_lead_axle_sanding": LeadAxleSanderType = SwitchType.Momentary; break;
-                case "engine(enginecontrollers(orts_lead_axle_sanding_toggle": LeadAxleSanderType = SwitchType.Toggle; break;
-                case "engine(enginecontrollers(orts_anti_slip_brake": AntiSlipBrakeType = SwitchType.Momentary; break;
-                case "engine(enginecontrollers(orts_anti_slip_brake_toggle": AntiSlipBrakeType = SwitchType.Toggle; break;
                 case "engine(ortslocomotivedrivewheelonlybraking":
                     var wheelbraking = stf.ReadIntBlock(null);
                     if (wheelbraking == 1)
@@ -1156,7 +1128,7 @@ namespace Orts.Simulation.RollingStocks
                 case "engine(ortsdynamicbrakeforcecurves": DynamicBrakeForceCurves = new InterpolatorDiesel2D(stf, false); break;
                 case "engine(ortscontinuousforcetimefactor": ContinuousForceTimeFactor = stf.ReadFloatBlock(STFReader.UNITS.None, null); break;
                 case "engine(ortssanderspeedeffectupto":
-                case "engine(orts(ortssanderspeedeffectupto": SanderMaxEffectiveSpeedMpS = stf.ReadFloatBlock(STFReader.UNITS.Speed, null); break;
+                case "engine(orts(ortssanderspeedeffectupto": SanderSpeedEffectUpToMpS = stf.ReadFloatBlock(STFReader.UNITS.Speed, null); break;
                 case "engine(ortsemergencycausespowerdown":
                 case "engine(orts(ortsemergencycausespowerdown": EmergencyCausesPowerDown = stf.ReadBoolBlock(false); break;
                 case "engine(ortsemergencycausesthrottledown":
@@ -1168,20 +1140,6 @@ namespace Orts.Simulation.RollingStocks
                     if (stf.ReadBoolBlock(false) && SlipControlSystem == SlipControlType.Unknown)
                         SlipControlSystem = SlipControlType.CutPower;
                     break;
-                case "engine(ortsslipcontrolsystem":
-                    stf.MustMatch("(");
-                    string slipControlType = stf.ReadString();
-                    try
-                    {
-                        SlipControlSystem = (SlipControlType)Enum.Parse(typeof(SlipControlType), slipControlType, true);
-                    }
-                    catch
-                    {
-                        STFException.TraceWarning(stf, "Skipped unknown slip control system " + slipControlType);
-                    }
-                    break;
-                case "engine(ortsantislipbrakepressure": AntiSlipBrakePressurePSI = stf.ReadFloatBlock(STFReader.UNITS.PressureDefaultPSI, null); break;
-                case "engine(ortsautomaticantislipbrakepressure": AutomaticAntiSlipBrakePressurePSI = stf.ReadFloatBlock(STFReader.UNITS.PressureDefaultPSI, null); break;
                 case "engine(dynamicbrakesminusablespeed": DynamicBrakeSpeed1MpS = stf.ReadFloatBlock(STFReader.UNITS.SpeedDefaultMPH, null); break;
                 case "engine(dynamicbrakesfadingspeed": DynamicBrakeSpeed2MpS = stf.ReadFloatBlock(STFReader.UNITS.SpeedDefaultMPH, null); break;
                 case "engine(dynamicbrakesmaximumeffectivespeed": DynamicBrakeSpeed3MpS = stf.ReadFloatBlock(STFReader.UNITS.SpeedDefaultMPH, null); break;
@@ -1209,7 +1167,7 @@ namespace Orts.Simulation.RollingStocks
                     HeadOutViewpoints.Add(new ViewPoint(stf.ReadVector3Block(STFReader.UNITS.Distance, Vector3.Zero)));
                     HeadOutViewpoints.Add(new ViewPoint(HeadOutViewpoints[0], true));
                     break;
-                case "engine(sanding": ManualSanderMaxSpeedMpS = stf.ReadFloatBlock(STFReader.UNITS.Speed, 30.0f); break;
+                case "engine(sanding": SanderSpeedOfMpS = stf.ReadFloatBlock(STFReader.UNITS.Speed, 30.0f); break;
                 case "engine(ortsdoesvacuumbrakecutpower": DoesVacuumBrakeCutPower = stf.ReadBoolBlock(false); break;
                 case "engine(doesbrakecutpower": DoesBrakeCutPower = stf.ReadBoolBlock(false); break;
                 case "engine(brakecutspoweratbrakecylinderpressure": BrakeCutsPowerAtBrakeCylinderPressurePSI = stf.ReadFloatBlock(STFReader.UNITS.PressureDefaultPSI, null); break;
@@ -1346,14 +1304,9 @@ namespace Orts.Simulation.RollingStocks
             MaxSpeedMpS = locoCopy.MaxSpeedMpS;
             UnloadingSpeedMpS = locoCopy.UnloadingSpeedMpS;
             SlipControlSystem = locoCopy.SlipControlSystem;
-            AntiSlipBrakePressurePSI = locoCopy.AntiSlipBrakePressurePSI;
-            AutomaticAntiSlipBrakePressurePSI = locoCopy.AutomaticAntiSlipBrakePressurePSI;
-            AntiSlipBrakeType = locoCopy.AntiSlipBrakeType;
             IndividualAxleControl = locoCopy.IndividualAxleControl;
             EngineType = locoCopy.EngineType;
             SandingSystemType = locoCopy.SandingSystemType;
-            SanderType = locoCopy.SanderType;
-            LeadAxleSanderType = locoCopy.LeadAxleSanderType;
             TractionMotorType = locoCopy.TractionMotorType;
             TractiveForceCurves = locoCopy.TractiveForceCurves;
             TractionForceRampUpNpS = locoCopy.TractionForceRampUpNpS;
@@ -1394,11 +1347,8 @@ namespace Orts.Simulation.RollingStocks
             FastVacuumExhausterFitted = locoCopy.FastVacuumExhausterFitted;
             DrvWheelWeightKg = locoCopy.DrvWheelWeightKg;
             InitialDrvWheelWeightKg = locoCopy.InitialDrvWheelWeightKg;
-            SanderMaxEffectiveSpeedMpS = locoCopy.SanderMaxEffectiveSpeedMpS;
-            ManualSanderMaxSpeedMpS = locoCopy.ManualSanderMaxSpeedMpS;
-            AutomaticSanderMaxSpeedMpS = locoCopy.AutomaticSanderMaxSpeedMpS;
-            AutomaticSanderTimeS = locoCopy.AutomaticSanderTimeS;
-            EmergencySanderTimeS = locoCopy.EmergencySanderTimeS;
+            SanderSpeedEffectUpToMpS = locoCopy.SanderSpeedEffectUpToMpS;
+            SanderSpeedOfMpS = locoCopy.SanderSpeedOfMpS;
             MaxTrackSandBoxCapacityM3 = locoCopy.MaxTrackSandBoxCapacityM3;
             MaxTrackSanderSandConsumptionForwardM3pS = locoCopy.MaxTrackSanderSandConsumptionForwardM3pS;
             MaxTrackSanderSandConsumptionReverseM3pS = locoCopy.MaxTrackSanderSandConsumptionReverseM3pS;
@@ -1510,9 +1460,7 @@ namespace Orts.Simulation.RollingStocks
             // we won't save the horn state
             outf.Write(Bell);
             outf.Write(Sander);
-            outf.Write(LeadAxleSander);
             outf.Write(Sanding);
-            outf.Write(AntiSlipBrake);
             outf.Write(VacuumExhausterPressed);
             outf.Write(Wiper);
             outf.Write(OdometerResetPositionM);
@@ -1564,9 +1512,7 @@ namespace Orts.Simulation.RollingStocks
         {
             if (inf.ReadBoolean()) SignalEvent(Event.BellOn);
             if (inf.ReadBoolean()) SignalEvent(Event.SanderOn);
-            if (inf.ReadBoolean()) SignalEvent(Event.LeadAxleSanderOn);
             if (inf.ReadBoolean()) SignalEvent(Event.SandingOn);
-            if (inf.ReadBoolean()) SignalEvent(Event.AntiSlipBrakeOn);
             if (inf.ReadBoolean()) SignalEvent(Event.VacuumExhausterOn);
             if (inf.ReadBoolean()) SignalEvent(Event.WiperOn);
             OdometerResetPositionM = inf.ReadSingle();
@@ -2050,12 +1996,6 @@ namespace Orts.Simulation.RollingStocks
 
             if (MaxTrackSanderSandConsumptionForwardM3pS < 0) MaxTrackSanderSandConsumptionForwardM3pS = 0;
             if (MaxTrackSanderSandConsumptionReverseM3pS < 0) MaxTrackSanderSandConsumptionReverseM3pS = 0;
-
-            AutomaticSanderTimer = new Timer(this);
-            EmergencySanderTimer = new Timer(this);
-
-            AutomaticSanderTimer.Setup(AutomaticSanderTimeS);
-            EmergencySanderTimer.Setup(EmergencySanderTimeS);
 
             for (int i = 0; i < LocomotiveAxles.Count; i++)
             {
@@ -3577,10 +3517,10 @@ namespace Orts.Simulation.RollingStocks
                     case WeatherType.Rain: sandingFrictionIncreaseFactor = 0.25f; break;
                     case WeatherType.Snow: sandingFrictionIncreaseFactor = 0.50f; break;
                 }
-                if (SanderMaxEffectiveSpeedMpS > 0.0f) // Reduce sander effectiveness if max effective speed is defined
+                if (SanderSpeedEffectUpToMpS > 0.0f) // Reduce sander effectiveness if max effective speed is defined
                 {
                     // 100% effectiveness at 1/2 max effective speed, 0% effectiveness at/above max effective speed
-                    sandingFrictionIncreaseFactor *= MathHelper.Clamp(2.0f * (1.0f - AbsSpeedMpS / SanderMaxEffectiveSpeedMpS), 0.0f, 1.0f);
+                    sandingFrictionIncreaseFactor *= MathHelper.Clamp(2.0f * (1.0f - AbsSpeedMpS / SanderSpeedEffectUpToMpS), 0.0f, 1.0f);
                 }
 
                 // Reduce effectiveness of sand if rate of sand flow is too low compared to rated capacity
@@ -3656,64 +3596,14 @@ namespace Orts.Simulation.RollingStocks
             // updates track sander in terms of sand usage and impact on air compressor
 
             // Determine whether or not sanding should be occurring
-            bool manualSandDemand = Sander && (ManualSanderMaxSpeedMpS < 0 || AbsSpeedMpS < ManualSanderMaxSpeedMpS);
-            bool manualLeadAxleSandDemand = LeadAxleSander && (LeadAxleSanderMaxSpeedMpS < 0 || AbsSpeedMpS < LeadAxleSanderMaxSpeedMpS);
-
-            // Determine anti-slip sanding situation
-            bool automaticSandDemand = false;
-            if (AutomaticSanderTimeS >= 0)
-            {
-                // AutomaticSanderTimer may also be started by axles with the Full slip control system
-                if (HuDIsWheelSlip)
-                    AutomaticSanderTimer.Start();
-
-                if (AutomaticSanderTimer.Started && (AutomaticSanderMaxSpeedMpS < 0 || AbsSpeedMpS < AutomaticSanderMaxSpeedMpS))
-                {
-                    automaticSandDemand = true;
-                }
-            }
-
-            // Determine emergency sanding situation
-            bool emergencySandDemand = false;
-            if (Train.LeadLocomotive is MSTSLocomotive leadLoco && leadLoco.EmergencySanderTimeS >= 0)
-            {
-                // On lead locomotive only, update state of emergency sanding timer, other locomotives follow this
-                if (this == leadLoco)
-                {
-                    if (!EmergencySanderTimer.Started)
-                    {
-                        // Emergency braking has just happened, start timer to request emergency sanding
-                        if (TrainBrakeController.EmergencyBraking)
-                            EmergencySanderTimer.Start();
-                    }
-                    else
-                    {
-                        // Emergency braking was just reset, stop timer to cancel emergency sanding
-                        if (!TrainBrakeController.EmergencyBraking)
-                            EmergencySanderTimer.Stop();
-                    }
-                }
-
-                if (leadLoco.EmergencySanderTimer.Started)
-                {
-                    // Emergency sanding is requested, determine if sanding should happen
-                    if (!leadLoco.EmergencySanderTimer.Triggered)
-                        emergencySandDemand = true;
-                    else if (leadLoco.EmergencySanderTimeS == 0 && leadLoco.AbsSpeedMpS > 0) // Alternate behavior: Speed based, not time based
-                        emergencySandDemand = true;
-                }
-            }
-
-            ManualSanding = manualSandDemand || manualLeadAxleSandDemand;
-            AutoSanding = automaticSandDemand || emergencySandDemand;
-
-            if (ManualSanding || AutoSanding)
+            if (Sander && AbsSpeedMpS < SanderSpeedOfMpS)
             {
                 if (!Sanding)
                     SignalEvent(Event.SandingOn);
             }
             else
             {
+                // FUTURE: Facilitate automatic sanding even if sander switch is off
                 if (Sanding)
                     SignalEvent(Event.SandingOff);
             }
@@ -3792,18 +3682,11 @@ namespace Orts.Simulation.RollingStocks
                 CurrentTrackSanderAirConsumptionM3pS = 0.0f;
                 CurrentTrackSanderSteamConsumptionLBpS = 0.0f;
             }
-
-            // After sanding, reset automatic sander timers
-            if (AutomaticSanderTimer.Triggered)
-            {
-                // No more wheel slip detected, stop timer to cancel automatic sanding
-                AutomaticSanderTimer.Stop();
-            }
         }
 
         public override bool GetSanderOn()
         {
-            return Sander || LeadAxleSander;
+            return Sander;
         }
         public override bool GetSandingOn()
         {
@@ -5273,12 +5156,8 @@ namespace Orts.Simulation.RollingStocks
                     break;
                 case Event.SanderOn: { Sander = true; if (this.IsLeadLocomotive() && this == Simulator.PlayerLocomotive && Simulator.Confirmer != null) Simulator.Confirmer.Confirm(CabControl.Sander, CabSetting.On); break; }
                 case Event.SanderOff: { Sander = false; if (this.IsLeadLocomotive() && this == Simulator.PlayerLocomotive && Simulator.Confirmer != null) Simulator.Confirmer.Confirm(CabControl.Sander, CabSetting.Off); break; }
-                case Event.LeadAxleSanderOn: { LeadAxleSander = true; if (this == Simulator.PlayerLocomotive && Simulator.Confirmer != null) Simulator.Confirmer.Confirm(CabControl.LeadAxleSander, CabSetting.On); break; }
-                case Event.LeadAxleSanderOff: { LeadAxleSander = false; if (this == Simulator.PlayerLocomotive && Simulator.Confirmer != null) Simulator.Confirmer.Confirm(CabControl.LeadAxleSander, CabSetting.Off); break; }
                 case Event.SandingOn: { Sanding = true; break; }
                 case Event.SandingOff: { Sanding = false; break; }
-                case Event.AntiSlipBrakeOn: { AntiSlipBrake = true; if (this == Simulator.PlayerLocomotive && Simulator.Confirmer != null) Simulator.Confirmer.Confirm(CabControl.AntiSlipBrake, CabSetting.On); break; }
-                case Event.AntiSlipBrakeOff: { AntiSlipBrake = false; if (this == Simulator.PlayerLocomotive && Simulator.Confirmer != null) Simulator.Confirmer.Confirm(CabControl.AntiSlipBrake, CabSetting.Off); break; }
                 case Event.WiperOn: { Wiper = true; if (this == Simulator.PlayerLocomotive && Simulator.Confirmer != null) Simulator.Confirmer.Confirm(CabControl.Wipers, CabSetting.On); break; }
                 case Event.WiperOff: { Wiper = false; if (this == Simulator.PlayerLocomotive) Simulator.Confirmer.Confirm(CabControl.Wipers, CabSetting.Off); break; }
 
@@ -5874,31 +5753,11 @@ namespace Orts.Simulation.RollingStocks
                         data = Sander ? 1 : 0;
                         break;
                     }
-                case CABViewControlTypes.ORTS_LEAD_AXLE_SANDER:
-                    {
-                        data = LeadAxleSander ? 1 : 0;
-                        break;
-                    }
-                case CABViewControlTypes.ORTS_ANTI_SLIP_BRAKE:
-                    {
-                        data = AntiSlipBrake ? 1 : 0;
-                        break;
-                    }
                 // MultStateDisplay entry in CVF file had Type SANDING. W/O the below entry and another entry at line 3625
                 // the independant sanding light found in some cabs would not work.
                 case CABViewControlTypes.SANDING:
                     {
                         data = Sanding ? 1 : 0;
-                        break;
-                    }
-                case CABViewControlTypes.ORTS_MANUAL_SANDING:
-                    {
-                        data = ManualSanding ? 1 : 0;
-                        break;
-                    }
-                case CABViewControlTypes.ORTS_AUTOMATIC_SANDING:
-                    {
-                        data = AutoSanding ? 1 : 0;
                         break;
                     }
                 case CABViewControlTypes.CLOCK:
@@ -5914,14 +5773,12 @@ namespace Orts.Simulation.RollingStocks
                     }
                 case CABViewControlTypes.WHEELSLIP:
                     {
+                        // FUTURE: Implement "WHEELSLIP_TRAINLINED"
+                        // to show if ANY locomotive is wheelslipping, not just current one
                         data = HuDIsWheelSlip ? 1 : 0;
                         break;
                     }
-                case CABViewControlTypes.ORTS_TRAINLINE_WHEELSLIP:
-                    {
-                        data = Train.HuDIsWheelSlip ? 1 : 0;
-                        break;
-                    }
+
                 case CABViewControlTypes.DIRECTION:
                 case CABViewControlTypes.DIRECTION_DISPLAY:
                     {

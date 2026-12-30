@@ -93,8 +93,6 @@ namespace Orts.Simulation
       , NeutralMode
       // Cab Devices
       , Sander
-      , LeadAxleSander
-      , AntiSlipBrake
       , Alerter
       , Horn
       , Whistle
@@ -250,8 +248,6 @@ namespace Orts.Simulation
                 , new string [] { GetString("Neutral mode"), GetString("off"), null, GetString("on") }
                 // Cab Devices
                 , new string [] { GetString("Sander"), GetString("off"), null, GetString("on") } 
-                , new string [] { GetString("Lead Axle Sander"), GetString("off"), null, GetString("on") }
-                , new string [] { GetString("Anti Slip Brake"), GetString("off"), null, GetString("on") }
                 , new string [] { GetString("Alerter"), GetString("acknowledge"), null, GetParticularString("Alerter", "sound") } 
                 , new string [] { GetString("Horn"), GetString("off"), null, GetParticularString("Horn", "sound") } 
                 , new string [] { GetString("Whistle"), GetString("off"), null, GetString("blow") }        // Horn for steam locomotives
