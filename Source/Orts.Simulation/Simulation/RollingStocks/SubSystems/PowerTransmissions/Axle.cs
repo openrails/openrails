@@ -1867,11 +1867,11 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
                 return SlipControlForceN = targetForceN;
             }
 
+            float forceRatio = DriveForceN / targetForceN;
+
             // Only correct for slip in the same direction as the applied force
             bool ignoreSlip = Math.Sign(AxleSpeedMpS - TrainSpeedMpS) != Math.Sign(DriveForceN);
             bool slipControl = HuDIsWheelSlip && !ignoreSlip;
-
-            float forceRatio = DriveForceN / targetForceN;
 
             if (slipSystem == SlipControlType.ReduceForce || slipSystem == SlipControlType.Full)
             {
