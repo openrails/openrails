@@ -144,6 +144,8 @@ namespace Orts.Common
         ReverserToNeutral,
         SanderOff,
         SanderOn,
+        LeadAxleSanderOff,
+        LeadAxleSanderOn,
         SandingOff,
         SandingOn,
         SemaphoreArm,

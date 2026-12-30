@@ -1228,6 +1228,8 @@ namespace Orts.Common
 
         public override void Redo()
         {
+            if (Receiver.SanderType == MSTSLocomotive.SwitchType.Momentary)
+            {
             if (ToState)
             {
                 if (!Receiver.Sander)
@@ -1236,6 +1238,61 @@ namespace Orts.Common
             else
             {
                 Receiver.Train.SignalEvent(Event.SanderOff);
+            }
+            }
+            else if (Receiver.SanderType == MSTSLocomotive.SwitchType.Toggle)
+            {
+                if (ToState)
+                {
+                    if (Receiver.Sander)
+                        Receiver.Train.SignalEvent(Event.SanderOff);
+                    else
+                        Receiver.Train.SignalEvent(Event.SanderOn);
+                }
+            }
+            // Report();
+        }
+
+        public override string ToString()
+        {
+            return base.ToString() + " - " + (ToState ? "on" : "off");
+        }
+    }
+
+    [Serializable()]
+    public sealed class LeadAxleSanderCommand : BooleanCommand
+    {
+        public static MSTSLocomotive Receiver { get; set; }
+
+        public LeadAxleSanderCommand(CommandLog log, bool toState)
+            : base(log, toState)
+        {
+            Redo();
+        }
+
+        public override void Redo()
+        {
+            if (Receiver.LeadAxleSanderType == MSTSLocomotive.SwitchType.Momentary)
+            {
+                if (ToState)
+                {
+                    if (!Receiver.Sander)
+                        Receiver.SignalEvent(Event.LeadAxleSanderOn);
+                }
+                else
+                {
+                    Receiver.SignalEvent(Event.LeadAxleSanderOff);
+                }
+            }
+            else if (Receiver.LeadAxleSanderType == MSTSLocomotive.SwitchType.Toggle)
+            {
+                if (ToState)
+                {
+                    if (Receiver.LeadAxleSander)
+                        Receiver.SignalEvent(Event.LeadAxleSanderOff);
+                    else
+                        Receiver.SignalEvent(Event.LeadAxleSanderOn);
+                }
             }
             // Report();
         }
