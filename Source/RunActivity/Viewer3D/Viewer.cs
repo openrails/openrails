@@ -1447,7 +1447,11 @@ namespace Orts.Viewer3D
                 ForceMouseVisible = true;
                 if (UserInput.IsMouseLeftButtonPressed)
                 {
+                    if (PlayerTrain.ControlMode == Train.TRAIN_CONTROL.MANUAL || PlayerTrain.ControlMode == Train.TRAIN_CONTROL.EXPLORER)
                     TryThrowSwitchAt();
+                    else
+                        Simulator.Confirmer.Warning(CabControl.Switch, CabSetting.Warn1);
+
                     UserInput.Handled();
                 }
             }
