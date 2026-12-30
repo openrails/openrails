@@ -481,14 +481,15 @@ is not present, anti slip braking will not be used.
 The manual system requires additional set-up. ``ORTSAntiSlipBrakePressure ( p )``
 specifies the pressure ``p`` to be applied to this locomotive's engine
 brake line when the anti slip brake button is pressed. To add an
-anti slip brake button to a locomotive, add the ``ORTS_Anti_Slip_Brake``
-parameter to the ``EngineControllers`` section of the locomotive's
-.eng file. If the anti slip brake is supposed to be a toggle switch
-instead of a momentary button, use ``ORTS_Anti_Slip_Brake_Toggle`` instead.
-The default keybind for the anti slip brake is ``Ctrl + X``. In
-cab views, an anti slip brake control can be added using the cab view control
-``ORTS_ANTI_SLIP_BRAKE``, though this will only function if the
-anti slip brake has also been added to the ``EngineControllers``.
+anti slip brake button to a locomotive, add the ``ORTS_Anti_Slip_Brake
+( 0 1 0 )`` parameter to the ``EngineControllers`` section of the
+locomotive's .eng file. If the anti slip brake is supposed to be a
+toggle switch instead of a momentary button, use ``ORTS_Anti_Slip_Brake_Toggle
+( 0 1 0)`` instead. The default keybind for the anti slip brake is
+``Ctrl + X``. In cab views, an anti slip brake control can be added
+using the cab view control ``ORTS_ANTI_SLIP_BRAKE``, though this will
+only function if the anti slip brake has also been added to the
+``EngineControllers``.
 
 For best results on both the automatic and manual systems,
 anti slip braking should be used in conjunction with
@@ -5539,12 +5540,14 @@ Sander Controls
    single: SandingToggle
    single: SANDERS
 
-Sanding can be requested manually by the user as long as a ``Sanding`` control is present in the ``EngineControllers``
-section of the locomotive's engine file, using the default keybind ``X``. If this sanding switch is desired to behave
-as a toggle instead of a momentary pushbutton, use the control ``SandingToggle`` instead. In cabviews, the ``SANDERS``
-cab view control can be used to control manual sanding. This control sends a message to all locomotives in the train
-to apply sand, though each locomotive will only actually apply sand if the locomotive speed is below the maximum
-sanding speed, specified by the ``Sanding`` parameter in the engine section of the locomotive's .eng file.
+Sanding can be requested manually by the user as long as a ``Sanding ( 0 1 0 )`` control is present
+in the ``EngineControllers`` section of the locomotive's engine file, using the default keybind
+``X``. If this sanding switch is desired to behave as a toggle instead of a momentary pushbutton,
+use the control ``SandingToggle ( 0 1 0 )`` instead. In cabviews, the ``SANDERS`` cab view control
+can be used to control manual sanding. This control sends a message to all locomotives in the train 
+to apply sand, though each locomotive will only actually apply sand if the locomotive speed is below
+the maximum sanding speed, specified by the ``Sanding`` parameter in the engine section of the
+locomotive's .eng file.
 
 .. index::
    single: ORTS_Lead_Axle_Sanding
@@ -5556,9 +5559,10 @@ However, many locomotives can only apply sand locally or have a secondary sand s
 locally. To support this, OR includes a *lead axle sanding* system that only applies sand on the locomotive
 being controlled.
 
-To enable lead axle sanding, add an ``ORTS_Lead_Axle_Sanding`` control to the ``EngineControllers`` section.
-If the real locomotive has a toggle switch for this system instead of a momentary pushbutton, then
-``ORTS_Lead_Axle_Sanding_Toggle`` should be used instead. The default keybind is ``Shift + X``.
+To enable lead axle sanding, add an ``ORTS_Lead_Axle_Sanding ( 0 1 0 )`` control to the
+``EngineControllers`` section. If the real locomotive has a toggle switch for this system
+instead of a momentary pushbutton, then ``ORTS_Lead_Axle_Sanding_Toggle ( 0 1 0 )`` should be used
+instead. The default keybind is ``Shift + X``.
 
 Lead axle sanding often has a different speed limit than trainlined sanding, or potentially no speed limit at all.
 To set the maximum speed for lead axle sanding, add ``ORTSLeadAxleSanderMaxSpeed ( v )`` to the engine section
