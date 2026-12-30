@@ -740,16 +740,6 @@ namespace Orts.Simulation.RollingStocks
 
         public SteamEngineTypes SteamEngineType;
 
-        public enum SandingSystemTypes
-        {
-            Unknown,
-            Air,
-            Steam,
-            Gravity,
-        }
-
-        public SandingSystemTypes SandingSystemType;
-
         public enum WagonTypes
         {
             Unknown,
