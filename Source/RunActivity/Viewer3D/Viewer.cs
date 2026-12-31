@@ -28,6 +28,7 @@ using System.Windows.Forms;
 using GNU.Gettext;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
 using Orts.Common;
 using Orts.Formats.Msts;
 using Orts.MultiPlayer;
@@ -43,6 +44,7 @@ using Orts.Viewer3D.WebServices.SwitchPanel;
 using Orts.Viewer3D.WebServices;
 using ORTS.Common;
 using ORTS.Common.Input;
+using ORTS.Scripting.Api;
 using ORTS.Settings;
 using Event = Orts.Common.Event;
 
@@ -120,7 +122,6 @@ namespace Orts.Viewer3D
         public EnvironmentFile ENVFile { get; private set; }
         public SignalConfigurationFile SIGCFG { get; private set; }
         public TrackTypesFile TrackTypes { get; private set; }
-        public TelepoleDataFile TelepoleDataFile { get; private set; }
         public SpeedpostDatFile SpeedpostDatFile;
         public bool MilepostUnitsMetric { get; private set; }
         // Cameras
@@ -353,11 +354,6 @@ namespace Orts.Viewer3D
             }
 
             TrackTypes = new TrackTypesFile(Simulator.RoutePath + @"\TTYPE.DAT");
-
-            string telepoleDataPath = Simulator.RoutePath + @"\telepole.dat";
-            if (File.Exists(telepoleDataPath))
-                TelepoleDataFile = new TelepoleDataFile(telepoleDataPath,
-                    Simulator.RoutePath + @"\shapes\");
 
             Tiles = new TileManager(Simulator.RoutePath + @"\TILES\", false);
             LoTiles = new TileManager(Simulator.RoutePath + @"\LO_TILES\", true);
@@ -611,7 +607,6 @@ namespace Orts.Viewer3D
             ToggleSwitchAheadCommand.Receiver = this;
             ToggleSwitchBehindCommand.Receiver = this;
             ToggleAnySwitchCommand.Receiver = this;
-            SetAnySwitchCommand.Receiver = this;
             UncoupleCommand.Receiver = this;
             SaveScreenshotCommand.Receiver = this;
             ActivityCommand.Receiver = ActivityWindow;  // and therefore shared by all sub-classes
@@ -1447,11 +1442,7 @@ namespace Orts.Viewer3D
                 ForceMouseVisible = true;
                 if (UserInput.IsMouseLeftButtonPressed)
                 {
-                    if (PlayerTrain.ControlMode == Train.TRAIN_CONTROL.MANUAL || PlayerTrain.ControlMode == Train.TRAIN_CONTROL.EXPLORER)
                     TryThrowSwitchAt();
-                    else
-                        Simulator.Confirmer.Warning(CabControl.Switch, CabSetting.Warn1);
-
                     UserInput.Handled();
                 }
             }
@@ -1501,9 +1492,9 @@ namespace Orts.Viewer3D
                             && (controlRenderer.Control.Screens == null || controlRenderer.Control.Screens.Count == 0 || controlRenderer.Control.Screens[0] == "all" ||
                                 controlRenderer.Control.Screens.Contains(locoViewer.ThreeDimentionCabRenderer.ActiveScreen[controlRenderer.Control.Display])))
                         {
-                            foreach (var index in animatedPart.MatrixIndexes)
+                            foreach (var targetNode in animatedPart.MatrixIndexes)
                             {
-                                if (!trainCarShape.SharedShape.StoredResultMatrixes.TryGetValue(trainCarShape.SharedShape.GetAnimationTargetNode(index), out var matrix))
+                                if (!trainCarShape.SharedShape.StoredResultMatrixes.TryGetValue(targetNode, out var matrix))
                                     continue;
                                 var matrixWorldLocation = trainCarShape.Location.WorldLocation;
                                 matrixWorldLocation.Location.X = matrix.Translation.X;
@@ -1784,37 +1775,18 @@ namespace Orts.Viewer3D
             }
         }
 
-        //used to throw a switch from the Map (Dispatcher) display
-        /// <summary>Create a command to set a switch to a desired direction. The switch is identified by a TrackNode.
-        /// The direction is junction dependent, matching the junction's main and diverging route index.</summary>
-        public void TrySetAnySwitch(TrackNode switchNode, int desiredState)
+        public void ToggleAnySwitch(int index)
         {
-            int trackCircuitIndex = switchNode.TCCrossReference[0].Index;
-            new SetAnySwitchCommand(Log, trackCircuitIndex, desiredState);
+            Simulator.Signals.RequestSetSwitch(index);
         }
-
-        /// <summary>Forward toogle switch request.</summary>
-        public void ToggleAnySwitch(int trackCircuitIndex)
-        {
-            Simulator.Signals.RequestSetSwitch(trackCircuitIndex);
-        }
-
-        /// <summary>Forward toogle switch ahead request.</summary>
         public void ToggleSwitchAhead()
         {
             Simulation.Signalling.Signals.RequestSetSwitch(PlayerTrain, Direction.Forward);
         }
 
-        /// <summary>Forward toogle switch behind request.</summary>
         public void ToggleSwitchBehind()
         {
             Simulation.Signalling.Signals.RequestSetSwitch(PlayerTrain, Direction.Reverse);
-        }
-
-        /// <summary>Forward set switch request.</summary>
-        public void SetAnySwitch(int trackCircuitIndex, int desiredDirection)
-        {
-            Simulator.Signals.RequestSetSwitch(trackCircuitIndex, desiredDirection);
         }
 
         internal void UncoupleBehind(int carPosition)

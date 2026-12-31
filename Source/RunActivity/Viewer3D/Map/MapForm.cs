@@ -1665,10 +1665,10 @@ namespace Orts.Viewer3D.Debugging
                 switch (type)
                 {
                     case "mainRoute":
-                        Viewer.TrySetAnySwitch(sw.TN, (int)switchPickedItem.main);
+                        Program.Simulator.Signals.RequestSetSwitch(sw.TN, (int)switchPickedItem.main);
                         break;
                     case "sideRoute":
-                        Viewer.TrySetAnySwitch(sw.TN, 1 - (int)switchPickedItem.main);
+                        Program.Simulator.Signals.RequestSetSwitch(sw.TN, 1 - (int)switchPickedItem.main);
                         break;
                 }
             }

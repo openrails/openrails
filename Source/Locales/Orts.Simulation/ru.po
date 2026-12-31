@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "POT-Creation-Date: 2024-12-01 14:05:10+0300\n"
-"PO-Revision-Date: 2026-08-12 15:34+0500\n"
+"PO-Revision-Date: 2024-12-01 15:11+0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ru\n"
@@ -11,7 +11,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
-"X-Generator: Poedit 3.9\n"
+"X-Generator: Poedit 3.2.2\n"
 
 #: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:379
 #: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/AirSinglePipe.cs:143
@@ -61,11 +61,11 @@ msgstr "Сброс ЭПК"
 
 #: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:391
 msgid "Cont. Service"
-msgstr "Рег. разрядка"
+msgstr "Рег.разрядка"
 
 #: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:392
 msgid "Full Service"
-msgstr "Полн. служ."
+msgstr "Полн.Служ"
 
 #: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:393
 msgid "Minimum Reduction"
@@ -77,31 +77,31 @@ msgstr "Перекрыша СП"
 
 #: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:395
 msgid "Str. Brk. Release On:"
-msgstr "Прямод. торм. Отпуск Вкл:"
+msgstr "Прямод.Торм. Отпуск Вкл:"
 
 #: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:396
 msgid "Str. Brk. Release Off:"
-msgstr "Прямод. торм. Отпуск Откл:"
+msgstr "Прямод.Торм. Отпуск Откл:"
 
 #: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:397
 msgid "Str. Brk. Release:"
-msgstr "Прямод. торм. Отпуск:"
+msgstr "Прямод.Торм. Отпуск:"
 
 #: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:398
 msgid "Str. Brk. Lap:"
-msgstr "Прямод. торм. Перекрыша:"
+msgstr "Прямод.Торм. Перекрыша:"
 
 #: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:399
 msgid "Str. Brk. Apply:"
-msgstr "Прямод. торм. Торм:"
+msgstr "Прямод.Торм. Торм:"
 
 #: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:400
 msgid "Str. Brk. Apply All:"
-msgstr "Прямод. торм. Торм. Полн:"
+msgstr "Прямод.Торм. Торм.Полн:"
 
 #: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:401
 msgid "Str. Brk. Emerg:"
-msgstr "Прямод. торм. Экстренн:"
+msgstr "Прямод.Торм. Экстренн:"
 
 #: ../../Orts.Simulation/Common/Scripting/BrakeController.cs:402
 #: ../../Orts.Simulation/Simulation/Confirmer.cs:245
@@ -251,7 +251,7 @@ msgstr "Гол. вагон"
 #: ../../Orts.Simulation/Common/Scripting/PowerSupply/PowerSupply.cs:166
 msgctxt "PowerSupply"
 msgid "Off"
-msgstr "Откл"
+msgstr "Снято"
 
 #. Context: PowerSupply
 #: ../../Orts.Simulation/Common/Scripting/PowerSupply/PowerSupply.cs:167
@@ -745,7 +745,7 @@ msgstr "Поддувало"
 
 #: ../../Orts.Simulation/Simulation/Confirmer.cs:217
 msgid "Firebox Door"
-msgstr "Дверца топки"
+msgstr "Топка"
 
 #: ../../Orts.Simulation/Simulation/Confirmer.cs:218
 msgid "Firing Rate"
@@ -785,15 +785,15 @@ msgstr "ход"
 
 #: ../../Orts.Simulation/Simulation/Confirmer.cs:224
 msgid "Steam Booster Latch"
-msgstr "Регулятор бустера"
+msgstr "Защёлка бустера"
 
 #: ../../Orts.Simulation/Simulation/Confirmer.cs:224
 msgid "opened"
-msgstr "открыт"
+msgstr "открыта"
 
 #: ../../Orts.Simulation/Simulation/Confirmer.cs:224
 msgid "locked"
-msgstr "закрыт"
+msgstr "закрыта"
 
 #: ../../Orts.Simulation/Simulation/Confirmer.cs:225
 msgid "Cylinder Compound"
@@ -879,7 +879,7 @@ msgstr "Независ. тормоз"
 
 #: ../../Orts.Simulation/Simulation/Confirmer.cs:236
 msgid "Brakeman Brake"
-msgstr "Тормозильщики"
+msgstr "Тормозильщик Тормозить"
 
 #: ../../Orts.Simulation/Simulation/Confirmer.cs:237
 msgid "Dynamic Brake"
@@ -895,7 +895,7 @@ msgstr "заблокировано. Поставьте реверсор в не�
 
 #: ../../Orts.Simulation/Simulation/Confirmer.cs:238
 msgid "Emergency Brake"
-msgstr "Экстренный тормоз"
+msgstr "Экстренное"
 
 #: ../../Orts.Simulation/Simulation/Confirmer.cs:239
 msgid "disengage"
@@ -947,12 +947,12 @@ msgstr "Выпуск"
 #: ../../Orts.Simulation/Simulation/Confirmer.cs:242
 #: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/BrakeSystem.cs:117
 msgid "High Pressure"
-msgstr "Выс. давление"
+msgstr "Выс.Давление"
 
 #: ../../Orts.Simulation/Simulation/Confirmer.cs:242
 #: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/BrakeSystem.cs:118
 msgid "Low Pressure"
-msgstr "Низк. давление"
+msgstr "Низк.Давление"
 
 #: ../../Orts.Simulation/Simulation/Confirmer.cs:242
 #: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/BrakeSystem.cs:119
@@ -997,7 +997,7 @@ msgstr "гудит"
 
 #: ../../Orts.Simulation/Simulation/Confirmer.cs:251
 msgid "Bell"
-msgstr "Сигн. мал. громк"
+msgstr "Сигн.мал.громк"
 
 #: ../../Orts.Simulation/Simulation/Confirmer.cs:251
 msgid "ring"
@@ -1063,11 +1063,11 @@ msgstr "Участок с огр. скорости"
 
 #: ../../Orts.Simulation/Simulation/Confirmer.cs:263
 msgid "Doors Left"
-msgstr "Лев. двери"
+msgstr "Лев.двери"
 
 #: ../../Orts.Simulation/Simulation/Confirmer.cs:264
 msgid "Doors Right"
-msgstr "Прав. двери"
+msgstr "Прав.двери"
 
 #: ../../Orts.Simulation/Simulation/Confirmer.cs:265
 msgid "Mirror"
@@ -1118,7 +1118,7 @@ msgstr "Скорость симуляции"
 
 #: ../../Orts.Simulation/Simulation/Confirmer.cs:272
 msgid "reset"
-msgstr "вернуть обычную"
+msgstr "нормальная"
 
 #: ../../Orts.Simulation/Simulation/Confirmer.cs:273
 msgid "Uncouple After"
@@ -1323,7 +1323,7 @@ msgstr "Не повернуть. Проверьте контроллер, рев
 
 #: ../../Orts.Simulation/Simulation/Transfertables.cs:296
 msgid "Train partially on transfertable, can't transfer"
-msgstr "Часть состава не на трансбордере, переставлять нельзя"
+msgstr "Часть состава не на столе, переставлять нельзя"
 
 #: ../../Orts.Simulation/Simulation/Transfertables.cs:327
 msgid "Transfertable starting transferring train"
@@ -1340,7 +1340,7 @@ msgstr "поворотный круг"
 
 #: ../../Orts.Simulation/Simulation/Turntables.cs:213
 msgid "transfertable"
-msgstr "трасбордер"
+msgstr "передаточную платформу"
 
 #: ../../Orts.Simulation/Simulation/Turntables.cs:232
 #: ../../Orts.Simulation/Simulation/Turntables.cs:273
@@ -1410,8 +1410,7 @@ msgstr "Сцепка перегружена!"
 msgid ""
 "The steam usage has exceeded the capacity of the steam boiler. Steam boiler "
 "locked out."
-msgstr ""
-"Расход пара превысил производительность котла. Выплавлены контрольные пробки."
+msgstr "Расход пара превысил производительность котла."
 
 #: ../../Orts.Simulation/Simulation/Physics/Train.cs:7119
 #: ../../Orts.Simulation/Simulation/Physics/Train.cs:7124
@@ -1442,7 +1441,7 @@ msgstr "Стрелок не обнаружено"
 
 #: ../../Orts.Simulation/Simulation/Physics/Train.cs:10360
 msgid "You cannot enter manual mode when autopiloted"
-msgstr "При автоведении нельзя перейти в маневровый режим"
+msgstr "На автопилоте нельзя перейти в маневровый режим"
 
 #: ../../Orts.Simulation/Simulation/Physics/Train.cs:10365
 msgid "You cannot use this command for pathless trains"
@@ -1591,7 +1590,7 @@ msgstr "ДВС"
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:962
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:351
 msgid "Battery switch"
-msgstr "Выключатель АБ"
+msgstr "Руб.АкБ"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:963
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:966
@@ -1622,7 +1621,7 @@ msgstr "Откл"
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:971
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:360
 msgid "Electric train supply"
-msgstr "Эл. отопл."
+msgstr "Эл.Отоп"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:986
 msgid "N"
@@ -1637,7 +1636,7 @@ msgstr "Топливо"
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:382
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8215
 msgid "StHeat:"
-msgstr "Пар. отопл.:"
+msgstr "ПарОтоп:"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:999
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1009
@@ -1648,24 +1647,24 @@ msgstr "Пар. отопл.:"
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8821
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8836
 msgid "Press"
-msgstr "Давл."
+msgstr "Давл"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1001
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:385
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8218
 msgid "StTemp"
-msgstr "Темп. пара"
+msgstr "Темп.пара"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1003
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:387
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8220
 msgid "StUse"
-msgstr "Расх. пара"
+msgstr "Расх.пара"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1006
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:390
 msgid "WaterLvl"
-msgstr "Ур. воды"
+msgstr "Зап.воды"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1008
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:392
@@ -1677,7 +1676,7 @@ msgstr "Хвост:"
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:395
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8226
 msgid "Temp"
-msgstr "Темрер"
+msgstr "Тепрер"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1013
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:397
@@ -1764,7 +1763,7 @@ msgstr "Управл"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1241
 msgid "Tractive Effort"
-msgstr "Тягов. усилие"
+msgstr "Тягов.Усилие"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSDieselLocomotive.cs:1252
 #: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/DieselEngine.cs:398
@@ -1813,7 +1812,7 @@ msgstr "Выбег"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:346
 msgid "Pantographs"
-msgstr "Токоприёмники"
+msgstr "Токосъёмники"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSElectricLocomotive.cs:373
 msgid "TCS"
@@ -1905,23 +1904,23 @@ msgstr "Горение нормализовано. Кочегар может н�
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:4631
 msgid "Grate limit exceeded - boiler heat rate cannot increase."
-msgstr "Достигнут предел форсировки - мощность котла нельзя увеличить."
+msgstr "Колосник забит-мощность котла больше не увеличить."
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:4639
 msgid "Grate limit return to normal."
-msgstr "Форсировка в рабочих пределах."
+msgstr "Колосник очищается."
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:7021
 msgid "Water level dropped too far. Plug has fused and loco has failed."
-msgstr "Низкий уровень воды. Выплавлены контрольные пробки."
+msgstr "Выкипело слишком много воды-котёл вышел из строя."
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:7028
 msgid "Boiler overfull and priming."
-msgstr "Котёл переполнен, заброс воды в цилиндры."
+msgstr "Котёл переполнен."
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:7034
 msgid "Boiler no longer priming."
-msgstr "Уровень воды в норме, заброс прекратился."
+msgstr "Уровень в котле нормализовался."
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:7803
 msgid "Fixed gear"
@@ -1941,11 +1940,11 @@ msgstr "Водомерное стекло"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:7809
 msgid "(safe range)"
-msgstr "Раб. интервал"
+msgstr "Раб.интервал"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:7813
 msgid "Boiler water level"
-msgstr "Уровень воды в котле"
+msgstr "Воды в котле"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:7813
 msgid "(absolute)"
@@ -2017,7 +2016,7 @@ msgstr "Топливо"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:7857
 msgid "FuelCal"
-msgstr "Кал. топл"
+msgstr "Кал.топл"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:7862
 msgid "Adj:"
@@ -2025,11 +2024,11 @@ msgstr "Поправки:"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:7863
 msgid "CylEff"
-msgstr "Эфф. цил."
+msgstr "Эфф.Цил"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:7865
 msgid "PortOpen"
-msgstr "L вп. окна"
+msgstr "L вп.окна"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:7869
 msgid "Steam Production"
@@ -2045,11 +2044,11 @@ msgstr "Воды"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:7877
 msgid "MaxOutp"
-msgstr "Макс. отд."
+msgstr "Макс.отд"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:7878
 msgid "BoilerEff"
-msgstr "Эффективн."
+msgstr "Эффективн"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:7886
 msgid "Heat:"
@@ -2157,7 +2156,7 @@ msgstr "Турбоген"
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:7943
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8005
 msgid "OilHeat"
-msgstr "Форсунки"
+msgstr "Нефть"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:7945
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:7974
@@ -2207,23 +2206,23 @@ msgstr "Ход"
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8117
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8138
 msgid "Cutoff"
-msgstr "Отсечка"
+msgstr "Отсечное"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8059
 msgid "Lead"
-msgstr "Предвар."
+msgstr ""
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8061
 msgid "ExhLap"
-msgstr "Пер. вып."
+msgstr "ВыпПер"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8063
 msgid "StLap"
-msgstr "Пер. вп."
+msgstr "ВпПер"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8065
 msgid "AdvAng"
-msgstr "Уг. опереж."
+msgstr "УгОпер"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8074
 msgid "CylEvts:"
@@ -2235,7 +2234,7 @@ msgstr "Отсечка"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8079
 msgid "CylComp"
-msgstr "Комп."
+msgstr "Компаунд"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8081
 msgid "CyAdmis"
@@ -2243,7 +2242,7 @@ msgstr "Впуск"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8092
 msgid "PressHP:"
-msgstr "Давл. ЦВД"
+msgstr "Давление Iст:"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8093
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8113
@@ -2277,11 +2276,11 @@ msgstr "Остаточн"
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8123
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8144
 msgid "MEP"
-msgstr "Ср. эфф."
+msgstr "Ср.Эфф"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8112
 msgid "PressLP:"
-msgstr "Давл. ЦНД"
+msgstr "Давление IIст:"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8131
 msgid "Press:"
@@ -2315,7 +2314,7 @@ msgstr "Закрыт"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8154
 msgid "Plug"
-msgstr "Пробка"
+msgstr "Заглушка"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8155
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8157
@@ -2415,7 +2414,7 @@ msgstr "Нет"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8156
 msgid "Prime"
-msgstr "Заброс"
+msgstr "Выброс"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8158
 msgid "Comp"
@@ -2431,11 +2430,11 @@ msgstr "Буст.Вкл"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8164
 msgid "BoostGear"
-msgstr "Буст.муфта"
+msgstr "ПовышПер"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8170
 msgid "Boost:"
-msgstr "Бустер:"
+msgstr "Форсир:"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8171
 msgid "GearT"
@@ -2501,7 +2500,7 @@ msgstr "Горение:"
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8267
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8285
 msgid "MaxFireR"
-msgstr "Макс. под."
+msgstr "МаксПод"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8269
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8287
@@ -2511,30 +2510,30 @@ msgstr "Подача"
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8271
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8289
 msgid "BurnRate"
-msgstr "Скор. cгор."
+msgstr "Ск.Сгор"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8281
 msgid "Ideal"
-msgstr "Идеальн."
+msgstr "Идеальн"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8283
 msgid "Actual"
-msgstr "Фактич."
+msgstr "Фактич"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8291
 msgid "Combust"
-msgstr "Сгорание"
+msgstr "Уд.Сгор"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8295
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8457
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8481
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8506
 msgid "GrLimit"
-msgstr "Предел ф."
+msgstr "Огр.Кол"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8299
 msgid "MaxBurn"
-msgstr "Макс. сгор."
+msgstr "Макс-Возм"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8341
 msgid "Pump:"
@@ -2597,7 +2596,7 @@ msgstr "Вода(доп)"
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8419
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8435
 msgid "Steam"
-msgstr "Пар, исп."
+msgstr "Пар,исп"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8387
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8405
@@ -2609,7 +2608,7 @@ msgstr "Пар всего"
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8397
 #: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/DieselEngine.cs:455
 msgid "Oil"
-msgstr "Топливо"
+msgstr "Масло"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8413
 msgid "Wood"
@@ -2617,7 +2616,7 @@ msgstr "Дрова"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8447
 msgid "OilOut"
-msgstr "Нет топлива"
+msgstr "Нефть кончилась"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8449
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8473
@@ -2641,13 +2640,13 @@ msgstr "Форсир"
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8483
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8508
 msgid "FireOn"
-msgstr "Подн. пар"
+msgstr "Подн.пар"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8461
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8485
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8510
 msgid "FireOff"
-msgstr "Сбр. пар"
+msgstr "Сбр.пар"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8463
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8487
@@ -2671,13 +2670,13 @@ msgstr "Производительность"
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8522
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8572
 msgid "Power:"
-msgstr "Мощн.:"
+msgstr "Мощн:"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8523
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8575
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8585
 msgid "MaxInd"
-msgstr "Макс. инд."
+msgstr "Макс.Инд"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8525
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8577
@@ -2704,36 +2703,36 @@ msgstr "Усилие:"
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8604
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8621
 msgid "TheorTE"
-msgstr "Теор. ТУ"
+msgstr "ТеорТУ"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8536
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8623
 msgid "StartTE"
-msgstr "ТУ трог."
+msgstr "ТрогТУ"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8538
 msgid "TE"
-msgstr "Факт. ТУ"
+msgstr "ФактТУ"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8540
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8627
 msgid "Draw"
-msgstr "ТУ на крюке"
+msgstr "СцепТУ"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8542
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8629
 msgid "CritSpeed"
-msgstr "Крит. скор."
+msgstr "Крит.Ск"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8544
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8631
 msgid "SpdLmt"
-msgstr "Пред. скор."
+msgstr "ПределСк"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8548
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8640
 msgid "Move:"
-msgstr "Движ.:"
+msgstr "Движ:"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8549
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8641
@@ -2743,17 +2742,17 @@ msgstr "Поршень"
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8551
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8608
 msgid "DrvWhl"
-msgstr "Сц. КП"
+msgstr "ВедКол"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8553
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8643
 msgid "MF-Gear"
-msgstr "Перед. ч."
+msgstr "Перед.Ч"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8558
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8647
 msgid "Max-SpdF"
-msgstr "Пуск. скор."
+msgstr "МаксКоэфСк"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8584
 msgid "PowerTot:"
@@ -2762,12 +2761,12 @@ msgstr "Мощн. общ:"
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8606
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8625
 msgid "AvTE"
-msgstr "Сред. ТУ"
+msgstr "СрТУ"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8611
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8633
 msgid "Hammer"
-msgstr "Небаланс"
+msgstr ""
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8620
 msgid "ForceTot:"
@@ -2879,12 +2878,12 @@ msgstr "Трогание:"
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8775
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8789
 msgid "CyPressL"
-msgstr "Давл. ЛЦ"
+msgstr "ЛевЦил"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8777
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8791
 msgid "CyPressR"
-msgstr "Давл. ПЦ"
+msgstr "ПравЦил"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8779
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8793
@@ -2940,7 +2939,7 @@ msgstr "Вак:"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8856
 msgid "Pump"
-msgstr "Насос"
+msgstr "Нагн"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8862
 msgid "Leak:"
@@ -2968,11 +2967,11 @@ msgstr "Мин"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8883
 msgid "WaVel"
-msgstr "Скор. воды"
+msgstr ""
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8885
 msgid "Drag"
-msgstr "Сопр. воды"
+msgstr ""
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8887
 msgid "WaterU"
@@ -2980,7 +2979,7 @@ msgstr ""
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8889
 msgid "Input"
-msgstr "Подача"
+msgstr ""
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:8891
 msgid "Total"
@@ -3001,7 +3000,7 @@ msgstr "Автокочегар прекратил подачу топлива"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:9799
 msgid "AI Fireman has been reset"
-msgstr "Автокочегар в исходном состоянии"
+msgstr "\"Автокочегар - сброс\""
 
 #. Context: HUD
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs:7875
@@ -3011,7 +3010,7 @@ msgstr "Автокочегар в исходном состоянии"
 #: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/SteamEngine.cs:216
 msgctxt "HUD"
 msgid "Power"
-msgstr "Мощн."
+msgstr "Мощн"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/MSTSWagon.cs:2234
 msgid "Starting unload"
@@ -3150,7 +3149,7 @@ msgstr "Открыты"
 #: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/SingleTransferPipe.cs:99
 #: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/VacuumSinglePipe.cs:148
 msgid "EOT"
-msgstr "Хв."
+msgstr "ХВ"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/ManualBraking.cs:241
 #: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/ManualBraking.cs:248
@@ -3192,7 +3191,7 @@ msgstr "Температура"
 #: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/DieselEngine.cs:402
 #: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/SteamEngine.cs:221
 msgid "Oil Pressure"
-msgstr "Давл. масла"
+msgstr "Давл.Масла"
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/DieselEngine.cs:416
 msgid " "
@@ -3204,7 +3203,7 @@ msgstr "ДВС заглох из-за недостаточной скорост�
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/DieselEngine.cs:1232
 msgid "Diesel Engine has stalled due to overspeed."
-msgstr "ДВС заглох из-за превышения скорости."
+msgstr "ДВС заглох из-за превышенной скорости."
 
 #: ../../Orts.Simulation/Simulation/RollingStocks/SubSystems/PowerSupplies/Pantograph.cs:371
 msgid "Pantograph raised even though this route is not electrified"
@@ -3245,12 +3244,12 @@ msgstr "Ожидание прибытия поезда: "
 #: ../../Orts.Simulation/Simulation/Timetables/TTTrain.cs:10402
 #: ../../Orts.Simulation/Simulation/Timetables/TTTrain.cs:10433
 msgid ", backward"
-msgstr ", назад"
+msgstr "сзади"
 
 #: ../../Orts.Simulation/Simulation/Timetables/TTTrain.cs:10417
 #: ../../Orts.Simulation/Simulation/Timetables/TTTrain.cs:10433
 msgid ", forward"
-msgstr ", вперёд"
+msgstr "спереди"
 
 #: ../../Orts.Simulation/Simulation/Timetables/TTTrain.cs:10426
 #: ../../Orts.Simulation/Simulation/Timetables/TTTrain.cs:10434

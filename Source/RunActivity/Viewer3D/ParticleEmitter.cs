@@ -504,16 +504,14 @@ namespace Orts.Viewer3D
     public class ParticleEmitterMaterial : Material
     {
         public Texture2D Texture;
-        readonly EffectTechnique Technique;
+
+        IEnumerator<EffectPass> ShaderPasses;
 
         public ParticleEmitterMaterial(Viewer viewer, string textureName)
             : base(viewer, null)
         {
             Texture = viewer.TextureManager.Get(textureName, true);
-            Technique = Viewer.MaterialManager.ParticleEmitterShader.Techniques["ParticleEmitterTechnique"];
-            
-            SetSortingEffectId(Technique);
-            SetSortingTextureId(Texture);
+            ShaderPasses = Viewer.MaterialManager.ParticleEmitterShader.Techniques["ParticleEmitterTechnique"].Passes.GetEnumerator();
         }
 
         public override void SetState(GraphicsDevice graphicsDevice, Material previousMaterial)
@@ -532,8 +530,8 @@ namespace Orts.Viewer3D
         {
             var shader = Viewer.MaterialManager.ParticleEmitterShader;
 
-            var passes = shader.CurrentTechnique.Passes;
-            for (int i = 0; i < passes.Count; i++)
+            ShaderPasses.Reset();
+            while (ShaderPasses.MoveNext())
             {
                 foreach (var item in renderItems)
                 {
@@ -545,7 +543,7 @@ namespace Orts.Viewer3D
                     shader.EmitSize = emitter.EmitSize;
                     shader.Texture = Texture;
                     shader.SetMatrix(Matrix.Identity, ref XNAViewMatrix, ref XNAProjectionMatrix);
-                    passes[i].Apply();
+                    ShaderPasses.Current.Apply();
                     item.RenderPrimitive.Draw(graphicsDevice);
                 }
             }

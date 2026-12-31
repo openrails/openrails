@@ -19,11 +19,10 @@
 
 using System;
 using System.IO;
-using System.Runtime.InteropServices;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using ORTS.Common;
-using System.Linq;
+using Orts.Viewer3D.Processes;
 
 namespace Orts.Viewer3D
 {
@@ -47,118 +46,62 @@ namespace Orts.Viewer3D
         readonly EffectParameter world;
         readonly EffectParameter view;
         readonly EffectParameter projection;
-        readonly EffectParameter shadowMatrices;
-        readonly EffectParameter shadowMapArray;
+        readonly EffectParameter[] lightViewProjectionShadowProjection;
+        readonly EffectParameter[] shadowMapTextures;
         readonly EffectParameter shadowMapLimit;
-        readonly EffectParameter zBias;
-        readonly EffectParameter lightingSpecular;
+        readonly EffectParameter zBias_Lighting;
         readonly EffectParameter fog;
-        readonly EffectParameter fogPbr;
-        readonly EffectParameter zFar;
+        readonly EffectParameter lightVector_ZFar;
+        readonly EffectParameter headlightPosition;
+        readonly EffectParameter headlightDirection;
+        readonly EffectParameter headlightRcpDistance;
+        readonly EffectParameter headlightColor;
         readonly EffectParameter overcast;
         readonly EffectParameter viewerPos;
+        readonly EffectParameter imageTextureIsNight;
         readonly EffectParameter nightColorModifier;
         readonly EffectParameter halfNightColorModifier;
         readonly EffectParameter vegetationAmbientModifier;
         readonly EffectParameter signalLightIntensity;
         readonly EffectParameter eyeVector;
         readonly EffectParameter sideVector;
-
         readonly EffectParameter imageTexture;
         readonly EffectParameter overlayTexture;
+        readonly EffectParameter referenceAlpha;
         readonly EffectParameter overlayScale;
 
-        // glTF-PBR:
-        readonly EffectParameter baseColorFactor;
-        readonly EffectParameter emissiveTexture;
-        readonly EffectParameter emissiveIorFactor;
-        readonly EffectParameter normalTexture;
-        readonly EffectParameter occlusionTexture;
-        readonly EffectParameter metallicRoughnessTexture;
-        readonly EffectParameter occlusionFactor;
-        readonly EffectParameter clearcoatTexture;
-        readonly EffectParameter clearcoatFactor;
-        readonly EffectParameter clearcoatRoughnessTexture;
-        readonly EffectParameter clearcoatRoughnessFactor;
-        readonly EffectParameter clearcoatNormalTexture;
-        readonly EffectParameter clearcoatNormalScale;
-        readonly EffectParameter specularTexture;
-        readonly EffectParameter specularFactor;
-        readonly EffectParameter specularColorTexture;
-        readonly EffectParameter referenceAlpha;
-        readonly EffectParameter textureCoordinates1;
-        readonly EffectParameter textureCoordinates2;
-        readonly EffectParameter textureCoordinates3;
-        readonly EffectParameter bonesTexture;
-        readonly EffectParameter vertexShaderOptions;
-        readonly EffectParameter pixelShaderOptions;
-        readonly EffectParameter morphConfig;
-        readonly EffectParameter morphWeights;
-        // Per-frame PBR uniforms:
-        readonly EffectParameter environmentMapDaySpecularTexture;
-        readonly EffectParameter environmentMapNightSpecularTexture;
-        readonly EffectParameter brdfLutTexture;
-        readonly EffectParameter numLights;
-        readonly EffectParameter lightsTexture;
-
-        readonly EffectParameter shRed;
-        readonly EffectParameter shGreen;
-        readonly EffectParameter shBlue;
-
-        readonly EffectParameter textureScale;
-        readonly EffectParameter textureOffset;
-        readonly EffectParameter textureRotation;
-
         Vector3 _eyeVector;
+        Vector4 _zBias_Lighting;
         Vector3 _sunDirection;
         bool _imageTextureIsNight;
 
-        /// <summary>
-        /// The position of the sampler states inside the hlsl shader:
-        /// baseColor, metallicRoughness, occlusion, normal, emissive
-        /// </summary>
-        public enum Samplers
+        public void SetViewMatrix(ref Matrix v)
         {
-            BaseColor = 0,
-            Overlay,
-            Normal,
-            Emissive,
-            Occlusion,
-            MetallicRoughness,
-            Clearcoat,
-            ClearcoatRoughness,
-            ClearcoatNormal,
-            Specular,
-            SpecularColor,
-        }
-
-        public void SetMatrix(Matrix w)
-        {
-            world.SetValue(w);
-        }
-
-        public void SetPerFrame(ref Matrix v, ref Matrix p)
-        {
-            view.SetValue(v);
-            projection.SetValue(p);
-
             _eyeVector = Vector3.Normalize(new Vector3(v.M13, v.M23, v.M33));
 
             eyeVector.SetValue(new Vector4(_eyeVector, Vector3.Dot(_eyeVector, _sunDirection) * 0.5f + 0.5f));
             sideVector.SetValue(Vector3.Normalize(Vector3.Cross(_eyeVector, Vector3.Down)));
+        }
+
+        public void SetMatrix(Matrix w, ref Matrix v, ref Matrix p)
+        {
+            world.SetValue(w);
+            view.SetValue(v);
+            projection.SetValue(p);
 
             int vIn = Program.Simulator.Settings.DayAmbientLight;
             
             float FullBrightness = (float)vIn / 20.0f ;
-            // For the full overview, HalfShadowBrightness = 0.75
+            //const float HalfShadowBrightness = 0.75;
             const float HalfNightBrightness = 0.6f;
-            // For the full overview, ShadowBrightness = 0.5f
+            const float ShadowBrightness = 0.5f;
             const float NightBrightness = 0.2f;
 
             if (_imageTextureIsNight)
             {
                 nightColorModifier.SetValue(FullBrightness);
                 halfNightColorModifier.SetValue(FullBrightness);
+                vegetationAmbientModifier.SetValue(FullBrightness);
             }
             else
             {
@@ -171,25 +114,17 @@ namespace Orts.Viewer3D
 
                 nightColorModifier.SetValue(MathHelper.Lerp(NightBrightness, FullBrightness, nightEffect));
                 halfNightColorModifier.SetValue(MathHelper.Lerp(HalfNightBrightness, FullBrightness, nightEffect));
+                vegetationAmbientModifier.SetValue(MathHelper.Lerp(ShadowBrightness, FullBrightness, _zBias_Lighting.Y));
             }
         }
 
-        public void SetVegetationMaterial(float lightingDiffuse)
+        public void SetShadowMap(Matrix[] shadowProjections, Texture2D[] textures, float[] limits)
         {
-            int vIn = Program.Simulator.Settings.DayAmbientLight;
-
-            float FullBrightness = (float)vIn / 20.0f ;
-            const float ShadowBrightness = 0.5f;
-
-            vegetationAmbientModifier.SetValue(_imageTextureIsNight
-                ? FullBrightness
-                : MathHelper.Lerp(ShadowBrightness, FullBrightness, lightingDiffuse));
-        }
-
-        public void SetShadowMap(Matrix[] shadowProjections, Texture2D textures, float[] limits)
-        {
-            shadowMapArray.SetValue(textures);
-            shadowMatrices.SetValue(shadowProjections);
+            for (var i = 0; i < RenderProcess.ShadowMapCount; i++)
+            {
+                lightViewProjectionShadowProjection[i].SetValue(shadowProjections[i]);
+                shadowMapTextures[i].SetValue(textures[i]);
+            }
             shadowMapLimit.SetValue(new Vector4(limits[0], limits.Length > 1 ? limits[1] : 0, limits.Length > 2 ? limits[2] : 0, limits.Length > 3 ? limits[3] : 0));
         }
 
@@ -198,108 +133,61 @@ namespace Orts.Viewer3D
             shadowMapLimit.SetValue(Vector4.Zero);
         }
 
-        public float ZBias { set { zBias.SetValue(value); } }
-        public float LightingSpecular { set { lightingSpecular.SetValue(new Vector2(value >= 1 ? value : 1, value >= 1 ? 1 : 0)); } }
-        // Setting this exponent of HLSL pow() function to 0 in DX11 leads to undefined result ^^^^
-
-        public void SetViewerPos(Vector3 pos, float fogVisibilityM)
+        public float ZBias { get { return _zBias_Lighting.X; } set { _zBias_Lighting.X = value; zBias_Lighting.SetValue(_zBias_Lighting); } }
+        public float LightingDiffuse { get { return _zBias_Lighting.Y; } set { _zBias_Lighting.Y = value; zBias_Lighting.SetValue(_zBias_Lighting); } }
+        public float LightingSpecular
         {
-            viewerPos.SetValue(new Vector4(pos, 1f / fogVisibilityM));
+            get { return _zBias_Lighting.Z; }
+            set
+            {
+                // Setting this exponent of HLSL pow() function to 0 in DX11 leads to undefined result. (HLSL bug?)
+                _zBias_Lighting.Z = value >= 1 ? value : 1;
+                _zBias_Lighting.W = value >= 1 ? 1 : 0;
+                zBias_Lighting.SetValue(_zBias_Lighting);
+            }
         }
 
-        public void SetLightVector_ZFar(Vector3 sunDirection, float zFarDistance)
+        public void SetFog(float depth, ref Color color)
+        {
+            fog.SetValue(new Vector4(color.R / 255f, color.G / 255f, color.B / 255f, 1f / depth));
+        }
+
+        public void SetLightVector_ZFar(Vector3 sunDirection, int zFar)
         {
             _sunDirection = sunDirection;
-            zFar.SetValue(zFarDistance);
+            lightVector_ZFar.SetValue(new Vector4(sunDirection.X, sunDirection.Y, sunDirection.Z, zFar));
+        }
+
+        public void SetHeadlight(ref Vector3 position, ref Vector3 direction, float distance, float minDotProduct, float fadeTime, float fadeDuration, float clampValue, ref Vector4 color)
+        {
+            var lighting = fadeTime / fadeDuration * clampValue;
+            if (fadeDuration < 0) lighting = 1 + lighting;
+            headlightPosition.SetValue(new Vector4(position, MathHelper.Clamp(lighting, 0, clampValue)));
+            headlightDirection.SetValue(new Vector4(direction, 0.5f * (1 - minDotProduct))); // We want 50% brightness at the given dot product.
+            headlightRcpDistance.SetValue(1f / distance); // Needed to be separated (direction * distance) because no pre-shaders are supported in XNA 4
+            headlightColor.SetValue(color);
+        }
+
+        public void SetHeadlightOff()
+        {
+            headlightPosition.SetValue(Vector4.Zero);
         }
 
         public float SignalLightIntensity { set { signalLightIntensity.SetValue(value); } }
 
-        public Vector3 Overcast { set { overcast.SetValue(value); } }
+        public float Overcast { set { overcast.SetValue(new Vector2(value, value / 2)); } }
 
-        public Color Fog { set { var v = value.ToVector3(); fog.SetValue(v); fogPbr.SetValue(new Vector3(MathF.Pow(v.X, 2.2f), MathF.Pow(v.Y, 2.2f), MathF.Pow(v.Z, 2.2f))); } }
+        public Vector3 ViewerPos { set { viewerPos.SetValue(value); } }
 
-        public bool ImageTextureIsNight { set { _imageTextureIsNight = value; } }
+        public bool ImageTextureIsNight { set { _imageTextureIsNight = value; imageTextureIsNight.SetValue(value ? 1f : 0f); } }
 
-        Texture2D ImageTextureCache;
-        public Texture2D ImageTexture { set { if (ImageTextureCache != value) imageTexture.SetValue(ImageTextureCache = value); } }
+        public Texture2D ImageTexture { set { imageTexture.SetValue(value); } }
 
         public Texture2D OverlayTexture { set { overlayTexture.SetValue(value); } }
 
-        public Texture2D EmissiveTexture { set { emissiveTexture.SetValue(value); } }
-
-        public Texture2D NormalTexture { set { normalTexture.SetValue(value); } }
-
-        public Texture2D MetallicRoughnessTexture { set { metallicRoughnessTexture.SetValue(value); } }
-
-        public Texture2D OcclusionTexture { set { occlusionTexture.SetValue(value); } }
-
-        public Texture2D ClearcoatTexture { set { clearcoatTexture.SetValue(value); } }
-
-        public Texture2D ClearcoatRoughnessTexture { set { clearcoatRoughnessTexture.SetValue(value); } }
-
-        public Texture2D ClearcoatNormalTexture { set { clearcoatNormalTexture.SetValue(value); } }
-
-        public Texture2D SpecularTexture { set { specularTexture.SetValue(value); } }
-
-        public Texture2D SpecularColorTexture { set { specularColorTexture.SetValue(value); } }
-
-        public float ReferenceAlpha { set { referenceAlpha.SetValue(value); } }
+        public int ReferenceAlpha { set { referenceAlpha.SetValue(value / 255f); } }
 
         public float OverlayScale { set { overlayScale.SetValue(value); } }
-
-        public Vector4 BaseColorFactor { set { baseColorFactor.SetValue(value); } }
-        
-        public Vector4 EmissiveIorFactor { set { emissiveIorFactor.SetValue(value); } }
-        
-        public Vector4 OcclusionFactor { set { occlusionFactor.SetValue(value); } }
-
-        public float ClearcoatFactor { set { clearcoatFactor.SetValue(value); } }
-
-        public float ClearcoatRoughnessFactor { set { clearcoatRoughnessFactor.SetValue(value); } }
-
-        public float ClearcoatNormalScale { set { clearcoatNormalScale.SetValue(value); } }
-
-        public Vector4 SpecularFactor { set { specularFactor.SetValue(value); } }
-
-
-        public TextureCube EnvironmentMapDaySpecularTexture { set { environmentMapDaySpecularTexture.SetValue(value); } }
-
-        public TextureCube EnvironmentMapNightSpecularTexture { set { environmentMapNightSpecularTexture.SetValue(value); } }
-
-        public Texture2D BrdfLutTexture { set { brdfLutTexture.SetValue(value); } }
-
-        public Vector4 TextureCoordinates1 { set { textureCoordinates1.SetValue(value); } }
-        
-        public Vector4 TextureCoordinates2 { set { textureCoordinates2.SetValue(value); } }
-        
-        public Vector4 TextureCoordinates3 { set { textureCoordinates3.SetValue(value); } }
-        
-        public Texture2D BonesTexture { set { bonesTexture.SetValue(value); } }
-
-        public uint VertexShaderOptions { set { vertexShaderOptions.SetValue((int)value); } }
-
-        public uint PixelShaderOptions { set { pixelShaderOptions.SetValue((int)value); } }
-
-        public Vector4[] MorphConfig { set { morphConfig.SetValue(value); } }
-
-        public Vector4[] MorphWeights { set { morphWeights.SetValue(value); } }
-
-        public float NumLights { set { numLights.SetValue(value); } }
-
-        public Texture2D LightsTexture { set { lightsTexture.SetValue(value); } }
-
-        public Matrix ShRed { set { shRed.SetValue(value); } }
-
-        public Matrix ShGreen { set { shGreen.SetValue(value); } }
-
-        public Matrix ShBlue { set { shBlue.SetValue(value); } }
-
-        public Vector4 TextureScale { set { textureScale.SetValue(value); } }
-
-        public Vector4 TextureOffset { set { textureOffset.SetValue(value); } }
-
-        public Vector2 TextureRotation { set { textureRotation.SetValue(value); } }
 
         public SceneryShader(GraphicsDevice graphicsDevice)
             : base(graphicsDevice, "SceneryShader")
@@ -307,16 +195,24 @@ namespace Orts.Viewer3D
             world = Parameters["World"];
             view = Parameters["View"];
             projection = Parameters["Projection"];
-            shadowMatrices = Parameters["ShadowMatrices"];
-            shadowMapArray = Parameters["ShadowMapArray"];
+            lightViewProjectionShadowProjection = new EffectParameter[RenderProcess.ShadowMapCountMaximum];
+            shadowMapTextures = new EffectParameter[RenderProcess.ShadowMapCountMaximum];
+            for (var i = 0; i < RenderProcess.ShadowMapCountMaximum; i++)
+            {
+                lightViewProjectionShadowProjection[i] = Parameters["LightViewProjectionShadowProjection" + i];
+                shadowMapTextures[i] = Parameters["ShadowMapTexture" + i];
+            }
             shadowMapLimit = Parameters["ShadowMapLimit"];
-            zBias = Parameters["ZBias"];
-            lightingSpecular = Parameters["LightingSpecular"];
+            zBias_Lighting = Parameters["ZBias_Lighting"];
             fog = Parameters["Fog"];
-            fogPbr = Parameters["FogPbr"];
-            zFar = Parameters["ZFar"];
+            lightVector_ZFar = Parameters["LightVector_ZFar"];
+            headlightPosition = Parameters["HeadlightPosition"];
+            headlightDirection = Parameters["HeadlightDirection"];
+            headlightRcpDistance = Parameters["HeadlightRcpDistance"];
+            headlightColor = Parameters["HeadlightColor"];
             overcast = Parameters["Overcast"];
             viewerPos = Parameters["ViewerPos"];
+            imageTextureIsNight = Parameters["ImageTextureIsNight"];
             nightColorModifier = Parameters["NightColorModifier"];
             halfNightColorModifier = Parameters["HalfNightColorModifier"];
             vegetationAmbientModifier = Parameters["VegetationAmbientModifier"];
@@ -325,144 +221,49 @@ namespace Orts.Viewer3D
             sideVector = Parameters["SideVector"];
             imageTexture = Parameters["ImageTexture"];
             overlayTexture = Parameters["OverlayTexture"];
-            emissiveTexture = Parameters["EmissiveTexture"];
-            normalTexture = Parameters["NormalTexture"];
-            metallicRoughnessTexture = Parameters["MetallicRoughnessTexture"];
-            occlusionTexture = Parameters["OcclusionTexture"];
-            clearcoatTexture = Parameters["ClearcoatTexture"];
-            clearcoatRoughnessTexture = Parameters["ClearcoatRoughnessTexture"];
-            clearcoatNormalTexture = Parameters["ClearcoatNormalTexture"];
             referenceAlpha = Parameters["ReferenceAlpha"];
             overlayScale = Parameters["OverlayScale"];
-            baseColorFactor = Parameters["BaseColorFactor"];
-            emissiveIorFactor = Parameters["EmissiveIorFactor"];
-            occlusionFactor = Parameters["OcclusionFactor"];
-            clearcoatFactor = Parameters["ClearcoatFactor"];
-            clearcoatRoughnessFactor = Parameters["ClearcoatRoughnessFactor"];
-            clearcoatNormalScale = Parameters["ClearcoatNormalScale"];
-            specularTexture = Parameters["SpecularTexture"];
-            specularFactor = Parameters["SpecularFactor"];
-            specularColorTexture = Parameters["SpecularColorTexture"];
-            textureCoordinates1 = Parameters["TextureCoordinates1"];
-            textureCoordinates2 = Parameters["TextureCoordinates2"];
-            textureCoordinates3 = Parameters["TextureCoordinates3"];
-            bonesTexture = Parameters["BonesTexture"];
-            vertexShaderOptions = Parameters["VertexShaderOptions"];
-            pixelShaderOptions = Parameters["PixelShaderOptions"];
-            morphConfig = Parameters["MorphConfig"];
-            morphWeights = Parameters["MorphWeights"];
-            environmentMapDaySpecularTexture = Parameters["EnvironmentMapDaySpecularTexture"];
-            environmentMapNightSpecularTexture = Parameters["EnvironmentMapNightSpecularTexture"];
-            brdfLutTexture = Parameters["BrdfLutTexture"];
-            numLights = Parameters["NumLights"];
-            lightsTexture = Parameters["LightsTexture"];
-            shRed = Parameters["ShRed"];
-            shGreen = Parameters["ShGreen"];
-            shBlue = Parameters["ShBlue"];
-            textureScale = Parameters["TextureScale"];
-            textureOffset = Parameters["TextureOffset"];
-            textureRotation = Parameters["TextureRotation"];
-        }
-    }
-
-    [CallOnThread("Render")]
-    public class BloomShader : Shader
-    {
-        readonly EffectParameter bloomTexture;
-        readonly EffectParameter screenTexture;
-        readonly EffectParameter inverseResolution;
-        readonly EffectParameter threshold;
-        readonly EffectParameter radius;
-        readonly EffectParameter strength;
-        readonly EffectParameter streakLength;
-        readonly EffectParameter exposure;
-
-        public BloomShader(GraphicsDevice graphicsDevice)
-            : base(graphicsDevice, "Bloom")
-        {
-            bloomTexture = Parameters["BloomTexture"];
-            screenTexture = Parameters["ScreenTexture"];
-            inverseResolution = Parameters["InverseResolution"];
-            threshold = Parameters["Threshold"];
-            radius = Parameters["Radius"];
-            strength = Parameters["Strength"];
-            streakLength = Parameters["StreakLength"];
-            exposure = Parameters["Exposure"];
-        }
-
-        public Texture2D BloomTexture { set => bloomTexture.SetValue(value); }
-        public Texture2D ScreenTexture { set => screenTexture.SetValue(value); }
-        Vector2 InverseResolutionField;
-        public Vector2 InverseResolution { get => InverseResolutionField; set => inverseResolution.SetValue(InverseResolutionField = value); }
-        public float Radius { set => radius.SetValue(value); }
-        public float Strength { set => strength.SetValue(value); }
-        public float StreakLength { set => streakLength.SetValue(value); }
-        public float Exposure { set => exposure.SetValue(value); }
-
-        public void SetPerFrame(float exposure)
-        {
-            Exposure = exposure;
         }
     }
 
     [CallOnThread("Render")]
     public class ShadowMapShader : Shader
     {
-        readonly EffectParameter world;
-        readonly EffectParameter view;
-        readonly EffectParameter projection;
+        readonly EffectParameter worldViewProjection;
         readonly EffectParameter sideVector;
         readonly EffectParameter imageBlurStep;
         readonly EffectParameter imageTexture;
-        readonly EffectParameter shadowMapArray;
-        readonly EffectParameter bonesTexture;
-        readonly EffectParameter vertexShaderOptions;
-        readonly EffectParameter morphConfig;
-        readonly EffectParameter morphWeights;
-        readonly EffectParameter shadowMapIndex;
 
-        public void SetPerShadowMap(ref Matrix v, ref Matrix p)
+        public void SetData(ref Matrix v)
         {
             var eyeVector = Vector3.Normalize(new Vector3(v.M13, v.M23, v.M33));
             sideVector.SetValue(Vector3.Normalize(Vector3.Cross(eyeVector, Vector3.Down)));
-
-            view.SetValue(v);
-            projection.SetValue(p);
         }
-        
-        public void SetData(Matrix w, Texture2D texture)
+
+        public void SetData(ref Matrix wvp, Texture2D texture)
         {
-            world.SetValue(w);
+            worldViewProjection.SetValue(wvp);
             imageTexture.SetValue(texture);
         }
 
-        public void SetBlurData(Texture2D texture, int index)
+        public void SetBlurData(ref Matrix wvp)
         {
-            shadowMapIndex.SetValue(index);
-            shadowMapArray.SetValue(texture);
-            imageBlurStep.SetValue(texture != null ? 1f / texture.Width : 0);
+            worldViewProjection.SetValue(wvp);
         }
 
-        public Texture2D BonesTexture { set { bonesTexture.SetValue(value); } }
-        public uint VertexShaderOptions { set { vertexShaderOptions.SetValue((int)value); } }
-        public Vector4[] MorphConfig { set { morphConfig.SetValue(value); } }
-        public Vector4[] MorphWeights { set { morphWeights.SetValue(value); } }
+        public void SetBlurData(Texture2D texture)
+        {
+            imageTexture.SetValue(texture);
+            imageBlurStep.SetValue(texture != null ? 1f / texture.Width : 0);
+        }
 
         public ShadowMapShader(GraphicsDevice graphicsDevice)
             : base(graphicsDevice, "ShadowMap")
         {
-            world = Parameters["World"];
-            view = Parameters["View"];
-            projection = Parameters["Projection"];
+            worldViewProjection = Parameters["WorldViewProjection"];
             sideVector = Parameters["SideVector"];
             imageBlurStep = Parameters["ImageBlurStep"];
             imageTexture = Parameters["ImageTexture"];
-            shadowMapArray = Parameters["ShadowMapArray"];
-            bonesTexture = Parameters["BonesTexture"];
-            vertexShaderOptions = Parameters["VertexShaderOptions"];
-            morphConfig = Parameters["MorphConfig"];
-            morphWeights = Parameters["MorphWeights"];
-            shadowMapIndex = Parameters["ShadowMapIndex"];
         }
     }
 
@@ -859,76 +660,6 @@ namespace Orts.Viewer3D
             limitAngle = Parameters["LimitAngle"];
             //imageTexture = Parameters["ImageTexture"];
             interventionColor = Parameters["InterventionColor"];
-        }
-    }
-
-    [CallOnThread("Render")]
-    public class AmbientOcclusionShader : Shader
-    {
-        readonly EffectParameter slice;
-        readonly EffectParameter fade;
-        readonly EffectParameter occlusion;
-        readonly EffectParameter distanceFromDepth;
-        readonly EffectParameter unproject;
-
-        readonly EffectParameter ambientColorTexture;
-        readonly EffectParameter ambientDepthTexture;
-        readonly EffectParameter occlusionTexture;
-
-        public enum Samplers
-        {
-            AmbientColor = 0,
-            AmbientDepth,
-            Occlusion,
-        }
-
-        public void SetPerFrame(ref Matrix proj, float nearPlaneM, float farPlaneM, Vector2 viewSize, Vector2 aoSize)
-        {
-            var aoFarPlaneM = 200.0f;
-            var fadeStart = aoFarPlaneM * 0.7f;
-
-            float sliceY = (farPlaneM * (aoFarPlaneM - nearPlaneM)) / (aoFarPlaneM * (farPlaneM - nearPlaneM));
-            slice.SetValue(new Vector4(proj.M22, sliceY, 1.0f / viewSize.X, 1.0f / viewSize.Y));
-            fade.SetValue(new Vector2(fadeStart, aoFarPlaneM));
-            occlusion.SetValue(new Vector2(1.0f / aoSize.X, 1.0f / aoSize.Y));
-
-            distanceFromDepth.SetValue(new Vector4(
-                farPlaneM * nearPlaneM,
-                farPlaneM,
-                farPlaneM - nearPlaneM,
-                0.15f * viewSize.Y
-            ));
-
-            unproject.SetValue(new Vector4(
-                1.0f / proj.M11,
-                1.0f / proj.M22,
-                viewSize.X,
-                viewSize.Y
-            ));
-        }
-
-        public void SetAmbientTexture(Texture2D colorTexture, Texture2D depthTexture)
-        {
-            ambientColorTexture?.SetValue(colorTexture);
-            ambientDepthTexture?.SetValue(depthTexture);
-        }
-
-        public void SetOcclusionTexture(Texture2D texture)
-        {
-            occlusionTexture.SetValue(texture);
-        }
-
-        public AmbientOcclusionShader(GraphicsDevice graphicsDevice)
-            : base(graphicsDevice, "AmbientOcclusion")
-        {
-            slice = Parameters["slice"];
-            fade = Parameters["fade"];
-            occlusion = Parameters["occlusion"];
-            distanceFromDepth = Parameters["distanceFromDepth"];
-            unproject = Parameters["unproject"];
-            ambientColorTexture = Parameters["ambientColorTexture"];
-            ambientDepthTexture = Parameters["ambientDepthTexture"];
-            occlusionTexture = Parameters["occlusionTexture"];
         }
     }
 

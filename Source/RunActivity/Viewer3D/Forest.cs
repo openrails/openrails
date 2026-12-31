@@ -407,48 +407,44 @@ namespace Orts.Viewer3D
     public class ForestMaterial : Material
     {
         readonly Texture2D TreeTexture;
-        readonly EffectTechnique Technique;
-        readonly PixelShaderOptions PixelShaderOptions;
+        IEnumerator<EffectPass> ShaderPasses;
 
         [CallOnThread("Loader")]
         public ForestMaterial(Viewer viewer, string treeTexture)
             : base(viewer, treeTexture)
         {
             TreeTexture = Viewer.TextureManager.Get(treeTexture, true);
-            Technique = Viewer.MaterialManager.SceneryShader.Techniques["Forest"];
-            PixelShaderOptions |= PixelShaderOptions.HasNormals;
-
-            SetSortingEffectId(Technique);
-            SetSortingTextureId(TreeTexture);
         }
 
         public override void SetState(GraphicsDevice graphicsDevice, Material previousMaterial)
         {
             var shader = Viewer.MaterialManager.SceneryShader;
-            shader.CurrentTechnique = Technique;
+            shader.CurrentTechnique = shader.Techniques["Forest"];
+            if (ShaderPasses == null) ShaderPasses = shader.Techniques["Forest"].Passes.GetEnumerator();
             shader.ImageTexture = TreeTexture;
-            shader.ReferenceAlpha = 200f / 255f;
-            shader.SetVegetationMaterial(1);
-            shader.PixelShaderOptions = (uint)PixelShaderOptions;
+            shader.ReferenceAlpha = 200;
 
             // Enable alpha blending for everything: this allows distance scenery to appear smoothly.
             graphicsDevice.BlendState = BlendState.NonPremultiplied;
-            graphicsDevice.DepthStencilState = DepthStencilState.Default;
-            graphicsDevice.RasterizerState = RasterizerState.CullCounterClockwise;
-            graphicsDevice.SamplerStates[(int)SceneryShader.Samplers.BaseColor] = SamplerState.LinearClamp;
         }
 
         public override void Render(GraphicsDevice graphicsDevice, IEnumerable<RenderItem> renderItems, ref Matrix XNAViewMatrix, ref Matrix XNAProjectionMatrix)
         {
             var shader = Viewer.MaterialManager.SceneryShader;
-            var passes = shader.CurrentTechnique.Passes;
-            for (int i = 0; i < passes.Count; i++)
+
+            shader.SetViewMatrix(ref XNAViewMatrix);
+            ShaderPasses.Reset();
+            while (ShaderPasses.MoveNext())
             {
                 foreach (var item in renderItems)
                 {
-                    shader.SetMatrix(item.XNAMatrix);
+                    shader.SetMatrix(item.XNAMatrix, ref XNAViewMatrix, ref XNAProjectionMatrix);
                     shader.ZBias = item.RenderPrimitive.ZBias;
-                    passes[i].Apply();
+                    ShaderPasses.Current.Apply();
+
+                    // SamplerStates can only be set after the ShaderPasses.Current.Apply().
+                    graphicsDevice.SamplerStates[0] = SamplerState.LinearClamp;
+
                     item.RenderPrimitive.Draw(graphicsDevice);
                 }
             }

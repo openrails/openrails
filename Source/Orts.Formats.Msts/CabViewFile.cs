@@ -211,8 +211,6 @@ namespace Orts.Formats.Msts
         ORTS_OVERCHARGE,
         ORTS_AIR_FLOW_METER,
         ORTS_TRAIN_AIR_FLOW_METER,
-        ORTS_NEUTRAL_MODE_COMMAND_SWITCH,
-        ORTS_NEUTRAL_MODE_ON,
         ORTS_BATTERY_SWITCH_COMMAND_SWITCH,
         ORTS_BATTERY_SWITCH_COMMAND_BUTTON_CLOSE,
         ORTS_BATTERY_SWITCH_COMMAND_BUTTON_OPEN,
@@ -238,11 +236,6 @@ namespace Orts.Formats.Msts
         ORTS_EOT_DISARM,
         ORTS_EOT_ARM_TWO_WAY,
         ORTS_EOT_EMERGENCY_BRAKE,
-        ORTS_LEAD_AXLE_SANDER,
-        ORTS_ANTI_SLIP_BRAKE,
-        ORTS_MANUAL_SANDING,
-        ORTS_AUTOMATIC_SANDING,
-        ORTS_TRAINLINE_WHEELSLIP,
 
         // TCS Controls
         ORTS_TCS,
@@ -601,34 +594,6 @@ namespace Orts.Formats.Msts
             ValueIfDisabled = stf.ReadFloatBlock(STFReader.UNITS.None, 0f);
         }
 
-        /// <summary>
-        /// Parses a list of scale points, each of them a pair of position (or angle) and value. Used by subclasses CVCDial and CVCGauge.
-        /// </summary>
-        /// <returns>The list of alternating positions and values, or null if it is not valid</returns>
-        protected List<float> ParseScalePoints(STFReader stf)
-        {
-            var points = new List<float>();
-            stf.MustMatch("(");
-            while (!stf.EndOfBlock())
-                points.Add(stf.ReadFloat(STFReader.UNITS.None, null));
-
-            if (points.Count < 4 || points.Count % 2 != 0)
-            {
-                STFException.TraceWarning(stf, "Ignored ORTSScalePoints, it must have at least two pairs of numbers");
-                return null;
-            }
-
-            for (var i = 3; i < points.Count; i += 2)
-            {
-                if (points[i] <= points[i - 2])
-                {
-                    STFException.TraceWarning(stf, "Ignored ORTSScalePoints, its values must be in increasing order");
-                    return null;
-                }
-            }
-            return points;
-        }
-
         // Used by subclasses CVCGauge and CVCDigital
         protected virtual color ParseControlColor( STFReader stf )
         {
@@ -687,11 +652,6 @@ namespace Orts.Formats.Msts
         public float ToDegree;
         public float Center;
         public int Direction;
-        /// <summary>
-        /// Optional table with the needle angle (in degrees) for each value, used instead of FromDegree and ToDegree.
-        /// Angles are accumulated in the direction of rotation, so they can be outside of the 0-360 range.
-        /// </summary>
-        public Interpolator ScalePoints;
 
         // constructor for clock dials
         public CVCDial(CABViewControlTypes dialtype, int maxvalue, STFReader stf, string basepath)
@@ -718,7 +678,6 @@ namespace Orts.Formats.Msts
         // constructor for standard dials
         public CVCDial(STFReader stf, string basepath)
         {
-            List<float> scalePoints = null;
             stf.MustMatch("(");
             stf.ParseBlock(new STFReader.TokenProcessor[] {
                 new STFReader.TokenProcessor("type", ()=>{ ParseType(stf); }),
@@ -740,7 +699,6 @@ namespace Orts.Formats.Msts
                     ToDegree = stf.ReadFloat(STFReader.UNITS.None, null);
                     stf.SkipRestOfBlock();
                 }),
-                new STFReader.TokenProcessor("ortsscalepoints", ()=>{ scalePoints = ParseScalePoints(stf); }),
                 new STFReader.TokenProcessor("ortslabel", ()=>{
                     stf.MustMatch("(");
                     Label = stf.ReadString();
@@ -753,34 +711,6 @@ namespace Orts.Formats.Msts
                 new STFReader.TokenProcessor("ortsunitsscalefactor", ()=>{ UnitsScale = stf.ReadFloatBlock(STFReader.UNITS.None, null); }),
                 new STFReader.TokenProcessor("ortsunitsoffset", ()=>{ UnitsOffset = stf.ReadFloatBlock(STFReader.UNITS.None, null); }),
             });
-
-            // The direction of rotation is needed, so this must be done once the whole block is read
-            if (scalePoints != null)
-                ScalePoints = CreateScalePoints(scalePoints);
-        }
-
-        /// <summary>
-        /// Creates the table of needle angles from a list of angle and value pairs.
-        /// </summary>
-        Interpolator CreateScalePoints(List<float> points)
-        {
-            var values = new float[points.Count / 2];
-            var angles = new float[points.Count / 2];
-            var direction = Direction == 0 ? 1 : -1;
-            for (var i = 0; i < values.Length; i++)
-            {
-                angles[i] = points[2 * i];
-                values[i] = points[2 * i + 1];
-                if (i == 0)
-                    continue;
-
-                // Rotate from the previous point in the direction of the dial, less than a full turn
-                var rotation = direction * (points[2 * i] - points[2 * (i - 1)]) % 360;
-                if (rotation < 0)
-                    rotation += 360;
-                angles[i] = angles[i - 1] + direction * rotation;
-            }
-            return new Interpolator(values, angles);
         }
     }
     #endregion
@@ -802,10 +732,6 @@ namespace Orts.Formats.Msts
         public int NumNegativeColors { get; set; }
         public color DecreaseColor { get; set; }
         public float Rotation { get; set; }
-        /// <summary>
-        /// Optional table with the position along the gauge (from 0 to 1) for each value, used instead of a linear scale.
-        /// </summary>
-        public Interpolator ScalePoints;
 
         public CVCGauge() { }
 
@@ -824,11 +750,6 @@ namespace Orts.Formats.Msts
                 new STFReader.TokenProcessor("hideifdisabled", ()=>{ ParseHideIfDisabled(stf); }),
                 new STFReader.TokenProcessor("valueifdisabled", ()=>{ ParseValueIfDisabled(stf); }),
 
-                new STFReader.TokenProcessor("ortsscalepoints", ()=>{
-                    var points = ParseScalePoints(stf);
-                    if (points != null)
-                        ScalePoints = new Interpolator(points.Where((_, i) => i % 2 == 1).ToArray(), points.Where((_, i) => i % 2 == 0).ToArray());
-                }),
                 new STFReader.TokenProcessor("zeropos", ()=>{ ZeroPos = stf.ReadIntBlock(null); }),
                 new STFReader.TokenProcessor("orientation", ()=>{ Orientation = stf.ReadIntBlock(null); }),
                 new STFReader.TokenProcessor("dirincrease", ()=>{ Direction = stf.ReadIntBlock(null); }),

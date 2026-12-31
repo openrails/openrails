@@ -1041,70 +1041,6 @@ displays.
         DirIncrease ( 0 ) 
     )
 
-.. index::
-   single: ORTSScalePoints
-
-By default, the needle of a ``Dial`` moves linearly between the two angles defined in ``ScalePos``. For dials with a
-non-linear scale, such as speedometers whose scale changes part-way or asymmetric ammeters, the optional parameter
-``ORTSScalePoints`` can be added to define as many points as needed. Each point is a pair of angle and value::
-
-    Dial (
-        Type ( SPEEDOMETER DIAL )
-        Position ( 549 156 10 50 )
-        Graphic ( Speed_recorder_needle_2.01.ace )
-        Style ( NEEDLE )
-        ScaleRange ( 0 400 )
-        ScalePos ( 216 144 )
-        ORTSScalePoints (
-            216   0
-            312 100
-             48 200
-            144 400
-        )
-        Units ( KM_PER_HOUR )
-        Pivot ( 38 )
-        DirIncrease ( 0 )
-    )
-
-- Angles are in degrees, as in ``ScalePos``. Values are in the units of the dial, and must be in increasing order.
-- The needle moves linearly between each pair of points, in the direction set by ``DirIncrease``. If two consecutive
-  points have the same angle, the needle doesn't move between them.
-- The needle stops at the first and last points. Values are also limited by ``ScaleRange``, so it must cover all points.
-- ``ORTSScalePoints`` replaces ``ScalePos``. If it is not valid, a warning is written to the log file and ``ScalePos``
-  is used.
-- It only applies to 2D cabs. In 3D cabs, the needle follows the animation of the shape.
-
-``ORTSScalePoints`` can also be added to a ``Gauge``. In this case, each point is a pair of position and value. The
-position is a fraction of the length of the gauge, where 0 is the end that corresponds to the minimum value and 1
-is the end that corresponds to the maximum value::
-
-    Gauge (
-        Type ( ORTS_SIGNED_TRACTION_BRAKING GAUGE )
-        Position ( 100 200 10 120 )
-        Graphic ( bar.ace )
-        Style ( SOLID )
-        ScaleRange ( -150 300 )
-        ORTSScalePoints (
-            0   -150
-            0.5    0
-            1    300
-        )
-        Units ( KILO_NEWTONS )
-        Orientation ( 1 )
-        DirIncrease ( 0 )
-        PositiveColour ( 1
-            ControlColour ( 0 0 255 )
-        )
-        NegativeColour ( 1
-            ControlColour ( 255 255 0 )
-        )
-    )
-
-- Values must be in increasing order and in the units of the gauge, and ``ScaleRange`` must cover all points.
-- If the scale has negative values, gauges of style ``SOLID`` and ``LIQUID`` are filled from the position of value 0.
-- If ``ORTSScalePoints`` is missing or not valid, the scale of the gauge is linear.
-- It only applies to 2D cabs.
-
 Next is an example of a control animation, this one is a simple 3 frame 
 animation. The examples shown in the following images are the two rotary 
 switches to the right of the two lower brake gauges, both being 3 position. 
@@ -1387,23 +1323,6 @@ Development Rules
    If there aren't alternate viewpoints defined, and if there is no rear cab, 
    pressing ``Ctrl-Shift-1`` toggles between the base viewpoint and a symmetrical 
    one on the longitudinal axis.
-
-.. index::
-   single: ORTS3DCabDamping
-
--  The driver's head position moves slightly in response to the accelerations
-   of the cab (braking and traction, curves, track irregularities). The damping
-   ratio of this motion can be set separately for the lateral, vertical and
-   longitudinal axes by adding ``ORTS3DCabDamping`` within the ``ORTS3DCab``
-   block. Values range from 0 (very lively) to 1 (no overshoot); the default is
-   0.5 for all three axes. The setting applies to all 3D cab viewpoints of the
-   locomotive::
-
-     ORTS3DCab(
-         ORTS3DCabFile ( Cab.s )
-         ORTS3DCabHeadPos ( -0.9 2.4 5.2 )
-         ORTS3DCabDamping ( 0.6 0.4 0.7 )
-     )
 
 .. index::
    single: EXTERNALWIPERS

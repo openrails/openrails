@@ -6,9 +6,7 @@ using System.Reflection;
 using System.Globalization;
 using System.CodeDom.Compiler;
 using System.Diagnostics;
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.Emit;
+using Microsoft.CSharp;
 
 using GNU.Gettext;
 
@@ -194,82 +192,35 @@ namespace GNU.Gettext.Msgfmt
 		}
 
 
-		/// <summary>
-		/// Compiles the generated source into the satellite assembly with Roslyn
-		/// (CodeDom compilation is not supported on .NET Core / .NET 5+).
-		/// The satellite is compiled against the GNU.Gettext.dll loaded by this tool
-		/// and the assemblies of the running .NET runtime, so it can be loaded by
-		/// applications running on the same .NET version.
-		/// </summary>
 		private void Compile()
 		{
-			string satelliteFileName = GettextResourceManager.GetSatelliteAssemblyName(Options.BaseName);
-			string outputPath = Path.Combine(AssemblyOutDir, satelliteFileName);
+            if (File.Exists(GettextResourceManager.GetSatelliteAssemblyName(Options.BaseName)))
+                File.Delete(GettextResourceManager.GetSatelliteAssemblyName(Options.BaseName));
 
-			SyntaxTree tree = CSharpSyntaxTree.ParseText(
-				File.ReadAllText(CsharpSourceFileName, Encoding.UTF8),
-				new CSharpParseOptions(LanguageVersion.Latest),
-				CsharpSourceFileName,
-				Encoding.UTF8);
+            CompilerParameters cp = new CompilerParameters();
+            cp.GenerateExecutable = false;
+            cp.OutputAssembly = GettextResourceManager.GetSatelliteAssemblyName(Options.BaseName);
+            cp.IncludeDebugInformation = false;
+            cp.ReferencedAssemblies.Add("GNU.Gettext.dll");
+            cp.GenerateInMemory = false;
+            cp.CompilerOptions = "-optimize+";
 
-			CSharpCompilation compilation = CSharpCompilation.Create(
-				Path.GetFileNameWithoutExtension(satelliteFileName),
-				new[] { tree },
-				GetReferences(),
-				new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary,
-					optimizationLevel: OptimizationLevel.Release,
-					concurrentBuild: false));
+            CSharpCodeProvider Compiler = new CSharpCodeProvider(new Dictionary<string, string>() { { "CompilerVersion", "v3.5" } });
+            CompilerResults cr = Compiler.CompileAssemblyFromFile(cp, CsharpSourceFileName);
 
-			using (MemoryStream ms = new MemoryStream())
-			{
-				EmitResult result = compilation.Emit(ms);
-				if (!result.Success)
-				{
-					StringBuilder error = new StringBuilder("Assembly compilation failed.");
-					foreach (Diagnostic d in result.Diagnostics)
-						if (d.Severity == DiagnosticSeverity.Error)
-							error.Append('\n').Append(d.ToString());
-					throw new Exception(error.ToString());
-				}
-				if (File.Exists(outputPath))
-					File.Delete(outputPath);
-				File.WriteAllBytes(outputPath, ms.ToArray());
-			}
-			if (Options.Verbose)
-				Console.WriteLine("Satellite assembly: {0}", outputPath);
-		}
-
-		// Loaded once per process and shared (MetadataReference is immutable and thread-safe):
-		// matters in batch mode (--update-dir), where many files are compiled in one run.
-		private static readonly Lazy<List<MetadataReference>> References =
-			new Lazy<List<MetadataReference>>(LoadReferences, System.Threading.LazyThreadSafetyMode.ExecutionAndPublication);
-
-		private static List<MetadataReference> GetReferences()
-		{
-			return References.Value;
-		}
-
-		private static List<MetadataReference> LoadReferences()
-		{
-			List<MetadataReference> references = new List<MetadataReference>();
-			// The GNU.Gettext.dll this tool runs with (GettextResourceSet base class)
-			references.Add(MetadataReference.CreateFromFile(typeof(GettextResourceSet).Assembly.Location));
-			// Framework assemblies of the running runtime (System.Private.CoreLib, System.Runtime, ...)
-			string tpa = AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") as string;
-			if (!String.IsNullOrEmpty(tpa))
-			{
-				foreach (string path in tpa.Split(Path.PathSeparator))
-				{
-					string name = Path.GetFileName(path);
-					if (name.StartsWith("System.", StringComparison.OrdinalIgnoreCase)
-						|| name.Equals("mscorlib.dll", StringComparison.OrdinalIgnoreCase)
-						|| name.Equals("netstandard.dll", StringComparison.OrdinalIgnoreCase))
-						references.Add(MetadataReference.CreateFromFile(path));
-				}
-			}
-			else
-				references.Add(MetadataReference.CreateFromFile(typeof(object).Assembly.Location));
-			return references;
+            if (!cr.Errors.HasErrors)
+            {
+                if (File.Exists(Path.Combine(AssemblyOutDir, GettextResourceManager.GetSatelliteAssemblyName(Options.BaseName))))
+                    File.Delete(Path.Combine(AssemblyOutDir, GettextResourceManager.GetSatelliteAssemblyName(Options.BaseName)));
+                File.Move(GettextResourceManager.GetSatelliteAssemblyName(Options.BaseName), Path.Combine(AssemblyOutDir, GettextResourceManager.GetSatelliteAssemblyName(Options.BaseName)));
+            }
+            else
+            {
+                String error = "Assembly compilation failed.";
+                foreach (CompilerError er in cr.Errors)
+                    error += "\n" + cr.Output;
+                throw new Exception(error);
+            }
 		}
 
 

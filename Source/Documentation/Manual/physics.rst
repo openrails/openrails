@@ -337,12 +337,12 @@ sequence of the wheel slip development is shown on the pictures below. The
 conditions for actual speed and weather. The value of 63% means very good
 force transition. For values higher than ``( ORTSadhesion (
 ORTSSlipWarningThreshold ) )`` or 70% by default, the *Wheel slip*
-warning is displayed on the HUD, but the force transition is still very
-good. This indication should warn you to use the throttle very carefully.
-Exceeding 100%, the *Wheel slip* message is displayed and the wheels are
-starting to speed up, which can be seen on the speedometer or in external
-view 2. To reduce the wheel slip, use *throttle down*, sanding or the
-locomotive brake.
+warning is displayed, but the force transition is still very good. This
+indication should warn you to use the throttle very carefully. Exceeding
+100%, the *Wheel slip* message is displayed and the wheels are starting
+to speed up, which can be seen on the speedometer or in external view 2.
+To reduce the wheel slip, use *throttle down*, sanding or the locomotive
+brake.
 
 .. |image-paw1| image:: images/physics-adhesion-wheelslip-none.png
   :width: 33%
@@ -352,17 +352,6 @@ locomotive brake.
   :width: 33%
 
 |image-paw1| |image-paw2| |image-paw3|
-
-.. index::
-   single: ORTS_TRAINLINE_WHEELSLIP
-
-Wheel slip can also be indicated in cab views. The ``WHEELSLIP`` cab view
-control from MSTS shows the slipping state of the current locomotive.
-As some types of MU cable can send a wheel slip signal between locomotives,
-OR additionally provides the ``ORTS_TRAINLINE_WHEELSLIP`` cab view
-control, which is activated by any locomotive in the entire train slipping.
-The choice of trainlined or local wheel slip indication will depend on the
-specific rolling stock being represented.
 
 The *actual maximum* of the tractive force is based on the
 Curtius-Kniffler adhesion theory and can be adjusted by the aforementioned
@@ -398,6 +387,22 @@ command to reset the adhesion model. If you experience such behavior most
 of time, use the basic adhesion model instead by pressing
 ``DebugToggleAdvancedAdhesion`` ( ``<Ctrl+Alt+X>`` keys by default).
 
+.. index::
+   single: ORTSWheelSlipCausesThrottleDown
+
+To match some of the real world features, the *Wheel slip* event can
+cause automatic zero throttle setting. Use the ``Engine (ORTS
+(ORTSWheelSlipCausesThrottleDown))`` Boolean value of the ENG file.
+
+.. index::
+   single: ORTSSlipControlSystem
+   
+Modern locomotives have slip control systems which automatically adjust
+power, providing an optimal tractive effort avoiding wheel slip. 
+The ``ORTSSlipControlSystem ( Full )``  parameter can be inserted
+into the engine section of the .eng file to indicate the presence of
+such system.
+
 Steam locomotives will have varying magnitude of rotational forces depending upon the separation 
 between the cylinder crank angles.
 
@@ -408,109 +413,6 @@ up to a 4 cylinder locomotive. For example, a 4 cylinder locomotive can have a s
 cylinder or sometimes it has two of the cranks separated by 45 deg instead. These values can either be in 
 Rad (default) or Deg. The separations should be described around the full 360 deg of rotation, so for example, 
 a 3 cylinder locomotive would be - ORTSWheelCrankAngleDifference ( 0deg, 120deg, 240deg ).
-
-
-.. _physics-slip-control:
-
-Automatic Wheel Slip Control
-----------------------------
-
-.. index::
-   single: ORTSSlipControlSystem
-   
-Modern locomotives have slip control systems which automatically adjust
-power in response to (or even in anticipation of) wheel slip,
-providing improved tractive effort while avoiding wheel slip. 
-The ``ORTSSlipControlSystem``  parameter can be inserted
-into the engine section of the .eng file to indicate the presence of
-such a system. A selection of common varieties of slip control system
-have been provided, the type of which depending on the setting of
-``ORTSSlipControlSystem``.
-
- * ``ORTSSlipControlSystem ( None )`` - The default behavior. Power is
-   not modulated at all during wheel slip, requiring manual adjustment
-   of the throttle/dynamic brake handle.
- * ``ORTSSlipControlSystem ( CutPower )`` - When wheel slip is detected,
-   power/dynamic braking is immediately reduced to 0. Power/braking will
-   not be restored until both the throttle and dynamic brake levers are
-   set to 0 then reapplied.
- * ``ORTSSlipControlSystem ( ReduceForce )`` - When wheel slip is detected,
-   power/dynamic braking is rapidly reduced toward 0. When slip has been
-   corrected, power/dynamic braking will automatically be restored to the
-   normal amount.
- * ``ORTSSlipControlSystem ( Full )`` - Same behavior as ``ReduceForce``, but
-   additionally attempts to prevent wheel slip entirely by preemptively
-   limiting traction/dynamic brake effort to the maximum possible value.
-   This technique is known as "creep control" as it intentionally allows
-   small levels of slip to maximize grip.
-
-Many of these systems also include automatic sanding in real life,
-which may be added to any of these systems, even the ``None`` case,
-using the dedicated :ref:`automatic sanding feature<physics-automatic-sanding>`.
-
-
-.. _physics-anti-slip-brake:
-
-Anti Slip Brake
----------------
-
-Instead of automatically modulating power output, or sometimes
-in combination with modulating power output, older locomotives
-often used a local application of locomotive brakes to mitigate
-wheel slip.
-
-.. index::
-   single: ORTSAutomaticAntiSlipBrakePressure
-
-Anti slip braking systems were produced in both automatic and
-manual forms, OR supports both. ``ORTSAutomaticAntiSlipBrakePressure ( p )``
-controls the automatic system. When weel slip is detected,
-brake pressure, specified by the value ``p``, is applied to
-this locomotive's engine brake line. When slip is no longer
-detected, this pressure is removed. Note that this is only used
-during wheel slip when powering, friction brakes are not helpful
-in resolving wheel skid during dynamic braking. If this parameter
-is not present, anti slip braking will not be used.
-
-.. index::
-   single: ORTSAntiSlipBrakePressure
-   single: ORTS_Anti_Slip_Brake
-   single: ORTS_Anti_Slip_Brake_Toggle
-   single: ORTS_ANTI_SLIP_BRAKE
-
-The manual system requires additional set-up. ``ORTSAntiSlipBrakePressure ( p )``
-specifies the pressure ``p`` to be applied to this locomotive's engine
-brake line when the anti slip brake button is pressed. To add an
-anti slip brake button to a locomotive, add the ``ORTS_Anti_Slip_Brake
-( 0 1 0 )`` parameter to the ``EngineControllers`` section of the
-locomotive's .eng file. If the anti slip brake is supposed to be a
-toggle switch instead of a momentary button, use ``ORTS_Anti_Slip_Brake_Toggle
-( 0 1 0)`` instead. The default keybind for the anti slip brake is
-``Ctrl + X``. In cab views, an anti slip brake control can be added
-using the cab view control ``ORTS_ANTI_SLIP_BRAKE``, though this will
-only function if the anti slip brake has also been added to the
-``EngineControllers``.
-
-For best results on both the automatic and manual systems,
-anti slip braking should be used in conjunction with
-:ref:`relay valves<physics-relay-valve>`. The rate of
-application and release of anti slip braking will be
-controlled by ``ORTSBrakeRelayValveApplicationRate``
-and ``ORTSBrakeRelayValveReleaseRate``, respectively. Note
-that the actual brake cylinder pressure developed depends
-on the settings of ``ORTSEngineBrakeRelayValveRatio`` and
-``ORTSEngineBrakeRelayValveInshot`` (the pressure ``p``
-is the pressure **input** to the engine brake relay valve).
-If the current automatic brake or engine brake application
-results in a higher brake cylinder pressure, those take
-priority over the anti slip brake.
-
-Anti slip braking functions with or without any style of
-:ref:`wheel slip control<physics-slip-control>` and
-can optionally be used with
-:ref:`automatic sanding<physics-automatic-sanding>` to
-create a wide variety of adhesion management systems.
-
 
 .. _physics-rack_railway:
 
@@ -538,7 +440,7 @@ i) In the TSECTION.DAT file add the entry ``ORTSRackShape ( )`` into all the tra
 ii) In the Rack locomotive ENG file it will be necessary to add one or more :ref:`Steam Engines <physics-multiple-steam-engines>`
  depending upon the type of rack locomotive being crerated.
 
-iii) It will also be necessary to define which axles are Adhesion or Rack driven. This can be done by adjusting the :ref:`Axles <physics-adhesion>` parameters.
+iii) It will also be necessary to define which axles are Adhesion or Rack driven. This can be done by adjusting the :ref:`Axles <physics-adhesion:>` parameters.
 
 iv) In the WAG file (for wagons only) add the entry ``BrakingCogWheelFitted`` to indicate that the cog wheel is used for braking.
 
@@ -4135,9 +4037,6 @@ MaxAuxilaryChargingRate and EmergencyResChargingRate.
   pressure is electrically controlled at every fitted car.
 - ``Wagon(ORTSEPBrakeInhibitsTripleValve`` -- Set to 1 if the car is fitted with a
   selector valve that ignores brake pipe pressure when EP brakes are operational.
-
-.. _physics-relay-valve:
-
 - ``Wagon(ORTSBrakeRelayValveRatio`` -- Determines the proportionality constant
   between pressure as demanded by the triple valve and brake cylinder pressure.
   This is achieved via a relay valve which sets BC pressure proportionally.
@@ -5529,96 +5428,6 @@ direction, ie in front of wheel.
 ``ORTSMaxTrackSanderSandConsumptionReverse`` - total sand consumption for all sanders when traveling in reverse 
 direction, ie behind wheel. Leave this parameter out, or set it to 0, if reverse sander is not equipped.
 
-
-.. _physics-sander-controls:
-
-Sander Controls
----------------
-
-.. index::
-   single: Sanding
-   single: SandingToggle
-   single: SANDERS
-
-Sanding can be requested manually by the user as long as a ``Sanding ( 0 1 0 )`` control is present
-in the ``EngineControllers`` section of the locomotive's engine file, using the default keybind
-``X``. If this sanding switch is desired to behave as a toggle instead of a momentary pushbutton,
-use the control ``SandingToggle ( 0 1 0 )`` instead. In cabviews, the ``SANDERS`` cab view control
-can be used to control manual sanding. This control sends a message to all locomotives in the train 
-to apply sand, though each locomotive will only actually apply sand if the locomotive speed is below
-the maximum sanding speed, specified by the ``Sanding`` parameter in the engine section of the
-locomotive's .eng file.
-
-.. index::
-   single: ORTS_Lead_Axle_Sanding
-   single: ORTS_Lead_Axle_Sanding_Toggle
-   single: ORTSLeadAxleSanderMaxSpeed
-   single: ORTS_LEAD_AXLE_SANDER
-
-However, many locomotives can only apply sand locally or have a secondary sand system that only applies sand
-locally. To support this, OR includes a *lead axle sanding* system that only applies sand on the locomotive
-being controlled.
-
-To enable lead axle sanding, add an ``ORTS_Lead_Axle_Sanding ( 0 1 0 )`` control to the
-``EngineControllers`` section. If the real locomotive has a toggle switch for this system
-instead of a momentary pushbutton, then ``ORTS_Lead_Axle_Sanding_Toggle ( 0 1 0 )`` should be used
-instead. The default keybind is ``Shift + X``.
-
-Lead axle sanding often has a different speed limit than trainlined sanding, or potentially no speed limit at all.
-To set the maximum speed for lead axle sanding, add ``ORTSLeadAxleSanderMaxSpeed ( v )`` to the engine section
-of the locomotive's .eng file. Lead axle sanding will only be allowed below the given speed ``v``. If the
-parameter is left out, there will be no speed limit on lead axle sanding (though other speed limits on
-other sanding modes will still apply.)
-
-In cab views, the control ``ORTS_LEAD_AXLE_SANDER`` can be used to control the state of the lead axle sander
-switch.
-
-
-.. _physics-automatic-sanding:
-
-Automatic Sanding
------------------
-
-Many locomotives include a system to automatically apply sand during wheel slip to improve the performance
-of the :ref:`slip control system<physics-slip-control>`. By default, no automatic sanding system is equipped,
-but the following parameters can be added to the engine section of an engine file to add and adjust automatic
-sanding behavior.
-
-.. index::
-   single: ORTSAutomaticSanderTime
-   single: ORTSAutomaticSanderMaxSpeed
-   single: ORTSEmergencySanderTime
-
-``ORTSAutomaticSanderTime ( t )`` - When wheel slip occurrs on this locomotive, sand will automatically be
-applied to this locomotive only. If combined with ``ORTSSlipControlSystem ( Full )`` sand will also be applied
-before slip occurs to aid in preventing slip outright. When wheel slip is corrected, sand will continue to be
-applied for the given amount of time ``t``. If a time of 0 is set, sanding will stop immediately when slip is
-corrected. No automatic sanding will happen during wheel slip if this parameter is left out.
-
-``ORTSAutomaticSanderMaxSpeed ( v )`` - If the locomotive speed is above the given speed ``v`` then automatic
-sanding will not occur during wheel slip. By default, there is no speed limit. Leave this parameter out to
-leave the speed limit disabled.
-
-``ORTSEmergencySanderTime ( t )`` - Some locomotives automatically apply sand during an emergency brake
-application to reduce the chance of wheel slide. When this parameter is present, sanding will occur
-automatically on all locomotives when this locomotive initiates an emergency brake application
-(regardless of speed), and sanding will continue for the specified time ``t``. Specifying a time of 0
-will result in sanding remaining on until the train comes to a stop. If this parameter is left out,
-automatic sanding will not happen during an emergency brake application.
-
-.. index::
-   single: SANDING
-   single: ORTS_MANUAL_SANDING
-   single: ORTS_AUTOMATIC_SANDING
-
-Depending on the specific locomotive, automatic applications of sand may or may not be indicated in
-the cab. To account for this, additional sanding cab view controls have been added. The original
-``SANDING`` cab view control from MSTS will be enabled when any sanding is happening, manual or
-automatic. ``ORTS_MANUAL_SANDING`` will only be enabled when sanding is occurring due to manual
-use of the sander, while ``ORTS_AUTOMATIC_SANDING`` will only be enabled when sanding is occurring
-from automated systems and not using the sander.
-
-
 .. _physics-hammer-blow:
 
 Hammer Blow
@@ -5931,12 +5740,6 @@ The master key can also control the headlights on multiple units. For example, w
 the red lights can automatically be replaced by the white lights. In order to activate this behaviour, put The
 parameter ``ORTSMasterKey ( HeadlightControl ( 1 ) )`` in the Engine section of the ENG file.
 
-With the optional parameter ``ORTSMasterKey ( RearLightsWhenOff ( 1 ) )``, both ends of the train are considered
-as the rear of the train by the ``Unit`` light condition while the master key of the active cab is off. The lights
-defined for the rear of the train are then shown at both ends, and the lights defined for the front are not shown.
-This parameter doesn't change the position of the headlight switch, so it can be used without ``HeadlightControl``
-if the headlights must be able to be switched off while the master key is on. It has no effect on AI trains.
-
 Example::
 
     Engine (
@@ -6088,17 +5891,12 @@ the tables below.
 .. index::
    single: DoesBrakeCutPower
    single: BrakeCutsPowerAtBrakeCylinderPressure
-   single: ORTSBrakeCutsPowerAtBrakePipePressure
-   single: ORTSBrakeRestoresPowerAtBrakePipePressure
    single: OrtsEmergencyBrakeCutsDynamicBrake
 
-Other parameters in the Engine section of the ENG file are used for traction-braking interlock:
+Other parameters in the Engine section of the ENG file are used by the TCS:
 
-- ``DoesBrakeCutPower( x )`` sets whether applying brake on the locomotive cuts the traction for air brake system (1 for enabled, 0 for disabled)
-- ``ORTSDoesVacuumBrakeCutPower( x )`` sets whether applying brake on the locomotive cuts the traction for vacuum brake system (1 for enabled, 0 for disabled)
+- ``DoesBrakeCutPower( x )`` sets whether applying brake on the locomotive cuts the traction (1 for enabled, 0 for disabled)
 - ``BrakeCutsPowerAtBrakeCylinderPressure( x )`` sets the minimum pressure in the brake cylinder that cuts the traction (by default 4 PSI)
-- ``ORTSBrakeCutsPowerAtBrakePipePressure( x )`` sets the maximum pressure in the brake pipe that cuts the traction
-- ``ORTSBrakeRestoresPowerAtBrakePipePressure( x )`` sets the minimum pressure in the brake pipe that restores the traction
 - ``OrtsEmergencyBrakeCutsDynamicBrake`` sets whether an emergency braking disables dynamic brakes
 
 

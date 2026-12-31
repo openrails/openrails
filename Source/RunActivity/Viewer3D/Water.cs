@@ -161,50 +161,41 @@ namespace Orts.Viewer3D
 
     public class WaterMaterial : Material
     {
-        readonly EffectTechnique Technique;
         readonly Texture2D WaterTexture;
-        readonly PixelShaderOptions PixelShaderOptions;
+        IEnumerator<EffectPass> ShaderPasses;
 
         public WaterMaterial(Viewer viewer, string waterTexturePath)
             : base(viewer, waterTexturePath)
         {
             WaterTexture = Viewer.TextureManager.Get(waterTexturePath, true);
-            Technique = Viewer.MaterialManager.SceneryShader.Techniques["Image"];
-            PixelShaderOptions |= PixelShaderOptions.HasNormals;
-
-            SetSortingEffectId(Technique);
-            SetSortingBlendStateId(BlendState.NonPremultiplied);
-            SetSortingDepthStencilStateId(DepthStencilState.Default);
-            SetSortingRasterizerStateId(RasterizerState.CullCounterClockwise);
-            SetSortingSamplerStateId(SamplerState.LinearWrap);
-            SetSortingTextureId(WaterTexture);
         }
 
         public override void SetState(GraphicsDevice graphicsDevice, Material previousMaterial)
         {
             var shader = Viewer.MaterialManager.SceneryShader;
-            shader.CurrentTechnique = Technique;
+            var level9_3 = Viewer.Settings.IsDirectXFeatureLevelIncluded(ORTS.Settings.UserSettings.DirectXFeature.Level9_3);
+            shader.CurrentTechnique = shader.Techniques[level9_3 ? "ImageLevel9_3" : "ImageLevel9_1"];
+            if (ShaderPasses == null) ShaderPasses = shader.Techniques[level9_3 ? "ImageLevel9_3" : "ImageLevel9_1"].Passes.GetEnumerator();
             shader.ImageTexture = WaterTexture;
-            shader.ReferenceAlpha = 10f / 255f;
-            shader.PixelShaderOptions = (uint)PixelShaderOptions;
+            shader.ReferenceAlpha = 10;
 
-            graphicsDevice.SamplerStates[(int)SceneryShader.Samplers.BaseColor] = SamplerState.LinearWrap;
             graphicsDevice.BlendState = BlendState.NonPremultiplied;
-            graphicsDevice.DepthStencilState = DepthStencilState.Default;
-            graphicsDevice.RasterizerState = RasterizerState.CullCounterClockwise;
         }
 
         public override void Render(GraphicsDevice graphicsDevice, IEnumerable<RenderItem> renderItems, ref Matrix XNAViewMatrix, ref Matrix XNAProjectionMatrix)
         {
             var shader = Viewer.MaterialManager.SceneryShader;
-            var passes = shader.CurrentTechnique.Passes;
-            for (int i = 0; i < passes.Count; i++)
+
+            ShaderPasses.Reset();
+            while (ShaderPasses.MoveNext())
             {
                 foreach (var item in renderItems)
                 {
-                    shader.SetMatrix(item.XNAMatrix);
+                    shader.SetMatrix(item.XNAMatrix, ref XNAViewMatrix, ref XNAProjectionMatrix);
                     shader.ZBias = item.RenderPrimitive.ZBias;
-                    passes[i].Apply();
+                    ShaderPasses.Current.Apply();
+                    // SamplerStates can only be set after the ShaderPasses.Current.Apply().
+                    graphicsDevice.SamplerStates[0] = SamplerState.LinearWrap;
                     item.RenderPrimitive.Draw(graphicsDevice);
                 }
             }

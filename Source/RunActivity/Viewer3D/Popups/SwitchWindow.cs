@@ -77,18 +77,12 @@ namespace Orts.Viewer3D.Popups
 
         void SwitchForwards_Click(Control arg1, Point arg2)
         {
-            if (Owner.Viewer.PlayerTrain.ControlMode == Train.TRAIN_CONTROL.MANUAL || Owner.Viewer.PlayerTrain.ControlMode == Train.TRAIN_CONTROL.EXPLORER)
-                new ToggleSwitchAheadCommand(Owner.Viewer.Log);
-            else
-                Owner.Viewer.Simulator.Confirmer.Warning(CabControl.SwitchAhead, CabSetting.Warn1);
+            new ToggleSwitchAheadCommand(Owner.Viewer.Log);
         }
 
         void SwitchBackwards_Click(Control arg1, Point arg2)
         {
-            if (Owner.Viewer.PlayerTrain.ControlMode == Train.TRAIN_CONTROL.MANUAL || Owner.Viewer.PlayerTrain.ControlMode == Train.TRAIN_CONTROL.EXPLORER)
-                new ToggleSwitchBehindCommand(Owner.Viewer.Log);
-            else
-                Owner.Viewer.Simulator.Confirmer.Warning(CabControl.SwitchBehind, CabSetting.Warn1);
+            new ToggleSwitchBehindCommand(Owner.Viewer.Log);
         }
 
         public override void PrepareFrame(ElapsedTime elapsedTime, bool updateFull)

@@ -1,4 +1,4 @@
-﻿// COPYRIGHT 2012, 2013, 2014 by the Open Rails project.
+// COPYRIGHT 2012, 2013, 2014 by the Open Rails project.
 // 
 // This file is part of Open Rails.
 // 
@@ -146,10 +146,9 @@ namespace Orts.Viewer3D
 
     public class TransferMaterial : Material
     {
-        readonly EffectTechnique Technique;
         readonly Texture2D Texture;
+        IEnumerator<EffectPass> ShaderPasses;
         readonly SamplerState TransferSamplerState;
-        readonly PixelShaderOptions PixelShaderOptions;
 
         public TransferMaterial(Viewer viewer, string textureName)
             : base(viewer, textureName)
@@ -161,38 +160,36 @@ namespace Orts.Viewer3D
                 Filter = TextureFilter.Anisotropic,
                 MaxAnisotropy = 16,
             };
-            Technique = Viewer.MaterialManager.SceneryShader.Techniques["Transfer"];
-            PixelShaderOptions = PixelShaderOptions.None;
-
-            SetSortingEffectId(Technique);
-            SetSortingTextureId(Texture);
         }
 
         public override void SetState(GraphicsDevice graphicsDevice, Material previousMaterial)
         {
             var shader = Viewer.MaterialManager.SceneryShader;
-            shader.CurrentTechnique = Technique;
+            var level9_3 = Viewer.Settings.IsDirectXFeatureLevelIncluded(ORTS.Settings.UserSettings.DirectXFeature.Level9_3);
+            shader.CurrentTechnique = shader.Techniques[level9_3 ? "TransferLevel9_3" : "TransferLevel9_1"];
+            if (ShaderPasses == null) ShaderPasses = shader.CurrentTechnique.Passes.GetEnumerator();
             shader.ImageTexture = Texture;
-            shader.ReferenceAlpha = 10f / 255f;
-            shader.PixelShaderOptions = (uint)PixelShaderOptions;
+            shader.ReferenceAlpha = 10;
 
-            graphicsDevice.SamplerStates[(int)SceneryShader.Samplers.BaseColor] = TransferSamplerState;
             graphicsDevice.BlendState = BlendState.NonPremultiplied;
             graphicsDevice.DepthStencilState = DepthStencilState.DepthRead;
-            graphicsDevice.RasterizerState = RasterizerState.CullCounterClockwise;
         }
 
         public override void Render(GraphicsDevice graphicsDevice, IEnumerable<RenderItem> renderItems, ref Matrix XNAViewMatrix, ref Matrix XNAProjectionMatrix)
         {
             var shader = Viewer.MaterialManager.SceneryShader;
-            var passes = shader.CurrentTechnique.Passes;
-            for (int i = 0; i < passes.Count; i++)
+
+            shader.SetViewMatrix(ref XNAViewMatrix);
+            ShaderPasses.Reset();
+            while (ShaderPasses.MoveNext())
             {
                 foreach (var item in renderItems)
                 {
-                    shader.SetMatrix(item.XNAMatrix);
+                    shader.SetMatrix(item.XNAMatrix, ref XNAViewMatrix, ref XNAProjectionMatrix);
                     shader.ZBias = item.RenderPrimitive.ZBias;
-                    passes[i].Apply();
+                    ShaderPasses.Current.Apply();
+                    // SamplerStates can only be set after the ShaderPasses.Current.Apply().
+                    graphicsDevice.SamplerStates[0] = TransferSamplerState;
                     item.RenderPrimitive.Draw(graphicsDevice);
                 }
             }

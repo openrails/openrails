@@ -433,8 +433,7 @@ namespace ORTS.Settings
             Commands[(int)UserCommand.ControlRetainersOff] = new UserCommandKeyInput(0x1A, KeyModifiers.Shift);
             Commands[(int)UserCommand.ControlRetainersOn] = new UserCommandKeyInput(0x1B, KeyModifiers.Shift);
             Commands[(int)UserCommand.ControlSander] = new UserCommandKeyInput(0x2D);
-            Commands[(int)UserCommand.ControlLeadAxleSander] = new UserCommandKeyInput(0x2D, KeyModifiers.Shift);
-            Commands[(int)UserCommand.ControlAntiSlipBrake] = new UserCommandKeyInput(0x2D, KeyModifiers.Control);
+            Commands[(int)UserCommand.ControlSanderToggle] = new UserCommandKeyInput(0x2D, KeyModifiers.Shift);
             Commands[(int)UserCommand.ControlServiceRetention] = new UserCommandKeyInput(0x53);
             Commands[(int)UserCommand.ControlServiceRetentionCancellation] = new UserCommandKeyInput(0x53, KeyModifiers.Control);
             Commands[(int)UserCommand.ControlThrottleDecrease] = new UserCommandKeyInput(0x1E);
@@ -482,7 +481,6 @@ namespace ORTS.Settings
             Commands[(int)UserCommand.DebugFogDecrease] = new UserCommandKeyInput(0x0C, KeyModifiers.Shift);
             Commands[(int)UserCommand.DebugFogIncrease] = new UserCommandKeyInput(0x0D, KeyModifiers.Shift);
             Commands[(int)UserCommand.DebugLockShadows] = new UserCommandKeyInput(0x1F, KeyModifiers.Control | KeyModifiers.Alt);
-            Commands[(int)UserCommand.DebugSwitchAmbientOcclusion] = new UserCommandKeyInput(0x18, KeyModifiers.Control | KeyModifiers.Alt);
             Commands[(int)UserCommand.DebugLogger] = new UserCommandKeyInput(0x58);
             Commands[(int)UserCommand.DebugLogRenderFrame] = new UserCommandKeyInput(0x58, KeyModifiers.Alt);
             Commands[(int)UserCommand.DebugDaylightOffsetDecrease] = new UserCommandKeyInput(0x0C, KeyModifiers.Shift |  KeyModifiers.Alt);

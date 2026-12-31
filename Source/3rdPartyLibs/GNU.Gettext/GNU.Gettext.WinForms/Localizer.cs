@@ -116,14 +116,13 @@ namespace GNU.Gettext.WinForms
 		private const string ListenerName = "LocalizerTraceListener";
 		public void TraceToFile(string fileName)
 		{
-			// .NET 6: Debug.Listeners no longer exists; Debug and Trace share Trace.Listeners
-			Trace.Listeners.Add(new TextWriterTraceListener(fileName, ListenerName));
+			Debug.Listeners.Add(new TextWriterTraceListener(fileName, ListenerName));
 		}
 		
 		public void StopTrace()
 		{
 			Debug.Flush();
-			Trace.Listeners.Remove(ListenerName);
+			Debug.Listeners.Remove(ListenerName);
 		}
 #endif
 		#endregion

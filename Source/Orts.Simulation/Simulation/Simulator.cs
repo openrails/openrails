@@ -19,7 +19,6 @@ using GNU.Gettext;
 using Microsoft.Xna.Framework;
 using Orts.Common;
 using Orts.Common.Scripting;
-using Orts.Content;
 using Orts.Formats.Msts;
 using Orts.Formats.OR;
 using Orts.MultiPlayer;
@@ -649,7 +648,6 @@ namespace Orts.Simulation
             BailOffCommand.Receiver = (MSTSLocomotive)PlayerLocomotive;
             QuickReleaseCommand.Receiver = (MSTSLocomotive)PlayerLocomotive;
             BrakeOverchargeCommand.Receiver = (MSTSLocomotive)PlayerLocomotive;
-            BrakeNeutralModeCommand.Receiver = (MSTSLocomotive)PlayerLocomotive;
             RetainersCommand.Receiver = (MSTSLocomotive)PlayerLocomotive;
             BrakeHoseConnectCommand.Receiver = (MSTSLocomotive)PlayerLocomotive;
             ToggleWaterScoopCommand.Receiver = (MSTSLocomotive)PlayerLocomotive;
@@ -721,8 +719,6 @@ namespace Orts.Simulation
             ResetOdometerCommand.Receiver = (MSTSLocomotive)PlayerLocomotive;
             ToggleOdometerDirectionCommand.Receiver = (MSTSLocomotive)PlayerLocomotive;
             SanderCommand.Receiver = (MSTSLocomotive)PlayerLocomotive;
-            LeadAxleSanderCommand.Receiver = (MSTSLocomotive)PlayerLocomotive;
-            AntiSlipBrakeCommand.Receiver = (MSTSLocomotive)PlayerLocomotive;
             AlerterCommand.Receiver = (MSTSLocomotive)PlayerLocomotive;
             HornCommand.Receiver = (MSTSLocomotive)PlayerLocomotive;
             BellCommand.Receiver = (MSTSLocomotive)PlayerLocomotive;
@@ -1324,7 +1320,7 @@ namespace Orts.Simulation
             // place rear of train on starting location of aiPath.
             train.RearTDBTraveller = new Traveller(TSectionDat, TDB.TrackDB.TrackNodes, aiPath);
 
-            ConsistFile conFile = ConsistGenerator.IsConsistRecognized(conFileName) ? new ConsistFile(ConsistGenerator.GetConsist(conFileName), conFileName) : new ConsistFile(conFileName);
+            ConsistFile conFile = new ConsistFile(conFileName);
             CurveDurability = conFile.Train.TrainCfg.Durability;   // Finds curve durability of consist based upon the value in consist file
             train.TcsParametersFileName = conFile.Train.TrainCfg.TcsParametersFileName;
 
@@ -1341,7 +1337,7 @@ namespace Orts.Simulation
                     wagonFilePath = wagonFolder + @"\" + wagon.Name + ".eot";
                 }
 
-                if (!File.Exists(wagonFilePath) && !ConsistGenerator.IsWagonRecognized(wagonFilePath))
+                if (!File.Exists(wagonFilePath))
                 {
                     // First wagon is the player's loco and required, so issue a fatal error message
                     if (wagon == conFile.Train.TrainCfg.WagonList[0])

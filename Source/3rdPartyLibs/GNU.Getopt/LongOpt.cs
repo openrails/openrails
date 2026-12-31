@@ -21,6 +21,7 @@
 /**************************************************************************/
 
 using System;
+using System.Configuration;
 using System.Globalization;
 using System.Reflection;
 using System.Resources;
@@ -140,7 +141,8 @@ namespace GNU.Getopt
 			// "POSIXLY_CORRECT" environment variable in the C version
 			try 
 			{
-				if(Environment.GetEnvironmentVariable("POSIXLY_CORRECT") != null) // .NET 6: replaces the "Gnu.PosixlyCorrect" app setting
+				if((bool) new AppSettingsReader().GetValue(
+					"Gnu.PosixlyCorrect", typeof(bool))) 
 				{
 					this.cultureInfo = new CultureInfo("en-US");
 				}

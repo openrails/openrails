@@ -28,7 +28,6 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
-using System.IO;
 
 namespace Orts.Viewer3D
 {
@@ -193,7 +192,7 @@ namespace Orts.Viewer3D
     public class TerrainPrimitive : RenderPrimitive
     {
         readonly Viewer Viewer;
-        readonly int TileX, TileZ, Size, PatchX, PatchZ, PatchSize, PatchSampleCount;
+        readonly int TileX, TileZ, Size, PatchX, PatchZ, PatchSize;
         readonly float AverageElevation;
 
         readonly Vector3 PatchLocation;        // In MSTS world coordinates relative to the center of the tile
@@ -204,7 +203,8 @@ namespace Orts.Viewer3D
         readonly VertexBufferBinding[] VertexBufferBindings;
 
         // These can be shared since they are the same for all patches
-        static readonly Dictionary<int, IndexBuffer> SharedPatchIndexBuffers = new Dictionary<int, IndexBuffer>();
+        public static IndexBuffer SharedPatchIndexBuffer;
+        public static int SharedPatchVertexStride;
 
         // These are only used while the contructor runs and are discarded after.
         readonly TileManager TileManager;
@@ -221,7 +221,6 @@ namespace Orts.Viewer3D
             PatchX = x;
             PatchZ = z;
             PatchSize = tile.Size * 2048 / tile.PatchCount;
-            PatchSampleCount = tile.SampleCount / tile.PatchCount;
 
             TileManager = tileManager;
             Tile = tile;
@@ -242,8 +241,8 @@ namespace Orts.Viewer3D
             else
                 PatchMaterial = viewer.MaterialManager.Load(terrainMaterial, Helpers.GetTerrainTextureFile(viewer.Simulator, ts[0].Filename) + "\0" + Helpers.GetTerrainTextureFile(viewer.Simulator, "microtex.ace"));
 
-            if (!SharedPatchIndexBuffers.ContainsKey(PatchSampleCount))
-                SetupSharedData(Viewer.GraphicsDevice, PatchSampleCount);
+            if (SharedPatchIndexBuffer == null)
+                SetupSharedData(Viewer.GraphicsDevice);
 
             Tile = null;
             Patch = null;
@@ -266,18 +265,19 @@ namespace Orts.Viewer3D
         public override void Draw(GraphicsDevice graphicsDevice)
         {
             graphicsDevice.SetVertexBuffers(VertexBufferBindings);
-            graphicsDevice.Indices = PatchIndexBuffer ?? SharedPatchIndexBuffers[PatchSampleCount];
+            if (PatchIndexBuffer != null)
+                graphicsDevice.Indices = PatchIndexBuffer;
             graphicsDevice.DrawIndexedPrimitives(PrimitiveType.TriangleList, baseVertex: 0, startIndex: 0, PatchPrimitiveCount);
         }
 
         float Elevation(int x, int z)
         {
-            return TileManager.GetElevation(Tile, PatchX * PatchSampleCount + x, PatchZ * PatchSampleCount + z);
+            return TileManager.GetElevation(Tile, PatchX * 16 + x, PatchZ * 16 + z);
         }
 
         bool IsVertexHidden(int x, int z)
         {
-            return TileManager.IsVertexHidden(Tile, PatchX * PatchSampleCount + x, PatchZ * PatchSampleCount + z);
+            return TileManager.IsVertexHidden(Tile, PatchX * 16 + x, PatchZ * 16 + z);
         }
 
         Vector3 TerrainNormal(int x, int z)
@@ -360,17 +360,17 @@ namespace Orts.Viewer3D
 
         IndexBuffer GetIndexBuffer(out int primitiveCount)
         {
-            // 16 x 16 squares (or more...) * 2 triangles per square * 3 indices per triangle
-            var indexData = new List<short>(PatchSampleCount * PatchSampleCount * 2 * 3);
+            // 16 x 16 squares * 2 triangles per square * 3 indices per triangle
+            var indexData = new List<short>(16 * 16 * 2 * 3);
 
             // For each 8 meter rectangle
-            for (var z = 0; z < PatchSampleCount; ++z)
+            for (var z = 0; z < 16; ++z)
             {
-                for (var x = 0; x < PatchSampleCount; ++x)
+                for (var x = 0; x < 16; ++x)
                 {
-                    var nw = (short)(z * (1 + PatchSampleCount) + x);  // Vertex index in the north west corner
+                    var nw = (short)(z * 17 + x);  // Vertex index in the north west corner
                     var ne = (short)(nw + 1);
-                    var sw = (short)(nw + (1 + PatchSampleCount));
+                    var sw = (short)(nw + 17);
                     var se = (short)(sw + 1);
 
                     if ((z & 1) == (x & 1))  // Triangles alternate
@@ -409,7 +409,7 @@ namespace Orts.Viewer3D
             primitiveCount = indexData.Count / 3;
 
             // If this patch has no holes, use the shared IndexBuffer for better performance.
-            if (indexData.Count == PatchSampleCount * PatchSampleCount * 6)
+            if (indexData.Count == 16 * 16 * 6)
                 return null;
 
             var indexBuffer = new IndexBuffer(Viewer.GraphicsDevice, typeof(short), indexData.Count, BufferUsage.WriteOnly);
@@ -420,12 +420,11 @@ namespace Orts.Viewer3D
         VertexBuffer GetVertexBuffer(out float averageElevation)
         {
             var totalElevation = 0f;
-            var patchSampleCountPlus = 1 + PatchSampleCount;
-            var vertexData = new List<VertexPositionNormalTexture>(patchSampleCountPlus * patchSampleCountPlus);
+            var vertexData = new List<VertexPositionNormalTexture>(17 * 17);
             var step = Tile.SampleSize;
-            for (var z = 0; z < patchSampleCountPlus; ++z)
+            for (var z = 0; z < 17; ++z)
             {
-                for (var x = 0; x < patchSampleCountPlus; ++x)
+                for (var x = 0; x < 17; ++x)
                 {
                     var e = -Patch.RadiusM + x * step;
                     var n = -Patch.RadiusM + z * step;
@@ -458,19 +457,19 @@ namespace Orts.Viewer3D
             PatchMaterial.Mark();
         }
 
-        static void SetupSharedData(GraphicsDevice graphicsDevice, int patchSampleCount)
+        static void SetupSharedData(GraphicsDevice graphicsDevice)
         {
-            // 16 x 16 squares (or more...) * 2 triangles per square * 3 indices per triangle
-            var indexData = new List<short>(patchSampleCount * patchSampleCount * 2 * 3);
+            // 16 x 16 squares * 2 triangles per square * 3 indices per triangle
+            var indexData = new List<short>(16 * 16 * 2 * 3);
 
             // For each 8 meter rectangle
-            for (var z = 0; z < patchSampleCount; ++z)
+            for (var z = 0; z < 16; ++z)
             {
-                for (var x = 0; x < patchSampleCount; ++x)
+                for (var x = 0; x < 16; ++x)
                 {
-                    var nw = (short)(z * (1 + patchSampleCount) + x);  // Vertex index in the north west corner
+                    var nw = (short)(z * 17 + x);  // Vertex index in the north west corner
                     var ne = (short)(nw + 1);
-                    var sw = (short)(nw + (1 + patchSampleCount));
+                    var sw = (short)(nw + 17);
                     var se = (short)(sw + 1);
 
                     if ((z & 1) == (x & 1))  // Triangles alternate
@@ -494,76 +493,56 @@ namespace Orts.Viewer3D
                 }
             }
 
-            SharedPatchIndexBuffers[patchSampleCount] = new IndexBuffer(graphicsDevice, typeof(short), indexData.Count, BufferUsage.WriteOnly);
-            SharedPatchIndexBuffers[patchSampleCount].SetData(indexData.ToArray());
+            SharedPatchIndexBuffer = new IndexBuffer(graphicsDevice, typeof(short), indexData.Count, BufferUsage.WriteOnly);
+            SharedPatchIndexBuffer.SetData(indexData.ToArray());
         }
     }
 
     public class TerrainMaterial : Material
     {
-        EffectTechnique Technique;
         readonly Texture2D PatchTexture;
         readonly Texture2D PatchTextureOverlay;
         readonly float OverlayScale;
-        readonly PixelShaderOptions PixelShaderOptions;
-        static readonly SamplerState OverlaySamplerState = new SamplerState
-        {
-            AddressU = TextureAddressMode.Wrap,
-            AddressV = TextureAddressMode.Wrap,
-            Filter = TextureFilter.Linear,
-            MipMapLevelOfDetailBias = 0
-        };
-
+        IEnumerator<EffectPass> ShaderPasses;
 
         public TerrainMaterial(Viewer viewer, string terrainTexture, Texture2D defaultTexture)
             : base(viewer, terrainTexture)
         {
             var textures = terrainTexture.Split('\0');
-
-            if (!SharedTextureManager.MstsExtensionFilter.Contains(Path.GetExtension(textures[0]).ToLowerInvariant()))
-                PatchTexture = defaultTexture;
-            else
-                PatchTexture = Viewer.TextureManager.Get(textures[0], defaultTexture);
-
+            PatchTexture = Viewer.TextureManager.Get(textures[0], defaultTexture);
             PatchTextureOverlay = textures.Length > 1 ? Viewer.TextureManager.Get(textures[1]) : null;
             var converted = textures.Length > 2 && float.TryParse(textures[2], out OverlayScale);
-            OverlayScale = OverlayScale != 0 && converted ?  OverlayScale : 32;
-            Technique = Viewer.MaterialManager.SceneryShader.Techniques["Terrain"];
-            PixelShaderOptions |= PixelShaderOptions.HasNormals;
+            OverlayScale = OverlayScale != 0 && converted ?  OverlayScale : 32; 
 
-            SetSortingEffectId(Technique);
-            SetSortingBlendStateId(BlendState.NonPremultiplied);
-            SetSortingRasterizerStateId(RasterizerState.CullCounterClockwise);
-            SetSortingTextureId(PatchTexture);
         }
 
         public override void SetState(GraphicsDevice graphicsDevice, Material previousMaterial)
         {
             var shader = Viewer.MaterialManager.SceneryShader;
-            shader.CurrentTechnique = Technique;
+            var level9_3 = Viewer.Settings.IsDirectXFeatureLevelIncluded(ORTS.Settings.UserSettings.DirectXFeature.Level9_3);
+            shader.CurrentTechnique = shader.Techniques[level9_3 ? "TerrainLevel9_3" : "TerrainLevel9_1"];
+            if (ShaderPasses == null) ShaderPasses = shader.Techniques[level9_3 ? "TerrainLevel9_3" : "TerrainLevel9_1"].Passes.GetEnumerator();
             shader.ImageTexture = PatchTexture;
             shader.OverlayTexture = PatchTextureOverlay;
             shader.OverlayScale = OverlayScale;
-            shader.PixelShaderOptions = (uint)PixelShaderOptions;
 
             graphicsDevice.BlendState = BlendState.NonPremultiplied;
-            graphicsDevice.DepthStencilState = DepthStencilState.Default;
-            graphicsDevice.RasterizerState = RasterizerState.CullCounterClockwise;
-            graphicsDevice.SamplerStates[(int)SceneryShader.Samplers.BaseColor] = SamplerState.LinearWrap;
-            graphicsDevice.SamplerStates[(int)SceneryShader.Samplers.Overlay] = OverlaySamplerState;
         }
 
         public override void Render(GraphicsDevice graphicsDevice, IEnumerable<RenderItem> renderItems, ref Matrix XNAViewMatrix, ref Matrix XNAProjectionMatrix)
         {
             var shader = Viewer.MaterialManager.SceneryShader;
-            var passes = shader.CurrentTechnique.Passes;
-            for (int i = 0; i < passes.Count; i++)
+
+            ShaderPasses.Reset();
+            while (ShaderPasses.MoveNext())
             {
                 foreach (var item in renderItems)
                 {
-                    shader.SetMatrix(item.XNAMatrix);
+                    shader.SetMatrix(item.XNAMatrix, ref XNAViewMatrix, ref XNAProjectionMatrix);
                     shader.ZBias = item.RenderPrimitive.ZBias;
-                    passes[i].Apply();
+                    ShaderPasses.Current.Apply();
+                    // SamplerStates can only be set after the ShaderPasses.Current.Apply().
+                    graphicsDevice.SamplerStates[0] = SamplerState.LinearWrap;
                     item.RenderPrimitive.Draw(graphicsDevice);
                 }
             }
@@ -592,6 +571,7 @@ namespace Orts.Viewer3D
         public override void SetState(GraphicsDevice graphicsDevice, Material previousMaterial)
         {
             base.SetState(graphicsDevice, previousMaterial);
+            graphicsDevice.Indices = TerrainPrimitive.SharedPatchIndexBuffer;
         }
     }
 
@@ -600,13 +580,12 @@ namespace Orts.Viewer3D
         public TerrainSharedDistantMountain(Viewer viewer, string terrainTexture)
             : base(viewer, terrainTexture, Helpers.IsSnow(viewer.Simulator) ? SharedMaterialManager.DefaultDMSnowTexture : SharedMaterialManager.MissingTexture)
         {
-            SetSortingBlendStateId(BlendState.Opaque);
-            SetSortingRasterizerStateId(RasterizerState.CullNone);
         }
 
         public override void SetState(GraphicsDevice graphicsDevice, Material previousMaterial)
         {
             base.SetState(graphicsDevice, previousMaterial);
+            graphicsDevice.Indices = TerrainPrimitive.SharedPatchIndexBuffer;
 
             graphicsDevice.BlendState = BlendState.Opaque; // Override the normal terrain blending!
             graphicsDevice.RasterizerState = RasterizerState.CullNone;
