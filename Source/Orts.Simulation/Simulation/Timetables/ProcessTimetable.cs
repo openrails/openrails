@@ -3667,6 +3667,19 @@ namespace Orts.Simulation.Timetables
                 {
                     validStop = actTrain.CreateStationStop(actPlatformID, null, null, arrivalDT, departureDT, 0,
                         0, false, null, null, null, false, false, false, false, false, false, false, passTime, passDT);
+					
+
+                    // Process additional commands
+                    if (Commands != null && validStop)
+                    {
+                        int sectionIndex = actTrain.StationStops[actTrain.StationStops.Count - 1].TCSectionIndex;
+                        int subrouteIndex = actTrain.StationStops[actTrain.StationStops.Count - 1].SubrouteIndex;
+
+                        foreach (TTTrainCommands thisCommand in Commands)
+                        {
+                            actTrain.ProcessTimetableStopCommands(thisCommand, subrouteIndex, sectionIndex, actTrain.StationStops.Count - 1, actPlatformID, refTTInfo);
+                        }
+                    }
                 }
 
                 return validStop;
