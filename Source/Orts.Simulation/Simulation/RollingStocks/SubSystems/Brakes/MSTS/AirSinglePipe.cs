@@ -1845,7 +1845,7 @@ namespace Orts.Simulation.RollingStocks.SubSystems.Brakes.MSTS
                 {
                     // Apply locomotive brake only for wheel slips where wheels are spinning too fast
                     // Applying brakes for wheels spinning too slow would be counter productive
-                    if (loco.HuDIsWheelSlip && loco.AbsWheelSpeedMpS > loco.AbsSpeedMpS)
+                    if (loco.IsWheelSlip && loco.AbsWheelSpeedMpS > loco.AbsSpeedMpS)
                         engineBrakeSupplyPSI = Math.Max(engineBrakeSupplyPSI, loco.AutomaticAntiSlipBrakePressurePSI);
                 }
             }

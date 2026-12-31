@@ -168,7 +168,6 @@ namespace Orts.Simulation.Physics
 
         public bool IsWheelSlipWarning;
         public bool IsWheelSlip;
-        public bool HuDIsWheelSlipWarning;
         public bool HuDIsWheelSlip;
         public bool IsBrakeSkid;
 
@@ -2154,15 +2153,13 @@ namespace Orts.Simulation.Physics
                     car.SpeedMpS = -car.SpeedMpS;
                 }
 
-                if (car.WheelSlip)
+                if (car.IsWheelSlip)
                     whlslp = true;
-                if (car.WheelSlipWarning)
+                if (car.IsWheelSlipWarning)
                     whlslpwrn = true;
 
                 if (car.HuDIsWheelSlip)
                     hudwhlslp = true;
-                if (car.HuDIsWheelSlipWarning)
-                    hudwhlslpwrn = true;
 
                 if (car.BrakeSkid)
                 {
@@ -2177,7 +2174,7 @@ namespace Orts.Simulation.Physics
                 if (car is MSTSDieselLocomotive || car is MSTSElectricLocomotive)
                 {
                     // Test to see if locomotive is skidding for HUD presentation
-                    if (car.BrakeRetardForceN > 25.0f && car.WheelSlip && car.ThrottlePercent < 0.1f)  // throttle is not good as it may not be zero? better brake? Think about more
+                    if (car.BrakeRetardForceN > 25.0f && car.IsWheelSlip && car.ThrottlePercent < 0.1f)  // throttle is not good as it may not be zero? better brake? Think about more
                     {
                         whlskd = true;
                         car.HUDBrakeSkid = true;
@@ -2198,7 +2195,6 @@ namespace Orts.Simulation.Physics
             IsWheelSlipWarning = whlslpwrn;
 
             HuDIsWheelSlip = hudwhlslp;
-            HuDIsWheelSlipWarning = hudwhlslpwrn;
 
             IsBrakeSkid = whlskd;
 
@@ -2736,7 +2732,7 @@ namespace Orts.Simulation.Physics
                     Simulator.Confirmer.Warning(CabControl.Wheelslip, CabSetting.On);
                 }
             }
-            else if (HuDIsWheelSlipWarning)
+            else if (IsWheelSlipWarning)
             {
                 if (WheelslipState != Wheelslip.Warning)
                 {
@@ -5121,87 +5117,87 @@ namespace Orts.Simulation.Physics
             {
                 // Legacy operation - all car positions determined by the rear traveller. The front traveller is not used.
 
-                if (float.IsNaN(distance)) distance = 0;//sanity check
+            if (float.IsNaN(distance)) distance = 0;//sanity check
 
-                RearTDBTraveller.Move(distance);
+            RearTDBTraveller.Move(distance);
 
-                // TODO : check if train moved back into previous section
+            // TODO : check if train moved back into previous section
 
-                CalculatorTraveller = CalculatorTraveller ?? new Traveller(RearTDBTraveller);
-                var traveller = CalculatorTraveller;
-                traveller.Copy(RearTDBTraveller);
-                // The traveller location represents the back of the train.
-                var length = 0f;
+            CalculatorTraveller = CalculatorTraveller ?? new Traveller(RearTDBTraveller);
+            var traveller = CalculatorTraveller;
+            traveller.Copy(RearTDBTraveller);
+            // The traveller location represents the back of the train.
+            var length = 0f;
 
-                // process the cars last to first
-                for (var i = Cars.Count - 1; i >= 0; --i)
+            // process the cars last to first
+            for (var i = Cars.Count - 1; i >= 0; --i)
+            {
+                var car = Cars[i];
+                if (i < Cars.Count - 1)
                 {
-                    var car = Cars[i];
-                    if (i < Cars.Count - 1)
-                    {
-                        traveller.Move(car.CouplerSlackM + car.GetCouplerZeroLengthM());
-                        length += car.CouplerSlackM + car.GetCouplerZeroLengthM();
-                    }
-                    if (car.WheelAxlesLoaded)
-                    {
-                        car.ComputePosition(traveller, true, elapsedTime, distance, SpeedMpS);
-                    }
-                    else
-                    {
-                        // traveller is positioned at the back of the car
-                        // advance to the first bogie 
-                        traveller.Move((car.CarLengthM - car.CarBogieCentreLengthM) / 2.0f);
-                        Vector3 rearLoc = traveller.CalcElevationPositionOffset(0.0f, Simulator.UseSuperElevation, out float rearRoll);
-                        rearLoc += traveller.Location;
-
-                        var tileX = traveller.TileX;
-                        var tileZ = traveller.TileZ;
-
-                        // Update car's curve radius and superelevation based on bogie position and move traveller to front bogie
-                        // Outputs rotation angle for superelevation, used below
-                        car.UpdateCurvePhys(traveller, new[] { 0, car.CarBogieCentreLengthM });
-                        Vector3 frontLoc = traveller.CalcElevationPositionOffset(0.0f, Simulator.UseSuperElevation, out float frontRoll);
-                        frontLoc += traveller.Location;
-
-                        float roll = (rearRoll + frontRoll) / 2.0f;
-
-                        // Normalize across tile boundaries
-                        rearLoc.X += 2048 * (tileX - traveller.TileX);
-                        rearLoc.Z += 2048 * (tileZ - traveller.TileZ);
-
-                        car.WorldPosition.XNAMatrix = Matrix.Identity;
-                        if (car.Flipped)
-                        {
-                            //  Rotate matrix 180' around Y axis.
-                            car.WorldPosition.XNAMatrix.M11 = -1;
-                            car.WorldPosition.XNAMatrix.M33 = -1;
-                        }
-
-                        // Position car based on position of the front and rear of the car
-                        car.WorldPosition.XNAMatrix *= Simulator.XNAMatrixFromMSTSCoordinates(frontLoc.X, frontLoc.Y, frontLoc.Z, rearLoc.X, rearLoc.Y, rearLoc.Z);
-
-                        // Update gravity force when position is updated, but before any secondary motion is added
-                        car.UpdateGravity();
-
-                        // Apply superelevation to car
-                        if (roll != 0)
-                            car.WorldPosition.XNAMatrix = Matrix.CreateRotationZ((car.Flipped ? -1.0f : 1.0f) * roll) * car.WorldPosition.XNAMatrix;
-
-                        car.WorldPosition.TileX = traveller.TileX;
-                        car.WorldPosition.TileZ = traveller.TileZ;
-
-                        traveller.Move((car.CarLengthM - car.CarBogieCentreLengthM) / 2.0f);  // Move to the front of the car 
-
-                        car.UpdateVibration(traveller, elapsedTime, distance);
-                    }
-                    length += car.CarLengthM;
-                    // update position of container in discrete freight animations
-                    car.UpdateFreightAnimationDiscretePositions();
+                    traveller.Move(car.CouplerSlackM + car.GetCouplerZeroLengthM());
+                    length += car.CouplerSlackM + car.GetCouplerZeroLengthM();
                 }
+                if (car.WheelAxlesLoaded)
+                {
+                    car.ComputePosition(traveller, true, elapsedTime, distance, SpeedMpS);
+                }
+                else
+                {
+                    // traveller is positioned at the back of the car
+                    // advance to the first bogie 
+                    traveller.Move((car.CarLengthM - car.CarBogieCentreLengthM) / 2.0f);
+                    Vector3 rearLoc = traveller.CalcElevationPositionOffset(0.0f, Simulator.UseSuperElevation, out float rearRoll);
+                    rearLoc += traveller.Location;
 
-                (FrontTDBTraveller, CalculatorTraveller) = (CalculatorTraveller, FrontTDBTraveller);
-                Length = length;
-                travelled += distance;
+                    var tileX = traveller.TileX;
+                    var tileZ = traveller.TileZ;
+
+                    // Update car's curve radius and superelevation based on bogie position and move traveller to front bogie
+                    // Outputs rotation angle for superelevation, used below
+                    car.UpdateCurvePhys(traveller, new[] { 0, car.CarBogieCentreLengthM });
+                    Vector3 frontLoc = traveller.CalcElevationPositionOffset(0.0f, Simulator.UseSuperElevation, out float frontRoll);
+                    frontLoc += traveller.Location;
+
+                    float roll = (rearRoll + frontRoll) / 2.0f;
+
+                    // Normalize across tile boundaries
+                    rearLoc.X += 2048 * (tileX - traveller.TileX);
+                    rearLoc.Z += 2048 * (tileZ - traveller.TileZ);
+
+                    car.WorldPosition.XNAMatrix = Matrix.Identity;
+                    if (car.Flipped)
+                    {
+                        //  Rotate matrix 180' around Y axis.
+                        car.WorldPosition.XNAMatrix.M11 = -1;
+                        car.WorldPosition.XNAMatrix.M33 = -1;
+                    }
+
+                    // Position car based on position of the front and rear of the car
+                    car.WorldPosition.XNAMatrix *= Simulator.XNAMatrixFromMSTSCoordinates(frontLoc.X, frontLoc.Y, frontLoc.Z, rearLoc.X, rearLoc.Y, rearLoc.Z);
+
+                    // Update gravity force when position is updated, but before any secondary motion is added
+                    car.UpdateGravity();
+
+                    // Apply superelevation to car
+                    if (roll != 0)
+                        car.WorldPosition.XNAMatrix = Matrix.CreateRotationZ((car.Flipped ? -1.0f : 1.0f) * roll) * car.WorldPosition.XNAMatrix;
+
+                    car.WorldPosition.TileX = traveller.TileX;
+                    car.WorldPosition.TileZ = traveller.TileZ;
+
+                    traveller.Move((car.CarLengthM - car.CarBogieCentreLengthM) / 2.0f);  // Move to the front of the car 
+
+                    car.UpdateVibration(traveller, elapsedTime, distance);
+                }
+                length += car.CarLengthM;
+                // update position of container in discrete freight animations
+                car.UpdateFreightAnimationDiscretePositions();
+            }
+
+            (FrontTDBTraveller, CalculatorTraveller) = (CalculatorTraveller, FrontTDBTraveller);
+            Length = length;
+            travelled += distance;
             }
         }
 
@@ -5450,7 +5446,7 @@ namespace Orts.Simulation.Physics
                 // Positive slack is tension, so this pass checks only
                 // compression candidates. B >= 1 marks a force equation
                 // already constrained by SetCouplerForce.
-                if (car.CouplerSlackM > 0 || car.CouplerForceB >= 1)
+                if (car.CouplerSlackM > 0 || car.CouplerForceB >= 1) 
                     continue;
 
                 var usesAdvancedCoupler = !Simulator.Settings.SimpleControlPhysics && car.IsAdvancedCoupler;
@@ -5952,14 +5948,14 @@ namespace Orts.Simulation.Physics
                 car.SmoothedCouplerForceUN = car.CouplerForceUSmoothed.SmoothedValue;
 
                 // Total force acting on each car is adjusted depending upon the calculated coupler forces
-                car.TotalForceN += car.CouplerForceU;
-                Cars[i + 1].TotalForceN -= car.CouplerForceU;
+                    car.TotalForceN += car.CouplerForceU;
+                    Cars[i + 1].TotalForceN -= car.CouplerForceU;
 
                 // Find max coupler force on the car - currently doesn't appear to be used anywhere
                 if (MaximumCouplerForceN < Math.Abs(car.CouplerForceU))
                     MaximumCouplerForceN = Math.Abs(car.CouplerForceU);
 
-                // Update coupler slack which acts as the upper limit in slack calculations
+                // Update coupler slack which acts as the  upper limit in slack calculations
                 // For the advanced coupler the slack limit is "dynamic", and depends upon the force applied to the coupler, and hence how far it will extend. 
                 // This gives the effect that coupler extension will decrease down the train as the coupler force decreases. CouplerForce has a small smoothing 
                 // effect to redcuce jerk, especially when starting.
@@ -6038,10 +6034,10 @@ namespace Orts.Simulation.Physics
                                     car.CouplerSlackM = car.PreviousCouplerSlackM;
                                     car.AdvancedCouplerCurrentDynamicTensionSlackM = car.CouplerSlackM;
                                     /*
-                                                                        float TempDiff = car.PreviousCouplerSlackM * (1.0f - CouplerChangeDampingFactor);
+                                float TempDiff = car.PreviousCouplerSlackM * (1.0f - CouplerChangeDampingFactor);
                                                                         if (car.PreviousCouplerSlackM - TempDiff > car.CouplerSlackM)
-                                                                        {
-                                                                            car.CouplerSlackM = car.PreviousCouplerSlackM - TempDiff;
+                                {
+                                    car.CouplerSlackM = car.PreviousCouplerSlackM - TempDiff;
                                                                             car.AdvancedCouplerCurrentDynamicTensionSlackM = car.CouplerSlackM;
                                                                         }
                                     */
@@ -6155,9 +6151,9 @@ namespace Orts.Simulation.Physics
                                         else if (ComputedZone3SlackM > Math.Abs(car.PreviousCouplerSlackM))
                                         {
                                             // Allow coupler slack to slowly increase
-
-                                            // Increase slack value
-                                            car.CouplerSlackM = car.PreviousCouplerSlackM * (1.0f / CouplerChangeDampingFactor);
+    
+                                                    // Increase slack value
+                                                    car.CouplerSlackM = car.PreviousCouplerSlackM * (1.0f / CouplerChangeDampingFactor);
                                             car.CouplerSlackM = MathHelper.Clamp(car.CouplerSlackM, 0, MaxZ3TensionM);
                                             car.AdvancedCouplerCurrentDynamicTensionSlackM = car.CouplerSlackM;
                                         }

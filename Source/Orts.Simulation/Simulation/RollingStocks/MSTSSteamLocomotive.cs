@@ -7532,10 +7532,9 @@ public readonly SmoothedData StackSteamVelocityMpS = new SmoothedData(2);
 
             if (elapsedClockSeconds > 0)
             {
-                WheelSlip = LocomotiveAxles.IsWheelSlip;
-                WheelSlipWarning = LocomotiveAxles.IsWheelSlipWarning;
+                IsWheelSlip = LocomotiveAxles.IsWheelSlip;
+                IsWheelSlipWarning = LocomotiveAxles.IsWheelSlipWarning;
                 HuDIsWheelSlip = LocomotiveAxles.HuDIsWheelSlip;
-                HuDIsWheelSlipWarning = LocomotiveAxles.HuDIsWheelSlipWarning;
             }
 
             // This enables steam locomotives to have different speeds for driven and non-driven wheels.

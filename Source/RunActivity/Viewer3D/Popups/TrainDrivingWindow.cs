@@ -1515,7 +1515,7 @@ namespace Orts.Viewer3D.Popups
             }
 
             // Wheel
-            if (train.HuDIsWheelSlip || train.HuDIsWheelSlipWarning || train.IsBrakeSkid)
+            if (train.HuDIsWheelSlip || train.IsWheelSlipWarning || train.IsBrakeSkid)
             {
                 wheelLabelVisible = true;
                 clockWheelTime = Owner.Viewer.Simulator.ClockTime;
@@ -1529,7 +1529,7 @@ namespace Orts.Viewer3D.Popups
                     LastCol = Viewer.Catalog.GetString("slip") + ColorCode[Color.OrangeRed],
                 });
             }
-            else if (train.HuDIsWheelSlipWarning)
+            else if (train.IsWheelSlipWarning)
             {
                 AddLabel(new ListLabel
                 {
