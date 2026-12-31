@@ -1396,6 +1396,7 @@ namespace Orts.Simulation.RollingStocks
             InitialDrvWheelWeightKg = locoCopy.InitialDrvWheelWeightKg;
             SanderMaxEffectiveSpeedMpS = locoCopy.SanderMaxEffectiveSpeedMpS;
             ManualSanderMaxSpeedMpS = locoCopy.ManualSanderMaxSpeedMpS;
+            LeadAxleSanderMaxSpeedMpS = locoCopy.LeadAxleSanderMaxSpeedMpS;
             AutomaticSanderMaxSpeedMpS = locoCopy.AutomaticSanderMaxSpeedMpS;
             AutomaticSanderTimeS = locoCopy.AutomaticSanderTimeS;
             EmergencySanderTimeS = locoCopy.EmergencySanderTimeS;
