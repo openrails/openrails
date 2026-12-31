@@ -1209,14 +1209,115 @@ namespace Orts.Common
 
         public override void Redo()
         {
-            if (ToState)
+            if (Receiver.SanderType == MSTSLocomotive.SwitchType.Momentary)
             {
-                if (!Receiver.Sander)
-                    Receiver.Train.SignalEvent(Event.SanderOn);
+                if (ToState)
+                {
+                    if (!Receiver.Sander)
+                        Receiver.Train.SignalEvent(Event.SanderOn);
+                }
+                else
+                {
+                    Receiver.Train.SignalEvent(Event.SanderOff);
+                }
             }
-            else
+            else if (Receiver.SanderType == MSTSLocomotive.SwitchType.Toggle)
             {
-                Receiver.Train.SignalEvent(Event.SanderOff);
+                if (ToState)
+                {
+                    if (Receiver.Sander)
+                        Receiver.Train.SignalEvent(Event.SanderOff);
+                    else
+                        Receiver.Train.SignalEvent(Event.SanderOn);
+                }
+            }
+            // Report();
+        }
+
+        public override string ToString()
+        {
+            return base.ToString() + " - " + (ToState ? "on" : "off");
+        }
+    }
+
+    [Serializable()]
+    public sealed class LeadAxleSanderCommand : BooleanCommand
+    {
+        public static MSTSLocomotive Receiver { get; set; }
+
+        public LeadAxleSanderCommand(CommandLog log, bool toState)
+            : base(log, toState)
+        {
+            Redo();
+        }
+
+        public override void Redo()
+        {
+            if (Receiver.LeadAxleSanderType == MSTSLocomotive.SwitchType.Momentary)
+            {
+                if (ToState)
+                {
+                    if (!Receiver.Sander)
+                        Receiver.SignalEvent(Event.LeadAxleSanderOn);
+                }
+                else
+                {
+                    Receiver.SignalEvent(Event.LeadAxleSanderOff);
+                }
+            }
+            else if (Receiver.LeadAxleSanderType == MSTSLocomotive.SwitchType.Toggle)
+            {
+                if (ToState)
+                {
+                    if (Receiver.LeadAxleSander)
+                        Receiver.SignalEvent(Event.LeadAxleSanderOff);
+                    else
+                        Receiver.SignalEvent(Event.LeadAxleSanderOn);
+                }
+            }
+            // Report();
+        }
+
+        public override string ToString()
+        {
+            return base.ToString() + " - " + (ToState ? "on" : "off");
+        }
+    }
+
+    [Serializable()]
+    public sealed class AntiSlipBrakeCommand : BooleanCommand
+    {
+        public static MSTSLocomotive Receiver { get; set; }
+
+        public AntiSlipBrakeCommand(CommandLog log, bool toState)
+            : base(log, toState)
+        {
+            Redo();
+        }
+
+        public override void Redo()
+        {
+            if (Receiver.AntiSlipBrakeType == MSTSLocomotive.SwitchType.Momentary)
+            {
+                if (ToState)
+                {
+                    if (!Receiver.AntiSlipBrake)
+                        Receiver.SignalEvent(Event.AntiSlipBrakeOn);
+                }
+                else
+                {
+                    Receiver.SignalEvent(Event.AntiSlipBrakeOff);
+                }
+            }
+            else if (Receiver.AntiSlipBrakeType == MSTSLocomotive.SwitchType.Toggle)
+            {
+                if (ToState)
+                {
+                    if (Receiver.AntiSlipBrake)
+                        Receiver.SignalEvent(Event.AntiSlipBrakeOff);
+                    else
+                        Receiver.SignalEvent(Event.AntiSlipBrakeOn);
+                }
             }
             // Report();
         }

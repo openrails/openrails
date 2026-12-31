@@ -318,10 +318,9 @@ namespace Orts.Simulation.RollingStocks
         public float AdvancedCouplerDynamicTensionSlackLimitM;   // Varies as coupler moves
         public float AdvancedCouplerDynamicCompressionSlackLimitM; // Varies as coupler moves
 
-        public bool WheelSlip;  // true if locomotive wheels slipping
-        public bool WheelSlipWarning;
-        public bool HuDIsWheelSlipWarning;
+        public bool IsWheelSlip;  // true if locomotive wheels slipping
         public bool HuDIsWheelSlip;
+        public bool IsWheelSlipWarning;
         public bool WheelSkid;  // True if wagon wheels lock up.
         public float _AccelerationMpSS;
         protected IIRFilter AccelerationFilter = new IIRFilter(IIRFilter.FilterTypes.Butterworth, 1, 1.0f, 0.1f);
@@ -735,16 +734,6 @@ namespace Orts.Simulation.RollingStocks
         }
 
         public SteamEngineTypes SteamEngineType;
-
-        public enum SandingSystemTypes
-        {
-            Unknown,
-            Air,
-            Steam,
-            Gravity,
-        }
-
-        public SandingSystemTypes SandingSystemType;
 
         public enum WagonTypes
         {
@@ -1225,7 +1214,7 @@ namespace Orts.Simulation.RollingStocks
             if (this is MSTSLocomotive locomotive)
             {
                 // If advanced adhesion model indicates wheel slip warning, then check other conditions (throttle and brake force) to determine whether it is a wheel slip or brake skid
-                if (WheelSlipWarning && ThrottlePercent < 0.1f && BrakeRetardForceN > 25.0)
+                if (IsWheelSlipWarning && ThrottlePercent < 0.1f && BrakeRetardForceN > 25.0)
                 {
                     BrakeSkidWarning = true;  // set brake skid flag true
                 }
@@ -1235,7 +1224,7 @@ namespace Orts.Simulation.RollingStocks
                 }
 
                 // If advanced adhesion model indicates wheel slip, then check other conditions (throttle and brake force) to determine whether it is a wheel slip or brake skid
-                if (WheelSlip && ThrottlePercent < 0.1f && BrakeRetardForceN > 25.0)
+                if (IsWheelSlip && ThrottlePercent < 0.1f && BrakeRetardForceN > 25.0)
                 {
                     BrakeSkid = true;  // set brake skid flag true
                 }
@@ -2345,7 +2334,7 @@ public string GetCurveDirection()
                 loco.DieselEngines[0].GearBox.HuDShaftRPM,
                 // For Locomotive HUD display shows "forward" motive power (& force) as a positive value, braking power (& force) will be shown as negative values.
                 FormatStrings.FormatPower(loco.LocomotiveAxles.DrivePowerW, IsMetric, false, false),
-                String.Format("{0}{1}", FormatStrings.FormatForce(loco.LocomotiveAxles.DriveForceN, IsMetric), WheelSlip ? "!!!" : WheelSlipWarning ? "???" : "")
+                String.Format("{0}{1}", FormatStrings.FormatForce(loco.LocomotiveAxles.DriveForceN, IsMetric), IsWheelSlip ? "!!!" : IsWheelSlipWarning ? "???" : "")
                 );
             }
             else
@@ -2359,7 +2348,7 @@ public string GetCurveDirection()
                 String.Format("{0}", FormatStrings.FormatSpeedDisplay(SpeedMpS, IsMetric)),
                 // For Locomotive HUD display shows "forward" motive power (& force) as a positive value, braking power (& force) will be shown as negative values.
                 FormatStrings.FormatPower((this as MSTSWagon).LocomotiveAxles.DrivePowerW, IsMetric, false, false),
-                String.Format("{0}{1}", FormatStrings.FormatForce((this as MSTSWagon).LocomotiveAxles.DriveForceN, IsMetric), WheelSlip ? "!!!" : WheelSlipWarning ? "???" : "")
+                String.Format("{0}{1}", FormatStrings.FormatForce((this as MSTSWagon).LocomotiveAxles.DriveForceN, IsMetric), IsWheelSlip ? "!!!" : IsWheelSlipWarning ? "???" : "")
                 );
             }
         }

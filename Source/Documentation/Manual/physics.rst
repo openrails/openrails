@@ -200,164 +200,29 @@ WAG/ENG file in the wagon section:
 
 .. _physics-adhesion:
 
-Adhesion of Locomotives -- Settings Within the Wagon Section of ENG files
--------------------------------------------------------------------------
+Adhesion Simulation
+-------------------
 
-MSTS calculates the adhesion parameters based on a very strange set of
+MSTS calculates the level of adhesion based on a very strange set of
 parameters filled with an even stranger range of values. Since ORTS is not
 able to mimic the MSTS calculation, a standard method based on the
 adhesion theory is used with some known issues in use with MSTS content.
 
 .. index::
-   single: ORTSAdhesion
    single: ORTSCurtius_Kniffler
 
 MSTS ``Adheasion`` (sic!) parameters are not used in ORTS. Instead, a new
-set of parameters is used, which must be inserted within the ``Wagon``
-section  of the .ENG file::
-
-    ORTSAdhesion (
-        ORTSCurtius_Kniffler (A B C D )
-    )
+parameter ``ORTSCurtius_Kniffler ( A B C D )`` is used, which must be
+inserted within the ``Wagon`` section  of the .eng file. 
 
 The A, B and C values are coefficients of a standard form of various
 empirical formulas, e.g. Curtius-Kniffler or Kother. The D parameter is
-used in the advanced adhesion model described later.
+used in the advanced adhesion model, described later, and should
+always be 0.7.
 
 From A, B and C a coefficient CK is computed, and the adhesion force limit
 is then calculated by multiplication of CK by the car mass and the
-acceleration of gravity (9.81), as better explained later.
-
-The adhesion limit is only considered in the adhesion model of locomotives.
-
-.. index::
-   single: ORTSSlipWarningThreshold
-   single: ORTSInertia
-   
-The adhesion model is calculated in two possible ways. The first one -- the
-simple adhesion model -- is based on a very simple threshold condition and
-works similarly to the MSTS adhesion model. The second one -- the advanced
-adhesion model -- is a dynamic model simulating the real world conditions
-on a wheel-to-rail contact and will be described later. The advanced
-adhesion model uses some additional parameters such as::
-
-    ORTSAdhesion (
-        ORTSSlipWarningThreshold ( T )
-    )
-
-where T is the wheelslip percentage considered as a warning value to be
-displayed to the driver; and::
-
-    ORTSAdhesion(
-        Wheelset (
-            Axle (
-                ORTSInertia (
-                    Inertia
-                )
-            )
-        )
-    )
-
-where Inertia is the model inertia in kg.m2 and can be set to adjust the
-advanced adhesion model dynamics. The value considers the inertia of all
-the axles and traction drives. If not set, the value is estimated from the
-locomotive mass and maximal power.
-
-By inserting multiple "Axle" sections in the above configuration, multiple 
-indpependent wheelsets can be defined which will operate independently of 
-each other. The following parameters can be inserted to characterise the 
-performance of the wheelset.
-
-``AnimatedParts`` - animated parts associated with the axles wheelset.
-``Weight`` - weight on the axles in the wheelset.
-``ORTSRadius`` - radius of the wheels in the wheelset.
-``NumberWheelsetAxles`` - number of axles in the wheelset.
-``ORTSFlangeAngle`` - flange angle of the wheels in the wheelset.
-``ORTSInertia`` - inertia of the wheels in the wheelset.
-``AxleRailTractionType`` - indicates the type of rail traction for the axle. 
-Valid inputs are Rack, Rack_Adhesion or Adhesion.
-
-The first model -- simple adhesion model -- is a simple tractive force
-condition-based computation. If the tractive force reaches its actual
-maximum, the wheel slip is indicated in HUD view and the tractive force
-falls to 10% of the previous value. By reducing the throttle setting
-adherence is regained. This is called the simple adhesion model.
-
-The second adhesion model (advanced adhesion model) is based on a
-simplified dynamic adhesion theory. Very briefly, there is always some
-speed difference between the wheel speed of the locomotive and the
-longitudinal train speed when the tractive force is different from zero.
-This difference is called *wheel slip / wheel creep*. The adhesion
-status is indicated in the HUD *Force Information* view by the *Wheel
-Slip* parameter and as a warning in the general area of the HUD view. For
-simplicity, only one axle model is computed (and animated). A tilting
-feature and the independent axle adhesion model will be introduced in the
-future.
-
-The advanced adhesion model uses two alternate algorithms to calculate the 
-wheel adhesion. The first model is based upon an algorithm by Pacha, whilst the second 
-uses an algorithm developed by Polach. The Polach algorithm provides 
-a more accurate outcome and facilitates the future inclusion of track conditions. 
-However due to the number of algorithm steps required to calculate the wheel adhesion 
-value, it is more CPU load-intensive then the Pacha one. On low performance PCs, this would lower the 
-frame rate for the screen display to an unacceptable degree. 
-
-To avoid this, OR senses the simulation update rate and switches from the Polach algorithm 
-to the Pacha one as follows.
-If the simulation rate falls below 30 fps and the display framerate is not limited by
-graphics rendering, then a switch is made to Pacha until the simulation rate recovers
-to more than 60 fps. If a switch to Pacha happens more than once in a 5 minute interval
-then it will persist for the rest of the session, but only one switch is allowed per
-minute.
-
-In this way OR provides a more accurate algorithm whilst retaining 
-the original one for lower specification computers. When OR is using the 
-Pacha algorithm, the "Wheel Adh (Max)" values will both read 99%, whereas when the 
-Polach algorithm is being used these values will be around the expected values of 30-55%.
-
-
-
-The heart of the adhesion algorithm is the slip characteristics (pictured below).
-
-.. image:: images/physics-adhesion-slip.png
-   :align: center
-   :scale: 70%
-
-
-The *wheel creep* describes the stable area of the characteristics and is
-used in the most of the operation time. When the tractive force reaches
-the actual maximum of the slip characteristics, force transition falls
-down and more power is used to speed up the wheels, so called *wheel
-slip*.
-
-To avoid the loss of the tractive force, use the throttle in combination
-with sanding to return to the stable area (wheel creep area). A possible
-sequence of the wheel slip development is shown on the pictures below. The
-*Wheel slip* value is displayed as a value relative to the best adhesion
-conditions for actual speed and weather. The value of 63% means very good
-force transition. For values higher than ``( ORTSadhesion (
-ORTSSlipWarningThreshold ) )`` or 70% by default, the *Wheel slip*
-warning is displayed, but the force transition is still very good. This
-indication should warn you to use the throttle very carefully. Exceeding
-100%, the *Wheel slip* message is displayed and the wheels are starting
-to speed up, which can be seen on the speedometer or in external view 2.
-To reduce the wheel slip, use *throttle down*, sanding or the locomotive
-brake.
-
-.. |image-paw1| image:: images/physics-adhesion-wheelslip-none.png
-  :width: 33%
-.. |image-paw2| image:: images/physics-adhesion-wheelslip-warning.png
-  :width: 33%
-.. |image-paw3| image:: images/physics-adhesion-wheelslip-full.png
-  :width: 33%
-
-|image-paw1| |image-paw2| |image-paw3|
-
-The *actual maximum* of the tractive force is based on the
-Curtius-Kniffler adhesion theory and can be adjusted by the aforementioned
-``ORTSCurtius_Kniffler ( A B C D )`` parameters, where A, B, C are
-coefficients of Curtius-Kniffler, Kother or similar formula. By default,
-Curtius-Kniffler is used.
+acceleration of gravity (9.81):
 
 .. math::
 
@@ -368,56 +233,410 @@ Curtius-Kniffler is used.
 Where ``W`` is the weather coefficient. This means that the maximum is
 related to the speed of the train, or to the weather conditions.
 
-The ``D`` parameter is used in an advanced adhesion model and should
-always be 0.7.
+This adhesion limit is only considered in the adhesion model of locomotives,
+wagons use a simplified adhesion model to improve simulation speed.
+
+Adhesion Models
+^^^^^^^^^^^^^^^
+   
+Using the provided adhesion data, the behavior of the wheels is calculated
+in two possible ways. The first one -- the simple adhesion model -- is based
+on a very simple threshold condition and works similarly to the MSTS adhesion
+model. The second one -- the advanced adhesion model -- is a dynamic model
+simulating the real world conditions on a wheel-to-rail contact. 
+
+The simple adhesion model is a basic tractive force condition-based
+computation. If the tractive force reaches its actual maximum,
+which is determined by Curtius-Kniffler, then wheel slip is
+indicated in HUD view and the tractive force falls to 10% of the
+previous value. By reducing the throttle setting adherence is regained.
+
+.. _physics-advanced-adhesion:
+
+The advanced adhesion model is based on a simplified dynamic adhesion
+theory. Very briefly, there is always some speed difference between
+the wheel speed of the locomotive and the longitudinal train speed
+when the tractive force is different from zero. This difference is
+called *wheel slip / wheel creep*. The adhesion status is indicated
+in the HUD *Force Information* view by the *Wheel Slip* parameter,
+which is listed as a percentage relative to the level of slip to
+maximize adhesion and as a speed relative to the true speed, and as
+a warning in the general area of the HUD view. For simplicity, only
+one axle model is computed (and animated) by default, with all axles
+in the 3D model turning in sync. This can be changed by
+:ref:`defining the list of axles<physics-axles>` during content creation.
+
+The heart of the adhesion algorithm is the slip characteristics (pictured below).
+
+.. image:: images/physics-adhesion-slip.png
+   :align: center
+   :scale: 70%
+
+
+The term *wheel creep* describes the stable area of the characteristics
+(the area between 0dV and the peak of the curve) and is used in most
+of the operation time. When the tractive force reaches the peak of the
+slip characteristics, the % adhesion falls down (the area beyond the
+peak of the curve) and more power is used to speed up the wheels, so
+called *wheel slip*.
+
+To avoid the loss of the tractive force, use the throttle in combination
+with sanding to return to the stable area (wheel creep area). A possible
+sequence of the wheel slip development is shown on the pictures below. The
+*Wheel slip* value is displayed as a value relative to the best adhesion
+conditions for the current speed and weather. The value of 63% means very good
+force transition. But exceeding 100% the wheels are starting to slip,
+which can be seen on the speedometer or in external view 2. To reduce the
+wheel slip, use *throttle down*, sanding or the locomotive brake.
+
+.. |image-paw1| image:: images/physics-adhesion-wheelslip-none.png
+  :width: 33%
+.. |image-paw2| image:: images/physics-adhesion-wheelslip-warning.png
+  :width: 33%
+.. |image-paw3| image:: images/physics-adhesion-wheelslip-full.png
+  :width: 33%
+
+|image-paw1| |image-paw2| |image-paw3|
 
 There are some additional parameters in the *Force Information* HUD
 view. The axle/wheel is driven by the *Axle drive force* and braked by
 the *Axle brake force*. The *Axle out force* is the output force of
-the adhesion model (used to pull the train). To compute the model
-correctly the FPS rate needs to be divided by a *Solver dividing* value
-in a range from 1 to 50. By default, the Runge-Kutta4 solver is used to
-obtain the best results.
+the adhesion model (used to pull the train).
 
-In some cases when the CPU load is high, the time step for the computation
-may become very high and the simulation may start to oscillate (the
-*Wheel slip* rate of change (in the brackets) becomes very high).
-You can use the ``DebugResetWheelSlip`` (``<Ctrl+X>`` keys by default)
-command to reset the adhesion model. If you experience such behavior most
-of time, use the basic adhesion model instead by pressing
-``DebugToggleAdvancedAdhesion`` ( ``<Ctrl+Alt+X>`` keys by default).
+Adhesion Model Performance
+""""""""""""""""""""""""""
+
+To compute the adhesion model correctly, calculations must be done very
+frequently, often times faster than the actual framerate of the
+simulation. For this reason, the model uses *substeps*, up to 100 of
+them, to repeat the calculation multiple times in a single simulation
+step. By default, the Runge-Kutta4 solver is used to obtain the best
+results. However, such a large number of calculations can still be
+very computationally intensive.
+
+For this reason, the advanced adhesion model can use two alternate
+algorithms to calculate the wheel adhesion. The first model is based
+upon an algorithm by Pacha, whilst the second uses an algorithm developed
+by Polach. The Polach algorithm provides a more accurate outcome and
+facilitates the future inclusion of track conditions. However, Polach
+often requires a large number of substeps to calculate the wheel adhesion 
+value, so it is more CPU load-intensive then the Pacha one. On low
+performance PCs, this would lower the frame rate for the screen display
+to an unacceptable degree. 
+
+To avoid this, OR senses the simulation update rate and switches from the
+Polach algorithm to the Pacha one as follows:
+If the simulation rate falls below 30 fps and the display framerate is not limited by
+graphics rendering, then a switch is made to Pacha until the simulation rate recovers
+to more than 60 fps. If a switch to Pacha happens more than once in a 5 minute interval
+then it will persist for the rest of the session, but only one switch is allowed per
+minute.
+
+In this way OR provides a more accurate algorithm whilst retaining 
+the original one for lower specification computers. When OR is using the 
+Pacha algorithm, the text `"(Advanced adhesion model)"` in the FORCE INFORMATION
+tab of the Alt + F5 debug HUD will be shown in yellow. When the
+Polach algorithm is used, this text is shown in white.
+
+Should this behavior still prove insufficient to maintain a comfortable
+frame rate, it is possible that the adhesion model can become unstable,
+reporting constant wheel slip when there should be none. You can use the
+``DebugResetWheelSlip`` (default keybind ``<Alt+X>``) command to reset the
+adhesion model. If unexpected behavior continues, change to the simple
+adhesion model instead by using the ``DebugToggleAdvancedAdhesion``
+command (default keybind ``<Ctrl+Alt+X>``). Using this command again
+will restore the advanced adhesion model using the Polach algorithm.
+
+
+.. _physics-axles:
+
+Axle Configuration
+^^^^^^^^^^^^^^^^^^
+
+By default, all of the physical axles on each rail vehicle are combined
+together and simulated as one singular driven axle and a second singular
+non-driven axle (if the locomotive has been specified with any non-driven
+axles) that handle the equivalent of all the forces placed on the
+actual axles. While generally accurate and computationally
+efficient, this can lead to undesired effects such as all wheels slipping
+in sync in situations where only some of the wheels should be slipping.
+To allow axles to behave independently, multiple axles must be specified
+during content creation.
 
 .. index::
-   single: ORTSWheelSlipCausesThrottleDown
+   single: ORTSAdhesion
+   single: Wheelset
+   single: Axle
+   single: AxleRailTractionType
+   single: BrakingCogWheelFitted
+   single: ORTSRadius
+   single: ORTSFlangeAngle
+   single: ORTSInertia
+   single: Weight
+   single: NumberWheelsetAxles
+   single: AnimatedParts
 
-To match some of the real world features, the *Wheel slip* event can
-cause automatic zero throttle setting. Use the ``Engine (ORTS
-(ORTSWheelSlipCausesThrottleDown))`` Boolean value of the ENG file.
+Additional simulated axles and their properties can be specified
+by adding a ``Wheelset`` block inside an ``ORTSAdhesion`` block
+in the ``Wagon`` section of an .eng file. Inside the ``Wheelset``
+block, ``Axle`` blocks can be added to simulate as many axles
+as is desired::
+
+    ORTSAdhesion(
+        Wheelset (
+            Axle (
+                AxleRailTractionType ( Rack/Rack_Adhesion/Adhesion )
+                BrakingCogWheelFitted ( true/false )
+
+                ORTSRadius ( r )
+                ORTSFlangeAngle ( a )
+                ORTSInertia ( i )
+                Weight ( w )
+
+                NumberWheelsetAxles ( n )
+                AnimatedParts ( PART1, PART2, etc )
+            )
+            Axle (
+                AxleRailTractionType ( Rack/Rack_Adhesion/Adhesion )
+                BrakingCogWheelFitted ( true/false )
+
+                ORTSRadius ( r )
+                ORTSFlangeAngle ( a )
+                ORTSInertia ( i )
+                Weight ( w )
+
+                NumberWheelsetAxles ( n )
+                AnimatedParts ( PART3, PART4, etc )
+            )
+            ... etc ...
+        )
+    )
+
+All parameters are optional, with reasonable defaults applied
+for any that are left out. Only provide data that is known
+and necessary. The function of each parameter is as follows:
+
+ * ``AxleRailTractionType ( type )`` - Specifies how this axle
+   applies traction. The allowed values of ``type`` are ``Rack``,
+   ``Rack_Adhesion``, and ``Adhesion``. See the :ref:`rack
+   railway section<physics-rack_railway>` for more. If left out,
+   assumes ``Adhesion``.
+ * ``BrakingCogWheelFitted ( true/false )`` - True or false value
+   specifying if this axle uses a cog wheel when braking, preventing
+   wheel skid when braking on a rack railway. Only applicable for
+   ``Rack`` type axles. If left out, assumes false.
+ * ``ORTSRadius ( r )`` - Sets the radius of the wheels on this
+   axle to a length ``r``. If left out, uses the value given in
+   the ``WheelRadius`` parameter.
+ * ``ORTSFlangeAngle ( a )`` - Sets the angle of the flange on
+   the wheels of this axle to an angle ``a``. Used by the
+   advanced adhesion model to give more accurate adhesion
+   in curves. If left out, uses the value given in the
+   ``ORTSMaximumWheelFlangeAngle`` parameter.
+ * ``ORTSInertia ( i )`` - Sets the rotational inertia of this
+   axle to ``i``, which must be given in units of kg * m^2.
+   More inertia makes it more difficult to change the speed
+   of the axle. If left out, interia is calculated automatically
+   based on the radius of the wheels.
+ * ``Weight ( w )`` - Sets the weight carried by this axle set to
+   a weight ``w``. If this axle simulates multiple physical axles,
+   then the weight on each physical axle should be added together.
+   If left out, it's assumed the locomotive weight is split evenly
+   between all axle sets.
+ * ``NumberWheelsetAxles ( n )`` - Sets the number of actual
+   axles that this axle is simulating to the value `n`. Axles
+   connected by rods should be grouped into a single simulated
+   axle. Other axles can be grouped together to reduce computation
+   power at the expense of accuracy. If left out, assumes the
+   simulated axle represents all axles on the locomotive.
+ * ``AnimatedParts ( PART1, PART2, etc )`` - Gives the list of
+   parts of the locomotive 3D model that should be animated in
+   sync with the simulation of this axle. On locomotives with
+   connecting rods, this should include all connecting rods,
+   valve gear, and other wheels connected together. If left
+   out, assumes all animated parts are attached to this axle.
+
+
+.. _physics-slip-detection:
+
+Wheel Slip Detection
+^^^^^^^^^^^^^^^^^^^^
+
+.. index::
+   single: ORTSSlipWarningThreshold
+   single: ORTSSlipDetectionThreshold
+   single: ORTSSlipDetectionDelay
+   single: ORTSSlipAlertDelay
+   single: ORTSSlipCorrectionDelay
+
+When not using the debug HUD, wheel slip is indicated to the operator
+based on this value of wheel slip %. While real locomotives usually
+only indicate whether or not slip is happening (as in, slip % is
+above 100%), OR additionally provides a warning phase (by default,
+this is when slip is above 70% but below 100%) to indicate slip is
+near as a substitute for physical 'seat feel' that is not present
+in a simulation. The behavior of slip detection and slip warning can
+be adjusted using the following parameters in the Wagon section of
+the locomotive's .eng file:
+
+ * ``ORTSSlipWarningThreshold ( x% )`` - Sets the wheel slip % that
+   produces a slip warning on the HUD to ``x%``. Higher values make
+   for a more challenging experience by giving the player less warning.
+   Default is 70%.
+ * ``ORTSSlipDetectionThreshold ( x% )`` - Sets the wheel slip % that
+   the locomotive interprets as wheel slip to ``x%``. When the wheel
+   slip % exceeds this value, systems like :ref:`wheel slip control<physics-slip-control>`
+   and :ref:`automatic sanding<physics-automatic-sanding>` are activated,
+   if equipped. Higher values make the locomotive less sensitive to slip,
+   harming tractive effort delivery, which may be appropriate for older
+   locomotives. Default is 100%.
+ * ``ORTSSlipDetectionDelay ( t )`` - Sets the delay between the slip
+   detection threshold being exceeded and slip control actually activating
+   to a time duration of ``t``. Some amount of delay is important to avoid
+   false slip indications from minor slips, but a longer delay makes
+   the locomotive less responsive, also harming tractive effort
+   delivery, which is also appropriate for older locomotives.
+   Default is 0.25 seconds.
+ * ``ORTSSlipAlertDelay ( t )`` - Sets the delay between slip control
+   activating and a wheel slip indication being given on the HUD and
+   in cab to a time duration of ``t``. This delay has no effect on slip
+   control, it only changes when the player sees a warning. Some
+   locomotives intentionally use this delay to hide wheel slip warnings
+   when slip control is working as intended, only showing a warning
+   when something has gone wrong. Default is 0 seconds.
+ * ``ORTSSlipCorrectionDelay ( t )`` - Sets the delay between slip being
+   corrected (wheel slip % drops below 100%) and slip control ceasing and
+   wheel slip warnings being disabled to a time duration of ``t``. Longer
+   delays cause locomotives to overcorrect when responding to slip, further
+   harming tractive effort delivery, again appropriate for older locomotives.
+   Default is 0.25 seconds.
+
+
+.. _physics-slip-cabs:
+
+Wheel Slip Indications
+^^^^^^^^^^^^^^^^^^^^^^
+
+.. index::
+   single: WHEELSLIP
+   single: ORTS_TRAINLINE_WHEELSLIP
+
+Wheel slip can also be indicated in cab views. The ``WHEELSLIP`` cab view
+control from MSTS shows the slipping state of the current locomotive.
+As some types of MU cable can send a wheel slip signal between locomotives,
+OR additionally provides the ``ORTS_TRAINLINE_WHEELSLIP`` cab view
+control, which is activated by any locomotive in the entire train slipping.
+The choice of trainlined or local wheel slip indication will depend on the
+specific rolling stock being represented. Warnings on the HUD respond to
+any locomotive in the train slipping, regardless of the cab view settings.
+
+
+.. _physics-slip-control:
+
+Automatic Wheel Slip Control
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .. index::
    single: ORTSSlipControlSystem
    
 Modern locomotives have slip control systems which automatically adjust
-power, providing an optimal tractive effort avoiding wheel slip. 
-The ``ORTSSlipControlSystem ( Full )``  parameter can be inserted
+power in response to (or even in anticipation of) wheel slip,
+providing improved tractive effort while avoiding wheel slip. 
+The ``ORTSSlipControlSystem``  parameter can be inserted
 into the engine section of the .eng file to indicate the presence of
-such system.
+such a system. A selection of common varieties of slip control system
+have been provided, the type of which depending on the setting of
+``ORTSSlipControlSystem``.
 
-Steam locomotives will have varying magnitude of rotational forces depending upon the separation 
-between the cylinder crank angles.
+ * ``ORTSSlipControlSystem ( None )`` - The default behavior. Power is
+   not modulated at all during wheel slip, requiring manual adjustment
+   of the throttle/dynamic brake handle.
+ * ``ORTSSlipControlSystem ( CutPower )`` - When wheel slip is detected,
+   power/dynamic braking is immediately reduced to 0. Power/braking will
+   not be restored until both the throttle and dynamic brake levers are
+   set to 0 then reapplied.
+ * ``ORTSSlipControlSystem ( ReduceForce )`` - When wheel slip is detected,
+   power/dynamic braking is rapidly reduced toward 0. When slip has been
+   corrected, power/dynamic braking will automatically be restored to the
+   normal amount.
+ * ``ORTSSlipControlSystem ( Full )`` - Same behavior as ``ReduceForce``, but
+   additionally attempts to prevent wheel slip entirely by preemptively
+   limiting traction/dynamic brake effort to the maximum possible value.
+   This technique is known as "creep control" as it intentionally allows
+   small levels of slip to maximize grip.
 
-The crank angles for example of a 2 cylinder locomotive has a 90 deg separation whereas a 3 cylinder locomotive 
-has a 120 deg variation. OR will default to a "common" value for the number of cylinders defined, but the user 
-can override this with "ORTSWheelCrankAngleDifference ( A B C D )", where A, B, C and D are the separations for 
-up to a 4 cylinder locomotive. For example, a 4 cylinder locomotive can have a separation of 90 deg for each 
-cylinder or sometimes it has two of the cranks separated by 45 deg instead. These values can either be in 
-Rad (default) or Deg. The separations should be described around the full 360 deg of rotation, so for example, 
-a 3 cylinder locomotive would be - ORTSWheelCrankAngleDifference ( 0deg, 120deg, 240deg ).
+Many of these systems also include automatic sanding in real life,
+which may be added to any of these systems, even the ``None`` case,
+using the dedicated :ref:`automatic sanding feature<physics-automatic-sanding>`.
+
+
+.. _physics-anti-slip-brake:
+
+Anti Slip Brake
+^^^^^^^^^^^^^^^
+
+Instead of automatically modulating power output, or sometimes
+in combination with modulating power output, older locomotives
+often used a local application of locomotive brakes to mitigate
+wheel slip.
+
+.. index::
+   single: ORTSAutomaticAntiSlipBrakePressure
+
+Anti slip braking systems were produced in both automatic and
+manual forms, OR supports both. ``ORTSAutomaticAntiSlipBrakePressure ( p )``
+controls the automatic system. When weel slip is detected,
+brake pressure, specified by the value ``p``, is applied to
+this locomotive's engine brake line. When slip is no longer
+detected, this pressure is removed. Note that this is only used
+during wheel slip when powering, friction brakes are not helpful
+in resolving wheel skid during dynamic braking. If this parameter
+is not present, anti slip braking will not be used.
+
+.. index::
+   single: ORTSAntiSlipBrakePressure
+   single: ORTS_Anti_Slip_Brake
+   single: ORTS_Anti_Slip_Brake_Toggle
+   single: ORTS_ANTI_SLIP_BRAKE
+
+The manual system requires additional set-up. ``ORTSAntiSlipBrakePressure ( p )``
+specifies the pressure ``p`` to be applied to this locomotive's engine
+brake line when the anti slip brake button is pressed. To add an
+anti slip brake button to a locomotive, add the ``ORTS_Anti_Slip_Brake
+( 0 1 0 )`` parameter to the ``EngineControllers`` section of the
+locomotive's .eng file. If the anti slip brake is supposed to be a
+toggle switch instead of a momentary button, use ``ORTS_Anti_Slip_Brake_Toggle
+( 0 1 0)`` instead. The default keybind for the anti slip brake is
+``<Ctrl + X>``. In cab views, an anti slip brake control can be added
+using the cab view control ``ORTS_ANTI_SLIP_BRAKE``, though this will
+only function if the anti slip brake has also been added to the
+``EngineControllers``.
+
+For best results on both the automatic and manual systems,
+anti slip braking should be used in conjunction with
+:ref:`relay valves<physics-relay-valve>`. The rate of
+application and release of anti slip braking will be
+controlled by ``ORTSBrakeRelayValveApplicationRate``
+and ``ORTSBrakeRelayValveReleaseRate``, respectively. Note
+that the actual brake cylinder pressure developed depends
+on the settings of ``ORTSEngineBrakeRelayValveRatio`` and
+``ORTSEngineBrakeRelayValveInshot`` (the pressure ``p``
+is the pressure **input** to the engine brake relay valve).
+If the current automatic brake or engine brake application
+results in a higher brake cylinder pressure, those take
+priority over the anti slip brake.
+
+Anti slip braking functions with or without any style of
+:ref:`wheel slip control<physics-slip-control>` and
+can optionally be used with
+:ref:`automatic sanding<physics-automatic-sanding>` to
+create a wide variety of adhesion management systems.
+
 
 .. _physics-rack_railway:
 
 Rack Railway Operation
-----------------------
+^^^^^^^^^^^^^^^^^^^^^^
 
 Whilst the steepest adhesion track gradient is 1 in 7.2 ( 13.8% ), this gradient will significantly reduce the load 
 that can be hauled up the gradient, so often railway designers elect to add a cog wheel to the train which engages 
@@ -440,7 +659,7 @@ i) In the TSECTION.DAT file add the entry ``ORTSRackShape ( )`` into all the tra
 ii) In the Rack locomotive ENG file it will be necessary to add one or more :ref:`Steam Engines <physics-multiple-steam-engines>`
  depending upon the type of rack locomotive being crerated.
 
-iii) It will also be necessary to define which axles are Adhesion or Rack driven. This can be done by adjusting the :ref:`Axles <physics-adhesion:>` parameters.
+iii) It will also be necessary to define which axles are Adhesion or Rack driven. This can be done by adjusting the :ref:`Axles <physics-axles>` parameters.
 
 iv) In the WAG file (for wagons only) add the entry ``BrakingCogWheelFitted`` to indicate that the cog wheel is used for braking.
 
@@ -1727,6 +1946,29 @@ Where:
 - D = diameter of cylinder (in)
 - S = stroke of cylinder piston (in)
 - D = diameter of drive wheels (in)
+
+In reality, the actual tractive effort output by a steam locomotive
+will vary over the rotation of the wheels due to the varying
+instantaneous pressure on each piston and the relative movement
+of each piston.
+
+.. index::
+   single: ORTSWheelCrankAngleDifference
+
+Proper behavior of steam locomotive tractive effort depends on knowing
+the offset between each cylinder, often given as an angle as measured on
+the wheel crank. For example, the cranks of a 2 cylinder locomotive
+have a 90 deg separation whereas a 3 cylinder locomotive usually has a
+120 deg variation. OR will default to a "common" value for the number
+of cylinders defined, but the user can override this with
+``ORTSWheelCrankAngleDifference ( A B C D )``, where A, B, C and D are
+the angular separations for up to a 4 cylinder locomotive. For example,
+a 4 cylinder locomotive can have a separation of 90 deg for each cylinder
+or sometimes it has two of the cranks separated by 45 deg instead. These
+values can either be in Rad (default) or Deg. The separations should be
+described around the full 360 deg of rotation, so for example, a typical
+3 cylinder locomotive would be
+`ORTSWheelCrankAngleDifference ( 0deg, 120deg, 240deg )`.
 
 Theoretical Tractive Effort
 ...........................
@@ -4037,6 +4279,9 @@ MaxAuxilaryChargingRate and EmergencyResChargingRate.
   pressure is electrically controlled at every fitted car.
 - ``Wagon(ORTSEPBrakeInhibitsTripleValve`` -- Set to 1 if the car is fitted with a
   selector valve that ignores brake pipe pressure when EP brakes are operational.
+
+.. _physics-relay-valve:
+
 - ``Wagon(ORTSBrakeRelayValveRatio`` -- Determines the proportionality constant
   between pressure as demanded by the triple valve and brake cylinder pressure.
   This is achieved via a relay valve which sets BC pressure proportionally.
@@ -5427,6 +5672,94 @@ direction, ie in front of wheel.
 
 ``ORTSMaxTrackSanderSandConsumptionReverse`` - total sand consumption for all sanders when traveling in reverse 
 direction, ie behind wheel. Leave this parameter out, or set it to 0, if reverse sander is not equipped.
+
+
+.. _physics-sander-controls:
+
+Sander Controls
+---------------
+
+.. index::
+   single: Sanding
+   single: SandingToggle
+   single: SANDERS
+
+Sanding can be requested manually by the user as long as a ``Sanding ( 0 1 0 )`` control is present
+in the ``EngineControllers`` section of the locomotive's engine file, using the default keybind
+``<X>``. If this sanding switch is desired to behave as a toggle instead of a momentary pushbutton,
+use the control ``SandingToggle ( 0 1 0 )`` instead. In cabviews, the ``SANDERS`` cab view control
+can be used to control manual sanding. This control sends a message to all locomotives in the train 
+to apply sand, though each locomotive will only actually apply sand if the locomotive speed is below
+the maximum sanding speed, specified by the ``Sanding`` parameter in the engine section of the
+locomotive's .eng file.
+
+.. index::
+   single: ORTS_Lead_Axle_Sanding
+   single: ORTS_Lead_Axle_Sanding_Toggle
+   single: ORTSLeadAxleSanderMaxSpeed
+   single: ORTS_LEAD_AXLE_SANDER
+
+However, many locomotives can only apply sand locally or have a secondary sand system that only applies sand
+locally. To support this, OR includes a *lead axle sanding* system that only applies sand on the locomotive
+being controlled.
+
+To enable lead axle sanding, add an ``ORTS_Lead_Axle_Sanding ( 0 1 0 )`` control to the
+``EngineControllers`` section. If the real locomotive has a toggle switch for this system
+instead of a momentary pushbutton, then ``ORTS_Lead_Axle_Sanding_Toggle ( 0 1 0 )`` should be used
+instead. The default keybind is ``<Shift + X>``.
+
+Lead axle sanding often has a different speed limit than trainlined sanding, or potentially no speed limit at all.
+To set the maximum speed for lead axle sanding, add ``ORTSLeadAxleSanderMaxSpeed ( v )`` to the engine section
+of the locomotive's .eng file. Lead axle sanding will only be allowed below the given speed ``v``. If the
+parameter is left out, there will be no speed limit on lead axle sanding (though other speed limits on
+other sanding modes will still apply.)
+
+In cab views, the control ``ORTS_LEAD_AXLE_SANDER`` can be used to control the state of the lead axle sander
+switch.
+
+
+.. _physics-automatic-sanding:
+
+Automatic Sanding
+-----------------
+
+.. index::
+   single: ORTSAutomaticSanderTime
+   single: ORTSAutomaticSanderMaxSpeed
+   single: ORTSEmergencySanderTime
+
+Many locomotives include a system to automatically apply sand during wheel slip to improve the performance
+of the :ref:`slip control system<physics-slip-control>`. By default, no automatic sanding system is equipped,
+but the following parameters can be added to the engine section of an engine file to add and adjust automatic
+sanding behavior.
+
+ * ``ORTSAutomaticSanderTime ( t )`` - When wheel slip occurrs on this locomotive, sand will automatically be
+   applied to this locomotive only. If combined with ``ORTSSlipControlSystem ( Full )`` sand will also be applied
+   before slip occurs to aid in preventing slip outright. When wheel slip is corrected, sand will continue to be
+   applied for the given amount of time ``t``. If a time of 0 is set, sanding will stop immediately when slip is
+   corrected. No automatic sanding will happen during wheel slip if this parameter is left out.
+ * ``ORTSAutomaticSanderMaxSpeed ( v )`` - If the locomotive speed is above the given speed ``v`` then automatic
+   sanding will not occur during wheel slip. By default, there is no speed limit. Leave this parameter out to
+   leave the speed limit disabled.
+ * ``ORTSEmergencySanderTime ( t )`` - Some locomotives automatically apply sand during an emergency brake
+   application to reduce the chance of wheel slide. When this parameter is present, sanding will occur
+   automatically on all locomotives when this locomotive initiates an emergency brake application
+   (regardless of speed), and sanding will continue for the specified time ``t``. Specifying a time of 0
+   will result in sanding remaining on until the train comes to a stop. If this parameter is left out,
+   automatic sanding will not happen during an emergency brake application.
+
+.. index::
+   single: SANDING
+   single: ORTS_MANUAL_SANDING
+   single: ORTS_AUTOMATIC_SANDING
+
+Depending on the specific locomotive, automatic applications of sand may or may not be indicated in
+the cab. To account for this, additional sanding cab view controls have been added. The original
+``SANDING`` cab view control from MSTS will be enabled when any sanding is happening, manual or
+automatic. ``ORTS_MANUAL_SANDING`` will only be enabled when sanding is occurring due to manual
+use of the sander, while ``ORTS_AUTOMATIC_SANDING`` will only be enabled when sanding is occurring
+from automated systems and not using the sander.
+
 
 .. _physics-hammer-blow:
 

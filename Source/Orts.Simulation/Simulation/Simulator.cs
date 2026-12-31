@@ -719,6 +719,8 @@ namespace Orts.Simulation
             ResetOdometerCommand.Receiver = (MSTSLocomotive)PlayerLocomotive;
             ToggleOdometerDirectionCommand.Receiver = (MSTSLocomotive)PlayerLocomotive;
             SanderCommand.Receiver = (MSTSLocomotive)PlayerLocomotive;
+            LeadAxleSanderCommand.Receiver = (MSTSLocomotive)PlayerLocomotive;
+            AntiSlipBrakeCommand.Receiver = (MSTSLocomotive)PlayerLocomotive;
             AlerterCommand.Receiver = (MSTSLocomotive)PlayerLocomotive;
             HornCommand.Receiver = (MSTSLocomotive)PlayerLocomotive;
             BellCommand.Receiver = (MSTSLocomotive)PlayerLocomotive;

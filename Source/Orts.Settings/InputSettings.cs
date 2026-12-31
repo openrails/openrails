@@ -433,7 +433,8 @@ namespace ORTS.Settings
             Commands[(int)UserCommand.ControlRetainersOff] = new UserCommandKeyInput(0x1A, KeyModifiers.Shift);
             Commands[(int)UserCommand.ControlRetainersOn] = new UserCommandKeyInput(0x1B, KeyModifiers.Shift);
             Commands[(int)UserCommand.ControlSander] = new UserCommandKeyInput(0x2D);
-            Commands[(int)UserCommand.ControlSanderToggle] = new UserCommandKeyInput(0x2D, KeyModifiers.Shift);
+            Commands[(int)UserCommand.ControlLeadAxleSander] = new UserCommandKeyInput(0x2D, KeyModifiers.Shift);
+            Commands[(int)UserCommand.ControlAntiSlipBrake] = new UserCommandKeyInput(0x2D, KeyModifiers.Control);
             Commands[(int)UserCommand.ControlServiceRetention] = new UserCommandKeyInput(0x53);
             Commands[(int)UserCommand.ControlServiceRetentionCancellation] = new UserCommandKeyInput(0x53, KeyModifiers.Control);
             Commands[(int)UserCommand.ControlThrottleDecrease] = new UserCommandKeyInput(0x1E);

@@ -225,17 +225,6 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
                 return false;
             }
         }
-        public bool HuDIsWheelSlipWarning
-        {
-            get
-            {
-                foreach (var axle in AxleList)
-                {
-                    if (axle.HuDIsWheelSlipWarning) return true;
-                }
-                return false;
-            }
-        }
 
         /// <summary>
         /// Get most restrictive slip control force fraction
@@ -406,6 +395,17 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
                             Trace.TraceInformation("LocomotiveAxleRailDriveType set to Default value of {0}", axle.AxleRailTractionType);
                     }
 
+                    // Set default slip detection behavior if not configured
+                    if (axle.SlipWarningThresholdPercent < 0)
+                        axle.SlipWarningThresholdPercent = 70.0f;
+                    if (axle.SlipDetectionThresholdPercent < 0)
+                    {
+                        if (locomotive.SlipControlSystem == SlipControlType.Full)
+                            axle.SlipDetectionThresholdPercent = 130.0f;
+                        else
+                            axle.SlipDetectionThresholdPercent = 100.0f;
+                    }
+
                     // Due to imprecision in the axle model, wheel slip may be detected when the wheels have yet to lose grip,
                     // so a threshold is set to ignore all slips below a certain duration as those are likely false alarms
                     if (locomotive.EngineType == TrainCar.EngineTypes.Steam)
@@ -413,16 +413,26 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
                         // Because of the irregular force produced by steam locomotives,
                         // a longer threshold is used to ignore situations like quarter-slips
                         // Warning threshold is shorter to inform player when quarter-slips happen
-                        axle.WheelSlipThresholdTimeS = 1.0f;
-                        axle.WheelSlipWarningThresholdTimeS = axle.WheelSlipThresholdTimeS * 0.5f;
+                        if (axle.SlipDetectionDelayS < 0)
+                            axle.SlipDetectionDelayS = 1.0f;
+                        if (axle.SlipCorrectionDelayS < 0)
+                            axle.SlipCorrectionDelayS = 1.0f;
+
+                        axle.SlipWarningDelayS = 0.5f;
                     }
                     else
                     {
                         // Diesel and electric locomotives have a threshold time set
                         // just long enough to ignore artificial slip indications
-                        axle.WheelSlipThresholdTimeS = 0.25f;
-                        axle.WheelSlipWarningThresholdTimeS = 0.25f;
+                        if (axle.SlipDetectionDelayS < 0)
+                            axle.SlipDetectionDelayS = 0.25f;
+                        if (axle.SlipCorrectionDelayS < 0)
+                            axle.SlipCorrectionDelayS = 0.25f;
+
+                        axle.SlipWarningDelayS = 0.25f;
                     }
+                    if (axle.SlipAlertDelayS < 0)
+                        axle.SlipAlertDelayS = 0;
                 }
                 if (axle.DriveType == AxleDriveType.NotDriven)
                 {
@@ -1013,13 +1023,21 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
         public float TrainSpeedMpS;
 
         /// <summary>
-        /// Wheel slip indicator
-        /// - is true when absolute value of SlipSpeedMpS is greater than WheelSlipThresholdMpS, otherwise is false
+        /// Wheel slip detection
+        /// Is true when wheel slip is being detected (after considering delays in slip detection system)
+        /// </summary>
+        public bool IsWheelSlip { get; private set; }
+
+        /// <summary>
+        /// Wheel slip indication
+        /// Is true when wheel slip should be shown on HUD and in cab
         /// </summary>
         public bool HuDIsWheelSlip { get; private set; }
-        public bool IsWheelSlip { get; private set; }
-        float WheelSlipTimeS;
-        public float WheelSlipThresholdTimeS;
+        float WheelSlipTimerS;
+        float WheelSlipAlertTimerS;
+        public float SlipDetectionDelayS;
+        public float SlipAlertDelayS;
+        public float SlipCorrectionDelayS;
 
         /// <summary>
         /// Wheelslip threshold value used to indicate maximal effective slip
@@ -1167,10 +1185,9 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
         ///   SlipSpeedPercent is greater than SlipWarningThresholdPercent in both directions,
         ///   otherwise is false
         /// </summary>
-        public bool HuDIsWheelSlipWarning { get; private set; }
         public bool IsWheelSlipWarning { get; private set; }
-        float WheelSlipWarningTimeS;
-        public float WheelSlipWarningThresholdTimeS;
+        float WheelSlipWarningTimerS;
+        public float SlipWarningDelayS;
 
         /// <summary>
         /// Read only slip speed value in metric meters per second
@@ -1248,7 +1265,12 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
         /// <summary>
         /// Read/Write relative slip speed warning threshold value, in percent of maximal effective slip
         /// </summary>
-        public float SlipWarningTresholdPercent { set; get; }
+        public float SlipWarningThresholdPercent { set; get; }
+
+        /// <summary>
+        /// Read/Write relative slip speed detection threshold value, in percent of maximal effective slip
+        /// </summary>
+        public float SlipDetectionThresholdPercent { set; get; }
 
         PolachCalculator Polach;
 
@@ -1259,15 +1281,12 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
         /// <summary>
         /// Nonparametric constructor of Axle class instance
         /// - sets motor parameter to null
-        /// - sets TransmissionEfficiency to 1.0 (100%)
-        /// - sets SlipWarningThresholdPercent to 70%
         /// - sets axle DriveType to ForceDriven
         /// - updates totalInertiaKgm2 parameter
         /// </summary>
         public Axle(TrainCar car)
         {
             Car = car;
-            SlipWarningTresholdPercent = 70.0f;
             DriveType = AxleDriveType.ForceDriven;
             totalInertiaKgm2 = inertiaKgm2;
             Polach = new PolachCalculator(this);
@@ -1663,66 +1682,83 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
                 UpdateSimpleAdhesion(elapsedSeconds);
             }
 
-            // Determine instantaneous slip/slip warning state
-            if (SlipPercent > (Car is MSTSLocomotive loco && loco.SlipControlSystem == MSTSLocomotive.SlipControlType.Full && Math.Abs(DriveForceN) > BrakeRetardForceN ? (200 - SlipWarningTresholdPercent) : 100))
+            // Update wheel slip detection
+            if (SlipPercent > SlipDetectionThresholdPercent)
             {
-                IsWheelSlip = IsWheelSlipWarning = true;
+                if (!IsWheelSlip)
+                {
+                    if (WheelSlipTimerS > SlipDetectionDelayS)
+                    {
+                        IsWheelSlip = true;
+                        WheelSlipTimerS = SlipCorrectionDelayS;
+                    }
+                    else
+                        WheelSlipTimerS += elapsedSeconds;
+                }
             }
-            else if (SlipPercent > SlipWarningTresholdPercent)
+            else if (SlipPercent <= Math.Min(SlipDetectionThresholdPercent, 100.0f))
             {
-                IsWheelSlipWarning = true;
-                IsWheelSlip = false;
-            }
-            else
-            {
-                IsWheelSlipWarning = false;
-                IsWheelSlip = false;
+                if (IsWheelSlip)
+                {
+                    if (WheelSlipTimerS < 0)
+                    {
+                        IsWheelSlip = false;
+                        WheelSlipTimerS = 0;
+                    }
+                    else
+                        WheelSlipTimerS -= elapsedSeconds;
+                }
             }
 
-            // Update timers to determine if current slip conditions should be shown on HUD
-            // Delay is present between showing/suppressing slip indications to account for
-            // potential instability in the axle model and to simulate processing time in
-            // locomotive circuits
-            if (IsWheelSlipWarning)
-            {
-                if (WheelSlipWarningTimeS > WheelSlipWarningThresholdTimeS)
-                {
-                    HuDIsWheelSlipWarning = true;
-                    WheelSlipWarningTimeS = WheelSlipWarningThresholdTimeS;
-                }
-                else
-                    WheelSlipWarningTimeS += elapsedSeconds;
-            }
-            else
-            {
-                if (WheelSlipWarningTimeS < 0)
-                {
-                    HuDIsWheelSlipWarning = false;
-                    WheelSlipWarningTimeS = 0;
-                }
-                else
-                    WheelSlipWarningTimeS -= elapsedSeconds;
-            }
-
+            // Update wheel slip display
             if (IsWheelSlip)
             {
-                if (WheelSlipTimeS > WheelSlipThresholdTimeS)
+                if (!HuDIsWheelSlip)
                 {
-                    HuDIsWheelSlip = true;
-                    WheelSlipTimeS = WheelSlipThresholdTimeS;
+                    if (WheelSlipAlertTimerS > SlipAlertDelayS)
+                    {
+                        HuDIsWheelSlip = true;
+                        WheelSlipAlertTimerS = SlipAlertDelayS;
+                    }
+                    else
+                        WheelSlipAlertTimerS += elapsedSeconds;
                 }
-                else
-                    WheelSlipTimeS += elapsedSeconds;
             }
             else
             {
-                if (WheelSlipTimeS < 0)
+                if (HuDIsWheelSlip)
                 {
                     HuDIsWheelSlip = false;
-                    WheelSlipTimeS = 0;
+                    WheelSlipAlertTimerS = 0;
                 }
-                else
-                    WheelSlipTimeS -= elapsedSeconds;
+            }
+
+            // Update wheel slip warning display
+            if (SlipPercent > SlipWarningThresholdPercent)
+            {
+                if (!IsWheelSlipWarning)
+                {
+                    if (WheelSlipWarningTimerS > SlipWarningDelayS)
+                    {
+                        IsWheelSlipWarning = true;
+                        WheelSlipWarningTimerS = SlipWarningDelayS;
+                    }
+                    else
+                        WheelSlipWarningTimerS += elapsedSeconds;
+                }
+            }
+            else
+            {
+                if (IsWheelSlipWarning)
+                {
+                    if (WheelSlipWarningTimerS < 0)
+                    {
+                        IsWheelSlipWarning = false;
+                        WheelSlipWarningTimerS = 0;
+                    }
+                    else
+                        WheelSlipWarningTimerS -= elapsedSeconds;
+                }
             }
         }
 
@@ -1871,13 +1907,13 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
 
             // Only correct for slip in the same direction as the applied force
             bool ignoreSlip = Math.Sign(AxleSpeedMpS - TrainSpeedMpS) != Math.Sign(DriveForceN);
-            bool slipControl = HuDIsWheelSlip && !ignoreSlip;
+            bool slipControl = IsWheelSlip && !ignoreSlip;
 
             if (slipSystem == SlipControlType.ReduceForce || slipSystem == SlipControlType.Full)
             {
                 // Shared behavior for both standard and fully capable slip control
                 // Reduces tractive effort only after slip has actually happened
-                if (!slipControl && SlipControlFraction < 1.0f)
+                if (!IsWheelSlip && SlipControlFraction < 1.0f)
                 {
                     if (useRampRates)
                     {
@@ -1921,6 +1957,28 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
                     // by limiting target force to the limit of adhesion
                     float adhesionLimitN = MaximumWheelAdhesion * AxleGradientForceN;
 
+                    // Automatic sanding behavior
+                    if (Car is MSTSLocomotive loco)
+                    {
+                        if (!loco.AutomaticSanderTimer.Started)
+                        {
+                            if (Math.Abs(DriveForceN) > 0.95f * adhesionLimitN)
+                            {
+                                // Request automatic sanding from locomotive if actual tractive effort is close to adhesion limit
+                                loco.AutomaticSanderTimer.Start();
+                            }
+                        }
+                        else // Automatic sanding already requested
+                        {
+                            if (Math.Abs(DriveForceN) > 0.65f * adhesionLimitN)
+                            {
+                                // Extend duration of automatic sanding from locomotive if actual tractive effort is close to adhesion limit without sand
+                                // Estimating that sand gives ~50% extra adhesion limit
+                                loco.AutomaticSanderTimer.Start();
+                            }
+                        }
+                    }
+
                     // If ramp rates are defined, more precise creep control can be employed
                     if (useRampRates)
                     {
@@ -1930,8 +1988,8 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
                     }
 
                     // Consider that target force may be negative, sign of adhesion limit should match sign of target force
-                    if (Math.Abs(targetForceN) > Math.Abs(adhesionLimitN))
-                        targetForceN = Math.Abs(adhesionLimitN) * Math.Sign(targetForceN);
+                    if (Math.Abs(targetForceN) > adhesionLimitN)
+                        targetForceN = adhesionLimitN * Math.Sign(targetForceN);
                 }
             }
             else if (slipSystem == SlipControlType.CutPower)
@@ -1939,7 +1997,7 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
                 // Rudimentary slip control
                 // Completely eliminates tractive effort after slip happens
                 // and only restores effort after resetting throttle
-                if (!slipControl && ((Car.ThrottlePercent == 0.0f && Car.DynamicBrakePercent < 0.0f) || SlipControlFraction > 0.0f))
+                if (!IsWheelSlip && ((Car.ThrottlePercent == 0.0f && Car.DynamicBrakePercent < 0.0f) || SlipControlFraction > 0.0f))
                 {
                     if (useRampRates)
                     {
