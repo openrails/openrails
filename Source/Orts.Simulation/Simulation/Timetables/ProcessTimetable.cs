@@ -3205,7 +3205,7 @@ namespace Orts.Simulation.Timetables
             public DateTime? arrivalDT;
             public DateTime? departureDT;
             public DateTime? passDT;
-            public bool arrdeppassvalid;
+            public bool hasValidArrivalOrDeparture;
             public bool allowDepartEarly;
             public bool reqStop;
             public SignalHoldType holdState;
@@ -3378,7 +3378,7 @@ namespace Orts.Simulation.Timetables
                     }
                 }
 
-                arrdeppassvalid = validArrTime || validDepTime;
+                hasValidArrivalOrDeparture = validArrTime || validDepTime;
 
                 StopName = name.ToLower();
             }
@@ -3396,7 +3396,7 @@ namespace Orts.Simulation.Timetables
                 bool validStop = false;
 
                 // Valid stop and not passing
-                if (arrdeppassvalid && !passTime.HasValue)
+                if (hasValidArrivalOrDeparture && !passTime.HasValue)
                 {
                     // Check for station flags
                     bool terminal = false;
