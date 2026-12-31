@@ -5076,6 +5076,7 @@ namespace Orts.Simulation.Signalling
             return null;
         }
 
+        // used by ToggleSwitchAheadCommand and ToggleSwitchBehindCommand
         /// <summary>
         /// Request set switch
         /// Manual request to set switch, either from train or direct from node
@@ -5093,11 +5094,8 @@ namespace Orts.Simulation.Signalling
             return false;
         }
 
-        public bool RequestSetSwitch(TrackNode switchNode)
-        {
-            return RequestSetSwitch(switchNode.TCCrossReference[0].Index);
-        }
-
+        // used by ToggleAnySwitchCommand, issued when throwing a switch with the mouse
+        /// <summary>Attempt to toggle a switch, identified by TrackCircuit index. Returns true when the switch is changed.</summary>
         public bool RequestSetSwitch(int trackCircuitIndex)
         {
             TrackCircuitSection switchSection = TrackCircuitList[trackCircuitIndex];
@@ -5149,10 +5147,21 @@ namespace Orts.Simulation.Signalling
             return switchSet;
         }
 
-        //only used by MP to manually set a switch to a desired position
+        // used by multiplayer message handling; Should this create a command?
+        /// <summary>Attempt to set a switch to the desired direction. The switch is identified by a TrackNode object.
+        /// The direction is junction dependent, matching the junction's main and diverging route index.</summary>
         public bool RequestSetSwitch(TrackNode switchNode, int desiredState)
         {
-            TrackCircuitSection switchSection = TrackCircuitList[switchNode.TCCrossReference[0].Index];
+            int trackCircuitIndex = switchNode.TCCrossReference[0].Index;
+            return RequestSetSwitch(trackCircuitIndex, desiredState);
+        }
+
+        // used by map display (and multiplayer message handling)
+        /// <summary>Attempt to set a switch to the desired direction. The switch is identified by a TrackCircuitSection index.
+        /// The direction is junction dependent, matching the junction's main and diverging route index.</summary>
+        public bool RequestSetSwitch(int trackCircuitIndex, int desiredState)
+        {
+            TrackCircuitSection switchSection = TrackCircuitList[trackCircuitIndex];
             bool switchReserved = switchSection.CircuitState.SignalReserved >= 0 || switchSection.CircuitState.TrainClaimed.Count > 0;
             bool switchSet = false;
 

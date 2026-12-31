@@ -26,6 +26,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Orts.Common;
 using Orts.Formats.Msts;
+using Orts.Parsers.Msts;
 using Orts.Simulation;
 using Orts.Simulation.Physics;
 using Orts.Simulation.RollingStocks;
@@ -176,7 +177,8 @@ namespace Orts.Viewer3D.RollingStock
             UserInputCommands.Add(UserCommand.ControlEmergencyPushButton, new Action[] { Noop, () => new EmergencyPushButtonCommand(Viewer.Log, !Locomotive.EmergencyButtonPressed) });
             UserInputCommands.Add(UserCommand.ControlEOTEmergencyBrake, new Action[] { Noop, () => new ToggleEOTEmergencyBrakeCommand(Viewer.Log) });
             UserInputCommands.Add(UserCommand.ControlSander, new Action[] { () => new SanderCommand(Viewer.Log, false), () => new SanderCommand(Viewer.Log, true) });
-            UserInputCommands.Add(UserCommand.ControlSanderToggle, new Action[] { Noop, () => new SanderCommand(Viewer.Log, !Locomotive.Sander) });
+            UserInputCommands.Add(UserCommand.ControlLeadAxleSander, new Action[] { () => new LeadAxleSanderCommand(Viewer.Log, false), () => new LeadAxleSanderCommand(Viewer.Log, true) });
+            UserInputCommands.Add(UserCommand.ControlAntiSlipBrake, new Action[] { () => new AntiSlipBrakeCommand(Viewer.Log, false), () => new AntiSlipBrakeCommand(Viewer.Log, true) });
             UserInputCommands.Add(UserCommand.ControlWiper, new Action[] { Noop, () => new WipersCommand(Viewer.Log, !Locomotive.Wiper) });
             UserInputCommands.Add(UserCommand.ControlHorn, new Action[] { () => new HornCommand(Viewer.Log, false), () => new HornCommand(Viewer.Log, true) });
             UserInputCommands.Add(UserCommand.ControlBell, new Action[] { () => new BellCommand(Viewer.Log, false), () => new BellCommand(Viewer.Log, true) });
@@ -350,10 +352,10 @@ namespace Orts.Viewer3D.RollingStock
             }
 
             // Wipers and bell animation
-            Wipers.UpdateLoop(Locomotive.Wiper, elapsedTime);
-            Bell.UpdateLoop(Locomotive.Bell, elapsedTime, TrainCarShape.SharedShape.CustomAnimationFPS);
-            Item1Continuous.UpdateLoop(Locomotive.GenericItem1, elapsedTime, TrainCarShape.SharedShape.CustomAnimationFPS);
-            Item2Continuous.UpdateLoop(Locomotive.GenericItem2, elapsedTime, TrainCarShape.SharedShape.CustomAnimationFPS);
+            Wipers.UpdateLoop(Locomotive.Wiper ? 1 : 0, elapsedTime);
+            Bell.UpdateLoop(Locomotive.Bell ? 1 : 0, elapsedTime);
+            Item1Continuous.UpdateLoop(Locomotive.GenericItem1 ? 1 : 0, elapsedTime);
+            Item2Continuous.UpdateLoop(Locomotive.GenericItem2 ? 1 : 0, elapsedTime);
 
             // Draw 2D CAB View - by GeorgeS
             if (Viewer.Camera.AttachedCar == this.MSTSWagon &&
@@ -1672,6 +1674,18 @@ namespace Orts.Viewer3D.RollingStock
             return (float)((data - (offsetFromZero && Control.MinValue < 0 ? 0 : Control.MinValue)) / (Control.MaxValue - Control.MinValue));
         }
 
+        /// <summary>
+        /// Gets the position (or angle) on a scale defined by points.
+        /// </summary>
+        /// <param name="scalePoints">Table with the position for each value</param>
+        /// <param name="rangeFraction">Value to look for, as a fraction of the range of the control</param>
+        protected float GetScalePosition(Interpolator scalePoints, float rangeFraction)
+        {
+            // The interpolator extrapolates outside of its range, so limit the value to stop at the first and last points
+            var value = (float)(Control.MinValue + rangeFraction * (Control.MaxValue - Control.MinValue));
+            return scalePoints[MathHelper.Clamp(value, scalePoints.MinX(), scalePoints.MaxX())];
+        }
+
         public CABViewControlStyles GetStyle()
         {
             return Control.ControlStyle;
@@ -1754,6 +1768,12 @@ namespace Orts.Viewer3D.RollingStock
             ScaleToScreen = (float)Viewer.CabWidthPixels / 640 * Scale;
 
             var rangeFraction = GetRangeFraction();
+            if (ControlDial.ScalePoints != null)
+            {
+                Rotation = MathHelper.WrapAngle(MathHelper.ToRadians(GetScalePosition(ControlDial.ScalePoints, rangeFraction)));
+                return;
+            }
+
             var direction = ControlDial.Direction == 0 ? 1 : -1;
             var rangeDegrees = direction * (ControlDial.ToDegree - ControlDial.FromDegree);
             while (rangeDegrees <= 0)
@@ -1846,6 +1866,8 @@ namespace Orts.Viewer3D.RollingStock
             float percent, xpos, ypos, zeropos;
 
             percent = IsFire ? 1f : GetRangeFraction();
+            if (Gauge.ScalePoints != null)
+                percent = GetScalePosition(Gauge.ScalePoints, percent);
 
             if (!IsPowered && Control.ValueIfDisabled != null)
                 Num = (float)Control.ValueIfDisabled;
@@ -1864,6 +1886,11 @@ namespace Orts.Viewer3D.RollingStock
                 zeropos = (float)(Gauge.Height * -Control.MinValue / (Control.MaxValue - Control.MinValue));
                 ypos = (float)Gauge.Height * percent;
             }
+            if (Gauge.ScalePoints != null)
+            {
+                var zeroFraction = (float)(-Control.MinValue / (Control.MaxValue - Control.MinValue));
+                zeropos = (float)(Gauge.Orientation == 0 ? Gauge.Width : Gauge.Height) * GetScalePosition(Gauge.ScalePoints, zeroFraction);
+            }
 
             int destX, destY, destW, destH;
             if (Gauge.ControlStyle == CABViewControlStyles.SOLID || Gauge.ControlStyle == CABViewControlStyles.LIQUID)
@@ -1881,7 +1908,9 @@ namespace Orts.Viewer3D.RollingStock
                     else
                     {
                         destX = (int)(xratio * Control.PositionX) +(int)(xratio * (Gauge.Direction == 0 && ypos > zeropos ? (ypos - zeropos) * Math.Sin(DrawRotation) : 0));
-                        if (Gauge.Direction != 1 && !IsFire)
+                        if (Gauge.Direction != 1 && Gauge.ScalePoints != null) // column grows from bottom
+                            destY = (int)(yratio * (Control.PositionY + Gauge.Height - (zeropos > ypos ? zeropos : ypos)));
+                        else if (Gauge.Direction != 1 && !IsFire)
                             destY = (int)(yratio * (Control.PositionY + zeropos)) + (ypos > zeropos ? (int)(yratio * (zeropos - ypos)) : 0);
                         else
                             destY = (int)(yratio * (Control.PositionY + (zeropos < ypos ? zeropos : ypos)));
@@ -2188,8 +2217,13 @@ namespace Orts.Viewer3D.RollingStock
                 case CABViewControlTypes.WHISTLE:
                 case CABViewControlTypes.BELL:
                 case CABViewControlTypes.SANDERS:
+                case CABViewControlTypes.ORTS_LEAD_AXLE_SANDER:
+                case CABViewControlTypes.ORTS_ANTI_SLIP_BRAKE:
                 case CABViewControlTypes.SANDING:
+                case CABViewControlTypes.ORTS_MANUAL_SANDING:
+                case CABViewControlTypes.ORTS_AUTOMATIC_SANDING:
                 case CABViewControlTypes.WHEELSLIP:
+                case CABViewControlTypes.ORTS_TRAINLINE_WHEELSLIP:
                 case CABViewControlTypes.FRONT_HLIGHT:
                 case CABViewControlTypes.PANTOGRAPH:
                 case CABViewControlTypes.PANTOGRAPH2:
@@ -2228,6 +2262,8 @@ namespace Orts.Viewer3D.RollingStock
                 case CABViewControlTypes.ORTS_BAILOFF:
                 case CABViewControlTypes.ORTS_QUICKRELEASE:
                 case CABViewControlTypes.ORTS_OVERCHARGE:
+                case CABViewControlTypes.ORTS_NEUTRAL_MODE_COMMAND_SWITCH:
+                case CABViewControlTypes.ORTS_NEUTRAL_MODE_ON:
                 case CABViewControlTypes.DOORS_DISPLAY:
                 case CABViewControlTypes.CYL_COCKS:
                 case CABViewControlTypes.ORTS_BLOWDOWN_VALVE:
@@ -2409,8 +2445,9 @@ namespace Orts.Viewer3D.RollingStock
                 case CABViewControlTypes.HORN: new HornCommand(Viewer.Log, ChangedValue(Locomotive.Horn ? 1 : 0) > 0); break;
                 case CABViewControlTypes.VACUUM_EXHAUSTER: new VacuumExhausterCommand(Viewer.Log, ChangedValue(Locomotive.VacuumExhausterPressed ? 1 : 0) > 0); break;
                 case CABViewControlTypes.BELL: new BellCommand(Viewer.Log, ChangedValue(Locomotive.Bell ? 1 : 0) > 0); break;
-                case CABViewControlTypes.SANDERS:
-                case CABViewControlTypes.SANDING: new SanderCommand(Viewer.Log, ChangedValue(Locomotive.Sander ? 1 : 0) > 0); break;
+                case CABViewControlTypes.SANDERS: new SanderCommand(Viewer.Log, ChangedValue(Locomotive.Sander ? 1 : 0) > 0); break;
+                case CABViewControlTypes.ORTS_LEAD_AXLE_SANDER: new LeadAxleSanderCommand(Viewer.Log, ChangedValue(Locomotive.LeadAxleSander ? 1 : 0) > 0); break;
+                case CABViewControlTypes.ORTS_ANTI_SLIP_BRAKE: new AntiSlipBrakeCommand(Viewer.Log, ChangedValue(Locomotive.AntiSlipBrake ? 1 : 0) > 0); break;
                 case CABViewControlTypes.PANTOGRAPH: new PantographCommand(Viewer.Log, 1, ChangedValue(Locomotive.Pantographs[1].CommandUp ? 1 : 0) > 0); break;
                 case CABViewControlTypes.PANTOGRAPH2: new PantographCommand(Viewer.Log, 2, ChangedValue(Locomotive.Pantographs[2].CommandUp ? 1 : 0) > 0); break;
                 case CABViewControlTypes.ORTS_PANTOGRAPH3: new PantographCommand(Viewer.Log, 3, ChangedValue(Locomotive.Pantographs[3].CommandUp ? 1 : 0) > 0); break;
@@ -2505,6 +2542,7 @@ namespace Orts.Viewer3D.RollingStock
                 case CABViewControlTypes.ORTS_BAILOFF: new BailOffCommand(Viewer.Log, ChangedValue(Locomotive.BailOff ? 1 : 0) > 0); break;
                 case CABViewControlTypes.ORTS_QUICKRELEASE: new QuickReleaseCommand(Viewer.Log, ChangedValue(Locomotive.TrainBrakeController.QuickReleaseButtonPressed ? 1 : 0) > 0); break;
                 case CABViewControlTypes.ORTS_OVERCHARGE: new BrakeOverchargeCommand(Viewer.Log, ChangedValue(Locomotive.TrainBrakeController.OverchargeButtonPressed ? 1 : 0) > 0); break;
+                case CABViewControlTypes.ORTS_NEUTRAL_MODE_COMMAND_SWITCH: new BrakeNeutralModeCommand(Viewer.Log, ChangedValue(Locomotive.TrainBrakeController.NeutralModeCommandSwitchOn ? 1 : 0) > 0); break;
                 case CABViewControlTypes.RESET: new AlerterCommand(Viewer.Log, ChangedValue(Locomotive.TrainControlSystem.AlerterButtonPressed ? 1 : 0) > 0); break;
                 case CABViewControlTypes.CP_HANDLE:
                     Locomotive.SetCombinedHandleValue(ChangedValue(Locomotive.GetCombinedHandleValue(true)));
@@ -3328,11 +3366,10 @@ namespace Orts.Viewer3D.RollingStock
         Dictionary<(CabViewControlType, int), ThreeDimCabDigit> DigitParts3D = null;
         Dictionary<(CabViewControlType, int), ThreeDimCabDPI> DPIDisplays3D = null;
         Dictionary<(CabViewControlType, int), ThreeDimCabScreen> ScreenDisplays3D = null;
-        AnimatedPart ExternalWipers = null; // setting to zero to prevent a warning. Probably this will be used later. TODO
         protected MSTSLocomotive MSTSLocomotive { get { return (MSTSLocomotive)Car; } }
         MSTSLocomotiveViewer LocoViewer;
         private SpriteBatchMaterial _Sprite2DCabView;
-        public bool[] MatrixVisible;
+        public Dictionary<int, bool> MatrixVisibleTargetNode;
         public ThreeDimentionCabViewer(Viewer viewer, MSTSLocomotive car, MSTSLocomotiveViewer locoViewer)
             : base(viewer, car)
         {
@@ -3355,11 +3392,12 @@ namespace Orts.Viewer3D.RollingStock
             OnDemandAnimateParts = new Dictionary<(CabViewControlType, int), AnimatedPart>();
 
             // Find the animated parts
-            if (TrainCarShape != null && TrainCarShape.SharedShape.Animations != null)
+            if (TrainCarShape?.SharedShape?.HasAnimations() ?? false)
             {
-                MatrixVisible = new bool[TrainCarShape.SharedShape.MatrixNames.Count + 1];
-                for (int i = 0; i < MatrixVisible.Length; i++)
-                    MatrixVisible[i] = true;
+                MatrixVisibleTargetNode = new Dictionary<int, bool>();
+                for (int i = 0; i < TrainCarShape.SharedShape.MatrixNames.Count; i++)
+                    MatrixVisibleTargetNode.Add(TrainCarShape.SharedShape.GetAnimationTargetNode(i), true);
+                
                 string matrixName = ""; string typeName = ""; AnimatedPartMultiState tmpPart = null;
                 for (int iMatrix = 0; iMatrix < TrainCarShape.SharedShape.MatrixNames.Count; ++iMatrix)
                 {
@@ -3417,13 +3455,12 @@ namespace Orts.Viewer3D.RollingStock
                             break;
                     }
 
-                    // This is the case for .s files, for glTF-s it will not be true
-                    var targetNode = iMatrix;
+                    var targetNode = TrainCarShape.SharedShape.GetAnimationTargetNode(iMatrix);
 
                     if (style != null && style is CabViewDigitalRenderer)//digits?
                     {
                         //DigitParts.Add(key, new DigitalDisplay(viewer, TrainCarShape, iMatrix, parameter, locoViewer.ThreeDimentionCabRenderer.ControlMap[key]));
-                        DigitParts3D.Add(key, new ThreeDimCabDigit(viewer, iMatrix, parameter1, parameter2, this.TrainCarShape, locoViewer.ThreeDimentionCabRenderer.ControlMap[key], Locomotive));
+                        DigitParts3D.Add(key, new ThreeDimCabDigit(viewer, targetNode, parameter1, parameter2, this.TrainCarShape, locoViewer.ThreeDimentionCabRenderer.ControlMap[key], Locomotive));
                         if (!TrainCarShape.SharedShape.StoredResultMatrixes.ContainsKey(targetNode))
                             TrainCarShape.SharedShape.StoredResultMatrixes.Add(targetNode, Matrix.Identity);
                     }
@@ -3433,7 +3470,7 @@ namespace Orts.Viewer3D.RollingStock
 
                         if (CVFR.GetGauge().ControlStyle != CABViewControlStyles.POINTER) //pointer will be animated, others will be drawn dynamicaly
                         {
-                            Gauges.Add(key, new ThreeDimCabGaugeNative(viewer, iMatrix, parameter1, parameter2, this.TrainCarShape, locoViewer.ThreeDimentionCabRenderer.ControlMap[key]));
+                            Gauges.Add(key, new ThreeDimCabGaugeNative(viewer, targetNode, parameter1, parameter2, this.TrainCarShape, locoViewer.ThreeDimentionCabRenderer.ControlMap[key]));
                             if (!TrainCarShape.SharedShape.StoredResultMatrixes.ContainsKey(targetNode))
                                 TrainCarShape.SharedShape.StoredResultMatrixes.Add(targetNode, Matrix.Identity);
                         }
@@ -3453,7 +3490,7 @@ namespace Orts.Viewer3D.RollingStock
                     }
                     else if (style != null && style is DistributedPowerInterfaceRenderer)
                     {
-                        DPIDisplays3D.Add(key, new ThreeDimCabDPI(viewer, iMatrix, parameter1, parameter2, this.TrainCarShape, locoViewer.ThreeDimentionCabRenderer.ControlMap[key]));
+                        DPIDisplays3D.Add(key, new ThreeDimCabDPI(viewer, targetNode, parameter1, parameter2, this.TrainCarShape, locoViewer.ThreeDimentionCabRenderer.ControlMap[key]));
                         if (!TrainCarShape.SharedShape.StoredResultMatrixes.ContainsKey(targetNode))
                             TrainCarShape.SharedShape.StoredResultMatrixes.Add(targetNode, Matrix.Identity);
                     }
@@ -3467,6 +3504,12 @@ namespace Orts.Viewer3D.RollingStock
                         }
                         else tmpPart = AnimateParts[key];
                         tmpPart.AddMatrix(iMatrix); //tmpPart.SetPosition(false);
+
+                        if (key.cvcType.Type == CABViewControlTypes.EXTERNALWIPERS ||
+                            key.cvcType.Type == CABViewControlTypes.ORTS_ITEM1CONTINUOUS ||
+                            key.cvcType.Type == CABViewControlTypes.ORTS_ITEM2CONTINUOUS)
+                            tmpPart.SetMstsSpeed(1.5f, AnimatedPart.MstsOptions.SpeedFromFrameRatePer30);
+
                         if (!TrainCarShape.SharedShape.StoredResultMatrixes.ContainsKey(targetNode))
                             TrainCarShape.SharedShape.StoredResultMatrixes.Add(targetNode, Matrix.Identity);
                     }
@@ -3525,7 +3568,7 @@ namespace Orts.Viewer3D.RollingStock
                     switch (p.Value.Type.Type)
                     {
                         case CABViewControlTypes.EXTERNALWIPERS:
-                            p.Value.UpdateLoop(Locomotive.Wiper, elapsedTime);
+                            p.Value.UpdateLoop(Locomotive.Wiper ? 1 : 0, elapsedTime);
                             break;
                         case CABViewControlTypes.LEFTDOOR:
                         case CABViewControlTypes.RIGHTDOOR:
@@ -3551,10 +3594,10 @@ namespace Orts.Viewer3D.RollingStock
                             PrepareFrameForWindow(MSTSWagon.RightWindowRearIndex, p.Value, elapsedTime);
                             break;
                         case CABViewControlTypes.ORTS_ITEM1CONTINUOUS:
-                            p.Value.UpdateLoop(Locomotive.GenericItem1, elapsedTime);
+                            p.Value.UpdateLoop(Locomotive.GenericItem1 ? 1 : 0, elapsedTime);
                             break;
                         case CABViewControlTypes.ORTS_ITEM2CONTINUOUS:
-                            p.Value.UpdateLoop(Locomotive.GenericItem2, elapsedTime);
+                            p.Value.UpdateLoop(Locomotive.GenericItem2 ? 1 : 0, elapsedTime);
                             break;
                         case CABViewControlTypes.ORTS_ITEM1TWOSTATE:
                             p.Value.UpdateState(Locomotive.GenericItem1, elapsedTime);
@@ -3587,11 +3630,14 @@ namespace Orts.Viewer3D.RollingStock
                     }
 
                     foreach (var matrixIndex in p.Value.MatrixIndexes)
-                        MatrixVisible[matrixIndex] = doShow;
+                        MatrixVisibleTargetNode[LocoViewer.TrainCarShape.SharedShape.GetAnimationTargetNode(matrixIndex)] = doShow;
 
                     p.Value.Update(LocoViewer, elapsedTime); //for all other instruments with animations
                 }
             }
+
+            if (TrainCarShape != null)
+                TrainCarShape.ConditionallyPrepareFrame(frame, elapsedTime, MatrixVisibleTargetNode);
 
             foreach (var p in DigitParts3D)
             {
@@ -3664,23 +3710,16 @@ namespace Orts.Viewer3D.RollingStock
                 }
                 p.Value.PrepareFrame(frame, elapsedTime);
             }
-
-            if (ExternalWipers != null) ExternalWipers.UpdateLoop(Locomotive.Wiper, elapsedTime);
-            /*
-            foreach (var p in DigitParts)
-            {
-                p.Value.PrepareFrame(frame, elapsedTime);
-            }*/ //removed with 3D digits
-
-            if (TrainCarShape != null)
-                TrainCarShape.ConditionallyPrepareFrame(frame, elapsedTime, MatrixVisible);
         }
 
         internal void PrepareFrameForWindow(int windowIndex, AnimatedPartMultiState anim, ElapsedTime elapsedTime)
         {
             if (Locomotive.WindowStates[windowIndex] == MSTSWagon.WindowState.Closed) anim.SetState(false);
             else if (Locomotive.WindowStates[windowIndex] == MSTSWagon.WindowState.Open) anim.SetState(true);
-            var animationFraction =  anim.UpdateAndReturnState(Locomotive.WindowStates[windowIndex] >= MSTSWagon.WindowState.Opening, elapsedTime);
+
+            anim.UpdateState(Locomotive.WindowStates[windowIndex] >= MSTSWagon.WindowState.Opening, elapsedTime);
+
+            var animationFraction = anim.AnimationKeyFraction();
             if (animationFraction == 0 && Locomotive.WindowStates[windowIndex] < MSTSWagon.WindowState.Opening)
                 Locomotive.WindowStates[windowIndex] = MSTSWagon.WindowState.Closed;
             else if (animationFraction == 1 && Locomotive.WindowStates[windowIndex] >= MSTSWagon.WindowState.Opening)
@@ -3711,7 +3750,7 @@ namespace Orts.Viewer3D.RollingStock
         int NumVertices;
         int NumIndices;
         public short[] TriangleListIndices;// Array of indices to vertices for triangles
-        Matrix XNAMatrix;
+        int TargetNode;
         Viewer Viewer;
         MutableShapePrimitive shapePrimitive;
         public CabViewDigitalRenderer CVFR;
@@ -3719,7 +3758,7 @@ namespace Orts.Viewer3D.RollingStock
         Material AlertMaterial;
         float Size;
         string AceFile;
-        public ThreeDimCabDigit(Viewer viewer, int iMatrix, string size, string aceFile, PoseableShape trainCarShape, CabViewControlRenderer c, MSTSLocomotive locomotive)
+        public ThreeDimCabDigit(Viewer viewer, int targetNode, string size, string aceFile, PoseableShape trainCarShape, CabViewControlRenderer c, MSTSLocomotive locomotive)
         {
 
             Size = int.Parse(size) * 0.001f;//input size is in mm
@@ -3735,7 +3774,7 @@ namespace Orts.Viewer3D.RollingStock
             if (digital.ControlType.Type == CABViewControlTypes.CLOCK && digital.Accuracy > 0) MaxDigits = 8;
             Viewer = viewer;
             TrainCarShape = trainCarShape;
-            XNAMatrix = TrainCarShape.SharedShape.Matrices[iMatrix];
+            TargetNode = targetNode;
             var maxVertex = (MaxDigits + 2) * 4;// every face has max 8 digits, each has 2 triangles
             //Material = viewer.MaterialManager.Load("Scenery", Helpers.GetRouteTextureFile(viewer.Simulator, Helpers.TextureFlags.None, texture), (int)(SceneryMaterialOptions.None | SceneryMaterialOptions.AlphaBlendingBlend), 0);
             Material = FindMaterial(false);//determine normal material
@@ -3970,10 +4009,12 @@ namespace Orts.Viewer3D.RollingStock
                 return;
 
             UpdateDigit();
-            Matrix mx = TrainCarShape.Location.XNAMatrix;
-            mx.M41 += (TrainCarShape.Location.TileX - Viewer.Camera.TileX) * 2048;
-            mx.M43 += (-TrainCarShape.Location.TileZ + Viewer.Camera.TileZ) * 2048;
-            Matrix m = XNAMatrix * mx;
+
+            var m = TrainCarShape.SharedShape.StoredResultMatrixes[TargetNode];
+            m.Decompose(out var scale, out var rotation, out var translation);
+            m = Matrix.CreateScale(scale) *
+                Matrix.CreateFromQuaternion(rotation) * TrainCarShape.SharedShape.ForwardZDirection *
+                Matrix.CreateTranslation(translation);
 
             // TODO: Make this use AddAutoPrimitive instead.
             frame.AddPrimitive(this.shapePrimitive.Material, this.shapePrimitive, RenderPrimitiveGroup.Interior, ref m, ShapeFlags.None);
@@ -3992,7 +4033,7 @@ namespace Orts.Viewer3D.RollingStock
         int NumVertices;
         int NumIndices;
         public short[] TriangleListIndices;// Array of indices to vertices for triangles
-        Matrix XNAMatrix;
+        int TargetNode;
         Viewer Viewer;
         MutableShapePrimitive shapePrimitive;
         public CabViewGaugeRenderer CVFR;
@@ -4000,7 +4041,7 @@ namespace Orts.Viewer3D.RollingStock
         Material NegativeMaterial;
         float width, maxLen; //width of the gauge, and the max length of the gauge
         int Direction, Orientation;
-        public ThreeDimCabGaugeNative(Viewer viewer, int iMatrix, string size, string len, PoseableShape trainCarShape, CabViewControlRenderer c)
+        public ThreeDimCabGaugeNative(Viewer viewer, int targetNode, string size, string len, PoseableShape trainCarShape, CabViewControlRenderer c)
         {
             if (size != string.Empty) width = float.Parse(size) / 1000f; //in mm
             if (len != string.Empty) maxLen = float.Parse(len) / 1000f; //in mm
@@ -4011,7 +4052,7 @@ namespace Orts.Viewer3D.RollingStock
 
             Viewer = viewer;
             TrainCarShape = trainCarShape;
-            XNAMatrix = TrainCarShape.SharedShape.Matrices[iMatrix];
+            TargetNode = targetNode;
             CVCGauge gauge = CVFR.GetGauge();
             var maxVertex = 4;// a rectangle
             //Material = viewer.MaterialManager.Load("Scenery", Helpers.GetRouteTextureFile(viewer.Simulator, Helpers.TextureFlags.None, texture), (int)(SceneryMaterialOptions.None | SceneryMaterialOptions.AlphaBlendingBlend), 0);
@@ -4189,10 +4230,12 @@ namespace Orts.Viewer3D.RollingStock
                 return;
 
             UpdateDigit();
-            Matrix mx = TrainCarShape.Location.XNAMatrix;
-            mx.M41 += (TrainCarShape.Location.TileX - Viewer.Camera.TileX) * 2048;
-            mx.M43 += (-TrainCarShape.Location.TileZ + Viewer.Camera.TileZ) * 2048;
-            Matrix m = XNAMatrix * mx;
+
+            var m = TrainCarShape.SharedShape.StoredResultMatrixes[TargetNode];
+            m.Decompose(out var scale, out var rotation, out var translation);
+            m = Matrix.CreateScale(scale) *
+                Matrix.CreateFromQuaternion(rotation) * TrainCarShape.SharedShape.ForwardZDirection *
+                Matrix.CreateTranslation(translation);
 
             // TODO: Make this use AddAutoPrimitive instead.
             frame.AddPrimitive(this.shapePrimitive.Material, this.shapePrimitive, RenderPrimitiveGroup.Interior, ref m, ShapeFlags.None);

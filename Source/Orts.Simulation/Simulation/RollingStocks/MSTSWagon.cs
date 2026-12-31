@@ -36,8 +36,14 @@
 // Debug for Freight Animation Variable Mass
 //#define DEBUG_VARIABLE_MASS
 
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
 using Microsoft.Xna.Framework;
 using Orts.Common;
+using Orts.Content;
 using Orts.Formats.Msts;
 using Orts.Parsers.Msts;
 using Orts.Simulation.RollingStocks.SubSystems;
@@ -48,11 +54,7 @@ using Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions;
 using Orts.Simulation.Simulation.RollingStocks.SubSystems.PowerSupplies;
 using ORTS.Common;
 using ORTS.Scripting.Api;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.IO;
-using System.Linq;
+using static Orts.Simulation.RollingStocks.MSTSCoupling;
 using Event = Orts.Common.Event;
 
 namespace Orts.Simulation.RollingStocks
@@ -131,6 +133,7 @@ namespace Orts.Simulation.RollingStocks
         public float FreightAnimMinLevelM;
         public float FreightAnimFlag = 1;   // if absent or >= 0 causes the freightanim to drop in tenders
         public string Cab3DShapeFileName; // 3DCab view shape file name
+        public Vector3 Cab3DDamping = new Vector3(0.5f, 0.5f, 0.5f); // 3DCab head motion damping ratio (lateral, vertical, longitudinal)
         public string InteriorShapeFileName; // passenger view shape file name
         public List<string> MainSoundFileNames;
         public List<string> InteriorSoundFileNames;
@@ -179,6 +182,7 @@ namespace Orts.Simulation.RollingStocks
         public MSTSNotchController WeightLoadController; // Used to control freight loading in freight cars
 
         public Axles LocomotiveAxles;
+
 
         // Colours for smoke and steam effects
         public Color ExhaustTransientColor = Color.Black;
@@ -400,7 +404,9 @@ namespace Orts.Simulation.RollingStocks
             // Get the path starting at the TRAINS folder, in order to produce a shorter, more legible, path
             string shortPath = wagFilePath.Remove(0, Simulator.BasePath.Length);
 
-            using (STFReader stf = new STFReader(wagFilePath, true))
+            using (STFReader stf = ConsistGenerator.IsWagonRecognized(wagFilePath)
+                ? new STFReader(ConsistGenerator.GetWagon(wagFilePath), wagFilePath, System.Text.Encoding.UTF8, true)
+                : new STFReader(wagFilePath, true))
             {
                 while (!stf.Eof)
                 {
@@ -1212,6 +1218,39 @@ namespace Orts.Simulation.RollingStocks
             PowerSupply?.Initialize();
             LocomotiveAxles.Initialize();
 
+            var i = 0;
+
+            foreach (var coupler in Couplers)
+            {
+                coupler.Initialize();
+                IsAdvancedCoupler |= coupler.IsAdvancedCoupler;
+
+                /*
+                Trace.TraceInformation(
+                    "Advanced coupler on {0} ({1}), index {2}: Type={3}, Rigid={4}, Break1N={5:G9}, Break2N={6:G9}",
+                    CarID, WagFilePath, i, coupler.CouplingType, coupler.Rigid, coupler.Break1N, coupler.Break2N);
+
+                Trace.TraceInformation(
+                    "  Tension: SlackA={0:G9}, SlackB={1:G9}, Stiffness1N={2:G9}, Stiffness2N={3:G9}, R0X={4:G9}, R0Y={5:G9}, PreloadN={6:G9}, UnloadingFactor={7:G9}",
+                    coupler.CouplerTensionSlackAtZ2EndM, coupler.CouplerTensionSlackAtZ3EndM,
+                    coupler.TensionForceAtZ2EndN, coupler.TensionForceAtZ3EndN,
+                    coupler.TensionR0X, coupler.CouplerTensionSlackAtZ1EndM,
+                    coupler.TensionPreloadForceN, coupler.TensionUnloadingForceFactor);
+
+                Trace.TraceInformation(
+                    "  Compression: SlackA={0:G9}, SlackB={1:G9}, Stiffness1N={2:G9}, Stiffness2N={3:G9}, R0X={4:G9}, R0Y={5:G9}, PreloadN={6:G9}, UnloadingFactor={7:G9}",
+                    coupler.CouplerCompressionSlackAtZ2EndM, coupler.CouplerCompressionSlackAtZ3EndM,
+                    coupler.CompressionForceAtZ2EndN, coupler.CompressionForceAtZ3EndN,
+                    coupler.CompressionR0X, coupler.CouplerCompressionSlackAtZ1EndM,
+                    coupler.CompressionPreloadForceN, coupler.CompressionUnloadingForceFactor);
+                */
+
+                i = i + 1;
+
+                if (!coupler.IsAdvancedCoupler)
+                    continue;
+            }
+
             base.Initialize();
                        
             if (MaxUnbalancedSuperElevationM == 0 || MaxUnbalancedSuperElevationM > 0.5) // If MaxUnbalancedSuperElevationM > 18", or equal to zero, then set a default value
@@ -1294,9 +1333,9 @@ namespace Orts.Simulation.RollingStocks
                     break;
                 case "wagon(size":
                     stf.MustMatch("(");
-                    CarWidthM = stf.ReadFloat(STFReader.UNITS.Distance, null);
-                    CarHeightM = stf.ReadFloat(STFReader.UNITS.Distance, null);
-                    CarLengthM = stf.ReadFloat(STFReader.UNITS.Distance, null);
+                    CarWidthM = stf.ReadFloat(STFReader.UNITS.Distance, null, 1, 10);
+                    CarHeightM = stf.ReadFloat(STFReader.UNITS.Distance, null, 1, 10);
+                    CarLengthM = stf.ReadFloat(STFReader.UNITS.Distance, null, 1, 100);
                     stf.SkipRestOfBlock();
                     break;
                 case "wagon(ortsfrontarticulation": FrontArticulation = stf.ReadIntBlock(null); break;
@@ -1537,7 +1576,7 @@ namespace Orts.Simulation.RollingStocks
 
                 case "wagon(coupling(spring(ortstensionstiffness":
                     stf.MustMatch("(");
-                    Couplers[CouplerCountLocation].SetTensionStiffness(stf.ReadFloat(STFReader.UNITS.Force, null), stf.ReadFloat(STFReader.UNITS.Force, null));
+                    Couplers[CouplerCountLocation].SetCouplerTensionForce(stf.ReadFloat(STFReader.UNITS.Force, null), stf.ReadFloat(STFReader.UNITS.Force, null));
                     stf.SkipRestOfBlock();
                     break;
 
@@ -1572,24 +1611,25 @@ namespace Orts.Simulation.RollingStocks
 
                 case "wagon(coupling(spring(ortscompressionstiffness":
                     stf.MustMatch("(");
-                    Couplers[CouplerCountLocation].SetCompressionStiffness(stf.ReadFloat(STFReader.UNITS.Force, null), stf.ReadFloat(STFReader.UNITS.Force, null));
+                    Couplers[CouplerCountLocation].SetCouplerCompressionForce(stf.ReadFloat(STFReader.UNITS.Force, null), stf.ReadFloat(STFReader.UNITS.Force, null));
                     stf.SkipRestOfBlock();
                     break;
 
                 case "wagon(coupling(spring(ortstensionslack":
                     stf.MustMatch("(");
                     IsAdvancedCoupler = true; // If this parameter is present in WAG file then treat coupler as advanced ones.
-                    Couplers[CouplerCountLocation].SetTensionSlack(stf.ReadFloat(STFReader.UNITS.Distance, null), stf.ReadFloat(STFReader.UNITS.Distance, null));
+                    Couplers[CouplerCountLocation].SetCouplerTensionSlack(stf.ReadFloat(STFReader.UNITS.Distance, null), stf.ReadFloat(STFReader.UNITS.Distance, null));
                     stf.SkipRestOfBlock();
                     break;
                case "wagon(coupling(spring(ortscompressionslack":
                     stf.MustMatch("(");
                     IsAdvancedCoupler = true; // If this parameter is present in WAG file then treat coupler as advanced ones.
-                    Couplers[CouplerCountLocation].SetCompressionSlack(stf.ReadFloat(STFReader.UNITS.Distance, null), stf.ReadFloat(STFReader.UNITS.Distance, null));
+                    Couplers[CouplerCountLocation].SetCouplerCompressionSlack(stf.ReadFloat(STFReader.UNITS.Distance, null), stf.ReadFloat(STFReader.UNITS.Distance, null));
                     stf.SkipRestOfBlock();
                     break;
-                // This is for the advanced coupler and is designed to be used instead of the MSTS parameter Break
 
+
+                // This is for the advanced coupler and is designed to be used instead of the MSTS parameter Break
                 case "wagon(coupling(spring(ortsbreak":
                     stf.MustMatch("(");
                     Couplers[CouplerCountLocation].SetAdvancedBreak(stf.ReadFloat(STFReader.UNITS.Force, null), stf.ReadFloat(STFReader.UNITS.Force, null));
@@ -1599,13 +1639,26 @@ namespace Orts.Simulation.RollingStocks
                     // This is for the advanced coupler and is designed to be used instead of the MSTS parameter R0
                case "wagon(coupling(spring(ortstensionr0":
                     stf.MustMatch("(");
-                    Couplers[CouplerCountLocation].SetTensionR0(stf.ReadFloat(STFReader.UNITS.Distance, null), stf.ReadFloat(STFReader.UNITS.Distance, null));
+                    Couplers[CouplerCountLocation].SetCouplerTensionSlack0(stf.ReadFloat(STFReader.UNITS.Distance, null), stf.ReadFloat(STFReader.UNITS.Distance, null));
                     stf.SkipRestOfBlock();
                     break;
                case "wagon(coupling(spring(ortscompressionr0":
                     stf.MustMatch("(");
-                    Couplers[CouplerCountLocation].SetCompressionR0(stf.ReadFloat(STFReader.UNITS.Distance, null), stf.ReadFloat(STFReader.UNITS.Distance, null));
+                    Couplers[CouplerCountLocation].SetCouplerCompressionSlack0(stf.ReadFloat(STFReader.UNITS.Distance, null), stf.ReadFloat(STFReader.UNITS.Distance, null));
                     stf.SkipRestOfBlock();
+                    break;
+
+                case "wagon(coupling(ortscouplertype":
+                    stf.MustMatch("(");
+                    var couplingType = stf.ReadString();
+                    try
+                    {
+                        Couplers[CouplerCountLocation].CouplingType = (CouplingTypes)Enum.Parse(typeof(CouplingTypes), couplingType);
+                    }
+                    catch
+                    {
+                        STFException.TraceWarning(stf, "Assumed unknown engine type " + couplingType);
+                    }
                     break;
 
                 // Used for both coupler types
@@ -1816,6 +1869,7 @@ namespace Orts.Simulation.RollingStocks
             InteriorShapeFileName = copy.InteriorShapeFileName;
             InteriorSoundFileNames = copy.InteriorSoundFileNames;
             Cab3DShapeFileName = copy.Cab3DShapeFileName;
+            Cab3DDamping = copy.Cab3DDamping;
             Cab3DSoundFileNames = copy.Cab3DSoundFileNames;
             Adhesion1 = copy.Adhesion1;
             Adhesion2 = copy.Adhesion2;
@@ -1939,6 +1993,7 @@ namespace Orts.Simulation.RollingStocks
                 }),
                 new STFReader.TokenProcessor("orts3dcabfile", ()=>{ Cab3DShapeFileName = stf.ReadStringBlock(null); }),
                 new STFReader.TokenProcessor("orts3dcabheadpos", ()=>{ passengerViewPoint.Location = stf.ReadVector3Block(STFReader.UNITS.Distance, new Vector3()); }),
+                new STFReader.TokenProcessor("orts3dcabdamping", ()=>{ Cab3DDamping = stf.ReadVector3Block(STFReader.UNITS.None, Cab3DDamping); }),
                 new STFReader.TokenProcessor("rotationlimit", ()=>{ passengerViewPoint.RotationLimit = stf.ReadVector3Block(STFReader.UNITS.None, new Vector3()); }),
                 new STFReader.TokenProcessor("startdirection", ()=>{ passengerViewPoint.StartDirection = stf.ReadVector3Block(STFReader.UNITS.None, new Vector3()); }),
             });
@@ -4141,15 +4196,6 @@ namespace Orts.Simulation.RollingStocks
             return Coupler.Rigid ? true : false; // Return whether coupler Rigid or Flexible
         }
 
-        public override bool GetAdvancedCouplerFlag()
-        {
-            if (Coupler == null)
-            {
-                return base.GetAdvancedCouplerFlag();
-            }
-            return IsAdvancedCoupler;
-        }
-
         public override float GetMaximumSimpleCouplerSlack1M()  // This limits the maximum amount of slack, and typically will be equal to y - x of R0 statement
         {
 
@@ -4159,160 +4205,216 @@ namespace Orts.Simulation.RollingStocks
 
         }
 
-        public override float GetMaximumSimpleCouplerSlack2M() // This limits the slack due to draft forces (?) and should be marginally greater then GetMaximumCouplerSlack1M
+        public override float GetMaximumSimpleCouplerSlackZone2M() // This limits the slack due to draft forces (?) and should be marginally greater then GetMaximumCouplerSlack1M
         {
 
                 if (Coupler == null)
-                    return base.GetMaximumSimpleCouplerSlack2M();
-                return Coupler.Rigid ? 0.0002f : base.GetMaximumSimpleCouplerSlack2M(); //  GetMaximumCouplerSlack2M > GetMaximumCouplerSlack1M
+                    return base.GetMaximumSimpleCouplerSlackZone2M();
+                return Coupler.Rigid ? 0.0002f : base.GetMaximumSimpleCouplerSlackZone2M(); //  GetMaximumCouplerSlack2M > GetMaximumCouplerSlack1M
 
         }
 
         // Advanced coupler parameters
 
-        public override float GetCouplerTensionStiffness1N()
+        public override bool GetAdvancedCouplerFlag()
         {
             if (Coupler == null)
             {
-                return base.GetCouplerTensionStiffness1N();
+                return base.GetAdvancedCouplerFlag();
             }
-            return Coupler.Rigid ? 10 * Coupler.TensionStiffness1N : Coupler.TensionStiffness1N;
+            return IsAdvancedCoupler;
         }
 
-        public override float GetCouplerTensionStiffness2N()
-        {
-            if (Coupler == null)
-            {
-                return base.GetCouplerTensionStiffness2N();
-            }
-            return Coupler.Rigid ? 10 * Coupler.TensionStiffness2N : Coupler.TensionStiffness2N;
-        }
 
-        public override float GetCouplerCompressionStiffness1N()
-        {
-            if (Coupler == null)
-            {
-                return base.GetCouplerCompressionStiffness1N();
-            }
-            return Coupler.Rigid ? 10 * Coupler.CompressionStiffness1N : Coupler.CompressionStiffness1N;
-        }
-
-        public override float GetCouplerCompressionStiffness2N()
-        {
-            if (Coupler == null)
-            {
-                return base.GetCouplerCompressionStiffness2N();
-            }
-            return Coupler.Rigid ? 10 * Coupler.CompressionStiffness2N : Coupler.CompressionStiffness2N;
-        }
-
-        public override float GetCouplerTensionSlackAM()
+        public override float GetCouplerTensionSlackAtZ2EndM()
         {
             if (Coupler == null)
             {
 
-                return base.GetCouplerTensionSlackAM();
+                return base.GetCouplerTensionSlackAtZ2EndM() * Coupler.CouplerMultiplicationFactor;
             }
 
-            return Coupler.CouplerTensionSlackAM;
+            return Coupler.CouplerTensionSlackAtZ2EndM * Coupler.CouplerMultiplicationFactor;
         }
 
-        public override float GetCouplerTensionSlackBM()
+        public override float GetCouplerTensionSlackAtZ3EndM()
         {
             if (Coupler == null)
             {
 
-                return base.GetCouplerTensionSlackBM();
+                return base.GetCouplerTensionSlackAtZ3EndM() * Coupler.CouplerMultiplicationFactor;
             }
 
-            return Coupler.CouplerTensionSlackBM;
+            return Coupler.CouplerTensionSlackAtZ3EndM * Coupler.CouplerMultiplicationFactor;
         }
 
-        public override float GetCouplerCompressionSlackAM()
+        public override float GetCouplerTensionForceAtZ2EndN()
         {
             if (Coupler == null)
             {
-                return base.GetCouplerCompressionSlackAM();
+                return base.GetCouplerTensionForceAtZ2EndN();
             }
-            return Coupler.CouplerCompressionSlackAM;
+            return Coupler.Rigid ? 10 * Coupler.TensionForceAtZ2EndN : Coupler.TensionForceAtZ2EndN;
         }
 
-        public override float GetCouplerCompressionSlackBM()
+        public override float GetCouplerTensionForceAtZ3EndN()
         {
             if (Coupler == null)
             {
-                return base.GetCouplerCompressionSlackBM();
+                return base.GetCouplerTensionForceAtZ3EndN();
             }
-            return Coupler.CouplerCompressionSlackBM;
+            return Coupler.Rigid ? 10 * Coupler.TensionForceAtZ3EndN : Coupler.TensionForceAtZ3EndN;
         }
 
-        public override float GetMaximumCouplerTensionSlack1M()  // This limits the maximum amount of slack, and typically will be equal to y - x of R0 statement
+        public override float GetTensionPreloadForceN()
         {
             if (Coupler == null)
-                return base.GetMaximumCouplerTensionSlack1M();
-
-            if (Coupler.TensionR0Y == 0)
             {
-                Coupler.TensionR0Y = GetCouplerTensionR0Y(); // if no value present, default value to tension value
+                return base.GetTensionPreloadForceN();
             }
-            return Coupler.Rigid ? 0.00001f : Coupler.TensionR0Y;
+            return Coupler.Rigid ? 10 * Coupler.TensionPreloadForceN : Coupler.TensionPreloadForceN;
         }
-        public override float GetMaximumCouplerTensionSlack2M()
+
+        public override float GetTensionUnloadingForceFactor()
+        {
+            if (Coupler == null)
+            {
+                return base.GetTensionUnloadingForceFactor();
+            }
+            return Coupler.TensionUnloadingForceFactor;
+        }
+
+        public override float GetMaximumCouplerTensionSlackForZ1M()  // This limits the maximum amount of slack, and typically will be equal to y - x of R0 statement
+        {
+            if (Coupler == null)
+                return base.GetMaximumCouplerTensionSlackForZ1M();
+
+            if (Coupler.CouplerTensionSlackAtZ1EndM == 0)
+            {
+                Coupler.CouplerTensionSlackAtZ1EndM = GetCouplerTensionSlackAtZ1End() * Coupler.CouplerMultiplicationFactor; // if no value present, default value to tension value
+            }
+            return Coupler.Rigid ? 0.00001f : Coupler.CouplerTensionSlackAtZ1EndM;
+        }
+        public override float GetMaximumCouplerTensionSlackForZ2M()
         {
 
             // Zone 2 limit - ie Zone 1 + 2
             if (Coupler == null)
-                return base.GetMaximumCouplerTensionSlack2M();
+                return base.GetMaximumCouplerTensionSlackForZ2M();
 
-            return Coupler.Rigid? 0.0001f : Coupler.TensionR0Y + GetCouplerTensionSlackAM();
+            return Coupler.Rigid ? 0.0001f : Coupler.CouplerTensionSlackAtZ1EndM * Coupler.CouplerMultiplicationFactor + GetCouplerTensionSlackAtZ2EndM();
         }
 
-        public override float GetMaximumCouplerTensionSlack3M() // This limits the slack due to draft forces (?) and should be marginally greater then GetMaximumCouplerSlack2M
+        public override float GetMaximumCouplerTensionSlackForZ3M() // This limits the slack due to draft forces (?) and should be marginally greater then GetMaximumCouplerSlack2M
         {
             if (Coupler == null)
 
             {
-                return base.GetMaximumCouplerTensionSlack3M();
+                return base.GetMaximumCouplerTensionSlackForZ3M();
             }
-            float Coupler2MTemporary = GetCouplerTensionSlackBM();
+            float Coupler2MTemporary = GetCouplerTensionSlackAtZ3EndM();
             if (Coupler2MTemporary == 0)
             {
                 Coupler2MTemporary = 0.1f; // make sure that SlackBM is always > 0
             }
-            return Coupler.Rigid ? 0.0002f : Coupler.TensionR0Y + GetCouplerTensionSlackAM() + Coupler2MTemporary; //  GetMaximumCouplerSlack3M > GetMaximumCouplerSlack2M
+            return Coupler.Rigid ? 0.0002f : Coupler.CouplerTensionSlackAtZ1EndM * Coupler.CouplerMultiplicationFactor + GetCouplerTensionSlackAtZ2EndM() + Coupler2MTemporary; //  GetMaximumCouplerSlack3M > GetMaximumCouplerSlack2M
         }
 
-        public override float GetMaximumCouplerCompressionSlack1M()  // This limits the maximum amount of slack, and typically will be equal to y - x of R0 statement
-        {
-            if (Coupler == null)
-                return base.GetMaximumCouplerCompressionSlack1M();
-            if (Coupler.CompressionR0Y == 0)
-            {
-                Coupler.CompressionR0Y = GetCouplerCompressionR0Y(); // if no value present, default value to compression value
-            }
-            return Coupler.Rigid ? 0.00005f : Coupler.CompressionR0Y;
-        }
 
-        public override float GetMaximumCouplerCompressionSlack2M()  // This limits the maximum amount of slack, and typically will be equal to y - x of R0 statement
-        {
-            if (Coupler == null)
-                return base.GetMaximumCouplerCompressionSlack2M();
-
-            return Coupler.Rigid ? 0.0001f : Coupler.CompressionR0Y + GetCouplerCompressionSlackAM();
-        }
-
-        public override float GetMaximumCouplerCompressionSlack3M() // This limits the slack due to draft forces (?) and should be marginally greater then GetMaximumCouplerSlack1M
+        // Compression parameters
+        public override float GetCouplerCompressionSlackAtZ2EndM()
         {
             if (Coupler == null)
             {
-                return base.GetMaximumCouplerCompressionSlack3M();
+                return base.GetCouplerCompressionSlackAtZ2EndM() * Coupler.CouplerMultiplicationFactor;
             }
-            float Coupler2MTemporary = GetCouplerCompressionSlackBM();
+            return Coupler.CouplerCompressionSlackAtZ2EndM * Coupler.CouplerMultiplicationFactor;
+        }
+
+        public override float GetCouplerCompressionSlackAtZ3EndM()
+        {
+            if (Coupler == null)
+            {
+                return base.GetCouplerCompressionSlackAtZ3EndM() * Coupler.CouplerMultiplicationFactor;
+            }
+            return Coupler.CouplerCompressionSlackAtZ3EndM * Coupler.CouplerMultiplicationFactor;
+        }
+        
+        public override float GetCouplerCompressionForceAtZ2EndN()
+        {
+            if (Coupler == null)
+            {
+                return base.GetCouplerCompressionForceAtZ2EndN();
+            }
+            return Coupler.Rigid ? 10 * Coupler.CompressionForceAtZ2EndN : Coupler.CompressionForceAtZ2EndN;
+        }
+
+        public override float GetCouplerCompressionForceAtZ3EndN()
+        {
+            if (Coupler == null)
+            {
+                return base.GetCouplerCompressionForceAtZ3EndN();
+            }
+            return Coupler.Rigid ? 10 * Coupler.CompressionForceAtZ3EndN : Coupler.CompressionForceAtZ3EndN;
+        }
+        public override float GetCouplerCompressionSlackAtZ1EndM()
+        {
+            if (Coupler == null)
+            {
+                return base.GetCouplerCompressionSlackAtZ1EndM();
+            }
+            return Coupler.CouplerCompressionSlackAtZ1EndM;
+        }
+
+        public override float GetCompressionPreloadForceN()
+        {
+            if (Coupler == null)
+            {
+                return base.GetCompressionPreloadForceN();
+            }
+            return Coupler.Rigid ? 10 * Coupler.CompressionPreloadForceN : Coupler.CompressionPreloadForceN;
+        }
+
+        public override float GetCompressionUnloadingForceFactor()
+        {
+            if (Coupler == null)
+            {
+                return base.GetCompressionUnloadingForceFactor();
+            }
+            return Coupler.CompressionUnloadingForceFactor;
+        }
+
+        public override float GetMaximumCouplerCompressionSlackForZ1M()  // This limits the maximum amount of slack, and typically will be equal to y - x of R0 statement
+        {
+            if (Coupler == null)
+                return base.GetMaximumCouplerCompressionSlackForZ1M();
+            if (Coupler.CouplerCompressionSlackAtZ1EndM == 0)
+            {
+                Coupler.CouplerCompressionSlackAtZ1EndM = GetCouplerCompressionSlackAtZ1EndM(); // if no value present, default value to compression value
+            }
+            return Coupler.Rigid ? 0.00005f : Coupler.CouplerCompressionSlackAtZ1EndM;
+        }
+
+        public override float GetMaximumCouplerCompressionSlackForZ2M()  // This limits the maximum amount of slack, and typically will be equal to y - x of R0 statement
+        {
+            if (Coupler == null)
+                return base.GetMaximumCouplerCompressionSlackForZ2M();
+
+            return Coupler.Rigid ? 0.0001f : Coupler.CouplerCompressionSlackAtZ1EndM + GetCouplerCompressionSlackAtZ2EndM();
+        }
+
+        public override float GetMaximumCouplerCompressionSlackForZ3M() // This limits the slack due to draft forces (?) and should be marginally greater then GetMaximumCouplerSlack1M
+        {
+            if (Coupler == null)
+            {
+                return base.GetMaximumCouplerCompressionSlackForZ3M();
+            }
+            float Coupler2MTemporary = GetCouplerCompressionSlackAtZ3EndM();
             if (Coupler2MTemporary == 0)
             {
                 Coupler2MTemporary = 0.1f; // make sure that SlackBM is always > 0
             }
-            return Coupler.Rigid ? 0.0002f : Coupler.CompressionR0Y + GetCouplerCompressionSlackAM() + Coupler2MTemporary; //  GetMaximumCouplerSlack3M > GetMaximumCouplerSlack2M
+            return Coupler.Rigid ? 0.0002f : Coupler.CouplerCompressionSlackAtZ1EndM + GetCouplerCompressionSlackAtZ2EndM() + Coupler2MTemporary; //  GetMaximumCouplerSlack3M > GetMaximumCouplerSlack2M
         }
 
         public override float GetCouplerBreak1N() 
@@ -4333,24 +4435,14 @@ namespace Orts.Simulation.RollingStocks
             return Coupler.Break2N;
         }
 
-        public override float GetCouplerTensionR0Y() 
+        public override float GetCouplerMultiplicationFactor()
         {
             if (Coupler == null)
             {
-                return base.GetCouplerTensionR0Y();
+                return base.GetCouplerMultiplicationFactor();
             }
-            return Coupler.TensionR0Y;
+            return Coupler.CouplerMultiplicationFactor;
         }
-
-        public override float GetCouplerCompressionR0Y()
-        {
-            if (Coupler == null)
-            {
-                return base.GetCouplerCompressionR0Y();
-            }
-            return Coupler.CompressionR0Y;
-        }
-
 
         // TODO: This code appears to be being called by ReverseCars (in Trains.cs). 
         // Reverse cars moves the couplers along by one car, however this may be encountering a null coupler at end of train. 
@@ -4376,20 +4468,25 @@ namespace Orts.Simulation.RollingStocks
             // ADvanced coupler parameters
             IsAdvancedCoupler = other.GetAdvancedCouplerFlag();
 
+            coupler.CouplerTensionSlackAtZ2EndM = other.GetCouplerTensionSlackAtZ2EndM();
+            coupler.CouplerTensionSlackAtZ3EndM = other.GetCouplerTensionSlackAtZ3EndM();
+            coupler.TensionForceAtZ2EndN = other.GetCouplerTensionForceAtZ2EndN();
+            coupler.TensionForceAtZ3EndN = other.GetCouplerTensionForceAtZ3EndN();
             coupler.TensionR0X = other.GetCouplerZeroLengthM();
-            coupler.TensionR0Y = other.GetCouplerTensionR0Y();
-            coupler.CouplerTensionSlackAM = other.GetCouplerTensionSlackAM();
-            coupler.CouplerTensionSlackBM = other.GetCouplerTensionSlackBM();
-            coupler.TensionStiffness1N = other.GetCouplerTensionStiffness1N();
-            coupler.TensionStiffness2N = other.GetCouplerTensionStiffness2N();
+            coupler.CouplerTensionSlackAtZ1EndM = other.GetCouplerTensionSlackAtZ1End();
+            coupler.TensionPreloadForceN = other.GetTensionPreloadForceN();
+            coupler.TensionUnloadingForceFactor = other.GetTensionUnloadingForceFactor();
 
+            // Compression parameters
+
+            coupler.CouplerCompressionSlackAtZ2EndM = other.GetCouplerCompressionSlackAtZ2EndM();
+            coupler.CouplerCompressionSlackAtZ3EndM = other.GetCouplerCompressionSlackAtZ3EndM();
+            coupler.CompressionForceAtZ2EndN = other.GetCouplerCompressionForceAtZ2EndN();
+            coupler.CompressionForceAtZ3EndN = other.GetCouplerCompressionForceAtZ3EndN();
             coupler.CompressionR0X = GetCouplerZeroLengthM();
-            coupler.CompressionR0Y = other.GetCouplerCompressionR0Y();
-            coupler.CouplerCompressionSlackAM = other.GetCouplerCompressionSlackAM();
-            coupler.CouplerCompressionSlackBM = other.GetCouplerCompressionSlackBM();
-            coupler.CompressionStiffness1N = other.GetCouplerCompressionStiffness1N();
-            coupler.CompressionStiffness2N = other.GetCouplerCompressionStiffness2N();
-
+            coupler.CouplerCompressionSlackAtZ1EndM = other.GetCouplerCompressionSlackAtZ1EndM();
+            coupler.CompressionPreloadForceN = other.GetCompressionPreloadForceN();
+            coupler.CompressionUnloadingForceFactor = other.GetCompressionUnloadingForceFactor();
 
             if (Couplers.Count == 0)
                 Couplers.Add(coupler);
@@ -4616,23 +4713,45 @@ namespace Orts.Simulation.RollingStocks
         public float R0Diff = 0.012f;
         public float Stiffness1NpM = 1e7f;
         public float Stiffness2NpM = 2e7f;
-        public float Break1N = 1e10f;
-        public float Break2N = 1e10f;
         public float CouplerSlackAM;
         public float CouplerSlackBM;
-        public float CouplerTensionSlackAM;
-        public float CouplerTensionSlackBM;
-        public float TensionStiffness1N = 1e7f;
-        public float TensionStiffness2N = 2e7f;
-        public float TensionR0X;
-        public float TensionR0Y;
-        public float CompressionR0X;
-        public float CompressionR0Y;
-        public float CompressionStiffness1N;
-        public float CompressionStiffness2N;
-        public float CouplerCompressionSlackAM;
-        public float CouplerCompressionSlackBM;
 
+        // Used for Simple and Advanced coupler physics
+        public float Break1N = 1e10f;
+        public float Break2N = 1e10f;
+
+        // Advanced Coupler - Tension parameters
+        public float CouplerTensionSlackAtZ2EndM;
+        public float CouplerTensionSlackAtZ3EndM;
+        public float TensionForceAtZ2EndN;
+        public float TensionForceAtZ3EndN;
+        public float TensionR0X;
+        public float CouplerTensionSlackAtZ1EndM;
+        public float TensionPreloadForceN; 
+        public float TensionUnloadingForceFactor;
+
+        // Advanced Coupler - Compression parameters
+        public float CouplerCompressionSlackAtZ2EndM;
+        public float CouplerCompressionSlackAtZ3EndM;
+        public float CompressionForceAtZ2EndN;
+        public float CompressionForceAtZ3EndN;
+        public float CompressionR0X;
+        public float CouplerCompressionSlackAtZ1EndM;
+        public float CompressionPreloadForceN; 
+        public float CompressionUnloadingForceFactor;
+
+        public float CouplerMultiplicationFactor = 2; // This used by all Advanced coupler parameters to cater for the full distance between couplers
+
+        public enum CouplingTypes
+        {
+            Unknown,
+            AAR_F,
+            Chain_Tight,
+            Chain_Loose,
+
+        }
+
+        public CouplingTypes CouplingType;
 
         public MSTSCoupling()
         {
@@ -4643,24 +4762,129 @@ namespace Orts.Simulation.RollingStocks
             R0X = copy.R0X;
             R0Y = copy.R0Y;
             R0Diff = copy.R0Diff;
-            Break1N = copy.Break1N;
-            Break2N = copy.Break2N;
             Stiffness1NpM = copy.Stiffness1NpM;
             Stiffness2NpM = copy.Stiffness2NpM;
             CouplerSlackAM = copy.CouplerSlackAM;
             CouplerSlackBM = copy.CouplerSlackBM;
-            TensionStiffness1N = copy.TensionStiffness1N;
-            TensionStiffness2N = copy.TensionStiffness2N;
-            CouplerTensionSlackAM = copy.CouplerTensionSlackAM;
-            CouplerTensionSlackBM = copy.CouplerTensionSlackBM;
+
+            // Advanced Coupler parameters
+            Break1N = copy.Break1N;
+            Break2N = copy.Break2N;
+
+            // Tension parameters
+            CouplerTensionSlackAtZ2EndM = copy.CouplerTensionSlackAtZ2EndM;
+            CouplerTensionSlackAtZ3EndM = copy.CouplerTensionSlackAtZ3EndM;
+            TensionForceAtZ2EndN = copy.TensionForceAtZ2EndN;
+            TensionForceAtZ3EndN = copy.TensionForceAtZ3EndN;
             TensionR0X = copy.TensionR0X;
-            TensionR0Y = copy.TensionR0Y;
+            CouplerTensionSlackAtZ1EndM = copy.CouplerTensionSlackAtZ1EndM;
+            TensionPreloadForceN = copy.TensionPreloadForceN;
+            TensionUnloadingForceFactor = copy.TensionUnloadingForceFactor;
+
+            // Compression parameters
+            CouplerCompressionSlackAtZ2EndM = copy.CouplerCompressionSlackAtZ2EndM;
+            CouplerCompressionSlackAtZ3EndM = copy.CouplerCompressionSlackAtZ3EndM;
+            CompressionForceAtZ2EndN = copy.CompressionForceAtZ2EndN;
+            CompressionForceAtZ3EndN = copy.CompressionForceAtZ3EndN;
             CompressionR0X = copy.CompressionR0X;
-            CompressionR0Y = copy.CompressionR0Y;
-            CompressionStiffness1N = copy.CompressionStiffness1N;
-            CompressionStiffness2N = copy.CompressionStiffness2N;
-            CouplerCompressionSlackAM = copy.CouplerCompressionSlackAM;
-            CouplerCompressionSlackBM = copy.CouplerCompressionSlackBM;
+            CouplerCompressionSlackAtZ1EndM = copy.CouplerCompressionSlackAtZ1EndM;
+            CompressionPreloadForceN = copy.CompressionPreloadForceN;
+            CompressionUnloadingForceFactor = copy.CompressionUnloadingForceFactor;
+        }
+
+        public bool IsAdvancedCoupler { get; private set; }
+ 
+        public void Initialize()
+        {
+            switch (CouplingType)
+            {
+                case CouplingTypes.AAR_F:
+                    // Based upon using the Miners TF-880 Draft Gear - https://www.minerent.com/pdf/spec_sheets/TF-880.pdf
+                    IsAdvancedCoupler = true;
+                    Break1N = 1556877f;   // 350000lbf ?????
+                    Break2N = 2273041f; // 511000lbf ????
+
+                    // Tension parameters
+                    CouplerTensionSlackAtZ2EndM = 0.07442f; // Travel at rating = 2.93in = 0.074422m
+                    CouplerTensionSlackAtZ3EndM = 0.005588f; // Maximum travel = 3.15in = 0.08001m = 0.08001 - 0.074422m = 0.005588m
+                    TensionForceAtZ2EndN = 222411f;  // 50000lbf = 222411N
+                    TensionForceAtZ3EndN = 2273041f;  // 511000lbf = 2273041N
+                    TensionR0X = 0; // no car location adjustment
+                    CouplerTensionSlackAtZ1EndM = 0.0254f; // 1.0in across one couplers
+                    TensionPreloadForceN = 90000f; // Guesstimate -  20,000 to 30,000 lbf (approx. 90 to 135 kN) when installed in a standard AAR 24.625-inch draft pocket
+                    TensionUnloadingForceFactor = 0.3f; // Calculated from Force vs Displacement graph
+
+                    // Compression parameters
+                    CouplerCompressionSlackAtZ2EndM = 0.07442f; // Travel at rating = 2.93in = 0.074422m
+                    CouplerCompressionSlackAtZ3EndM = 0.005588f; // Maximum travel = 3.15in = 3.15 - 2.93in = 0.22in = 0.005588m
+                    CompressionForceAtZ2EndN = 222411f; // 50000lbf = 222411N
+                    CompressionForceAtZ3EndN = 2273041f; // 511000lbf = 2273041N
+                    CompressionR0X = 0; // no car location adjustment
+                    CouplerCompressionSlackAtZ1EndM = 0.0254f; // 1.0in across one couplers
+                    CompressionPreloadForceN = 90000f; // Guesstimate -  20,000 to 30,000 lbf (approx. 90 to 135 kN) when installed in a standard AAR 24.625-inch draft pocket
+                    CompressionUnloadingForceFactor = 0.3f; // Calculated from Force vs Displacement graph
+                    break;
+
+                case CouplingTypes.Chain_Tight:
+                    IsAdvancedCoupler = true;
+                    Break1N = 1000000000f;
+                    Break2N = 2200000000f;
+
+
+                    // Tension parameters
+                    CouplerTensionSlackAtZ2EndM = 0.0f;
+                    CouplerTensionSlackAtZ3EndM = 0.113f;
+                    TensionForceAtZ2EndN = 897500f;
+                    TensionForceAtZ3EndN = 950000f;
+                    TensionR0X = 0;
+                    CouplerTensionSlackAtZ1EndM = 0.0f;
+                    TensionPreloadForceN = 0f;
+                    TensionUnloadingForceFactor = 0.7f;
+
+                    // Compression parameters
+                    CouplerCompressionSlackAtZ2EndM = 0.006f;
+                    CouplerCompressionSlackAtZ3EndM = 0.136f;
+                    CompressionForceAtZ2EndN = 2000000f;
+                    CompressionForceAtZ3EndN = 2200000f;
+                    CompressionR0X = 0;
+                    CouplerCompressionSlackAtZ1EndM = 0.0f;
+                    CompressionPreloadForceN = 0f;
+                    CompressionUnloadingForceFactor = 0.5f;
+                    break;
+
+                case CouplingTypes.Chain_Loose:
+                    IsAdvancedCoupler = true;
+                    Break1N = 1000000000f;
+                    Break2N = 2200000000f;
+
+
+                    // Tension parameters
+                    CouplerTensionSlackAtZ2EndM = 0.075f;
+                    CouplerTensionSlackAtZ3EndM = 0.205f;
+                    TensionForceAtZ2EndN = 898000f;
+                    TensionForceAtZ3EndN = 950000f;
+                    TensionR0X = 0;
+                    CouplerTensionSlackAtZ1EndM = 0.15f;
+                    TensionPreloadForceN = 0f;
+                    TensionUnloadingForceFactor = 0.7f;
+
+                    // Compression parameters
+                    CouplerCompressionSlackAtZ2EndM = 0.075f;
+                    CouplerCompressionSlackAtZ3EndM = 0.285f;
+                    CompressionForceAtZ2EndN = 2000000f;
+                    CompressionForceAtZ3EndN = 2100000f;
+                    CompressionR0X = 0;
+                    CouplerCompressionSlackAtZ1EndM = 0.012f;
+                    CompressionPreloadForceN = 0f;
+                    CompressionUnloadingForceFactor = 0.5f;
+                    break;
+
+
+
+                default:
+
+                    break;
+            }
         }
         public void SetSimpleR0(float a, float b)
         {
@@ -4688,55 +4912,16 @@ namespace Orts.Simulation.RollingStocks
             Stiffness2NpM = b;
         }
 
-        public void SetTensionR0(float a, float b)
-        {
-            TensionR0X = a;
-            TensionR0Y = b;
-        }
-
-        public void SetCompressionR0(float a, float b)
-        {
-            CompressionR0X = a;
-            CompressionR0Y = b;
-        }
-
-public void SetTensionStiffness(float a, float b)
+        public void SetSlack(float a, float b)
         {
             if (a + b < 0)
                 return;
 
-            TensionStiffness1N = a;
-            TensionStiffness2N = b;
+            CouplerSlackAM = a;
+            CouplerSlackBM = b;
         }
 
-        public void SetCompressionStiffness(float a, float b)
-        {
-            if (a + b < 0)
-                return;
-
-            CompressionStiffness1N = a;
-            CompressionStiffness2N = b;
-        }
-
-        public void SetTensionSlack(float a, float b)
-        {
-            if (a + b < 0)
-                return;
-
-            CouplerTensionSlackAM = a;
-            CouplerTensionSlackBM = b;
-        }
-
-        public void SetCompressionSlack(float a, float b)
-        {
-            if (a + b < 0)
-                return;
-
-            CouplerCompressionSlackAM = a;
-            CouplerCompressionSlackBM = b;
-        }
-
-        public void SetAdvancedBreak(float a, float b)
+        public void SetSimpleBreak(float a, float b)
         {
             if (a + b < 0)
                 return;
@@ -4755,17 +4940,9 @@ public void SetTensionStiffness(float a, float b)
 
         }
 
+        // Advanced Coupler parameters
 
-        public void SetSlack(float a, float b)
-        {
-            if (a + b < 0)
-                return;
-
-            CouplerSlackAM = a;
-            CouplerSlackBM = b;
-        }
-
-        public void SetSimpleBreak(float a, float b)
+        public void SetAdvancedBreak(float a, float b) // used in both simple and advanced couplers
         {
             if (a + b < 0)
                 return;
@@ -4773,7 +4950,7 @@ public void SetTensionStiffness(float a, float b)
             Break1N = a;
 
             // Check if b = 0, as some stock has a zero value, set a default
-            if ( b == 0)
+            if (b == 0)
             {
                 Break2N = 2e7f;
             }
@@ -4782,6 +4959,85 @@ public void SetTensionStiffness(float a, float b)
                 Break2N = b;
             }
             
+        }
+
+        public void SetCouplerTensionSlack(float a, float b)
+        {
+            if (a + b < 0)
+                return;
+
+            CouplerTensionSlackAtZ2EndM = a;
+            CouplerTensionSlackAtZ3EndM = b;
+        }
+
+        public void SetCouplerTensionForce(float a, float b)
+        {
+            if (a + b < 0)
+                return;
+
+            TensionForceAtZ2EndN = a;
+            TensionForceAtZ3EndN = b;
+        }
+
+        public void SetCouplerTensionSlack0(float a, float b)
+        {
+            TensionR0X = a;
+            CouplerTensionSlackAtZ1EndM = b;
+        }
+        
+        public void SetTensionPreloadForce(float a)
+        {
+            if (a < 0)
+                return;
+            TensionPreloadForceN = a;
+        }
+
+        public void SetTensionUnloadingForceFactor(float a)
+        {
+            if (a < 0 || a > 1)
+                return;
+            TensionUnloadingForceFactor = a;
+        }
+
+
+        // Compression parameters
+
+        public void SetCouplerCompressionSlack(float a, float b)
+        {
+            if (a + b < 0)
+                return;
+
+            CouplerCompressionSlackAtZ2EndM = a;
+            CouplerCompressionSlackAtZ3EndM = b;
+        }
+
+        public void SetCouplerCompressionForce(float a, float b)
+        {
+            if (a + b < 0)
+                return;
+
+            CompressionForceAtZ2EndN = a;
+            CompressionForceAtZ3EndN = b;
+        }
+
+        public void SetCouplerCompressionSlack0(float a, float b)
+        {
+            CompressionR0X = a;
+            CouplerCompressionSlackAtZ1EndM = b;
+        }
+
+        public void SetCompressionPreloadForce(float a)
+        {
+            if (a < 0)
+                return;
+            CompressionPreloadForceN = a;
+        }
+
+        public void SetCompressionUnloadingForceFactor(float a)
+        {
+            if (a < 0 || a > 1)
+                return;
+            CompressionUnloadingForceFactor = a;
         }
 
         /// <summary>

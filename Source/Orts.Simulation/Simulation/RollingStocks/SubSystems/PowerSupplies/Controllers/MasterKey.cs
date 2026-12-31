@@ -37,6 +37,7 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerSupplies
         public ModeType Mode { get; protected set; } = ModeType.AlwaysOn;
         public float DelayS { get; protected set; } = 0f;
         public bool HeadlightControl = false;
+        public bool RearLightsWhenOff { get; protected set; } = false;
 
         // Variables
         readonly MSTSLocomotive Locomotive;
@@ -92,6 +93,10 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerSupplies
                 case "engine(ortsmasterkey(headlightcontrol":
                     HeadlightControl = stf.ReadBoolBlock(false);
                     break;
+
+                case "engine(ortsmasterkey(rearlightswhenoff":
+                    RearLightsWhenOff = stf.ReadBoolBlock(false);
+                    break;
             }
         }
 
@@ -100,6 +105,7 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerSupplies
             Mode = other.Mode;
             DelayS = other.DelayS;
             HeadlightControl = other.HeadlightControl;
+            RearLightsWhenOff = other.RearLightsWhenOff;
         }
 
         public virtual void Initialize()

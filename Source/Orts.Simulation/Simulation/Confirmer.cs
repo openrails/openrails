@@ -90,8 +90,11 @@ namespace Orts.Simulation
       , BrakeHose
       , QuickRelease
       , Overcharge
+      , NeutralMode
       // Cab Devices
       , Sander
+      , LeadAxleSander
+      , AntiSlipBrake
       , Alerter
       , Horn
       , Whistle
@@ -115,6 +118,7 @@ namespace Orts.Simulation
       // Track Devices
       , SwitchAhead
       , SwitchBehind
+      , Switch
       // Simulation
       , SimulationSpeed
       , Uncouple
@@ -243,8 +247,11 @@ namespace Orts.Simulation
                 , new string [] { GetString("Brake Hose"), GetString("disconnect"), null, GetString("connect") }
                 , new string [] { GetString("Quick Release"), GetString("off"), null, GetString("on") }
                 , new string [] { GetString("Overcharge"), GetString("off"), null, GetString("on") }
+                , new string [] { GetString("Neutral mode"), GetString("off"), null, GetString("on") }
                 // Cab Devices
                 , new string [] { GetString("Sander"), GetString("off"), null, GetString("on") } 
+                , new string [] { GetString("Lead Axle Sander"), GetString("off"), null, GetString("on") }
+                , new string [] { GetString("Anti Slip Brake"), GetString("off"), null, GetString("on") }
                 , new string [] { GetString("Alerter"), GetString("acknowledge"), null, GetParticularString("Alerter", "sound") } 
                 , new string [] { GetString("Horn"), GetString("off"), null, GetParticularString("Horn", "sound") } 
                 , new string [] { GetString("Whistle"), GetString("off"), null, GetString("blow") }        // Horn for steam locomotives
@@ -268,6 +275,7 @@ namespace Orts.Simulation
                 // Track Devices
                 , new string [] { GetString("Switch Ahead"), null, null, GetParticularString("Switch", "change"), null, null, GetString("locked. Use Control+M to change signals to manual mode then re-try.") } 
                 , new string [] { GetString("Switch Behind"), null, null, GetParticularString("Switch", "change"), null, null, GetString("locked. Use Control+M to change signals to manual mode then re-try.") } 
+                , new string [] { GetString("Switch"), null, null, GetParticularString("Switch", "change"), null, null, GetString("locked. Use Control+M to change signals to manual mode then re-try.") }
                 // Simulation
                 , new string [] { GetString("Simulation Speed"), GetString("reset"), null, null, GetString("decrease"), GetString("increase") } 
                 , new string [] { GetString("Uncouple After") } 

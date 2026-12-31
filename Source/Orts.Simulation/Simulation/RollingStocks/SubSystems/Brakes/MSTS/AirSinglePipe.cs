@@ -1188,6 +1188,18 @@ namespace Orts.Simulation.RollingStocks.SubSystems.Brakes.MSTS
             }
         }
 
+        public virtual void UpdateTractionCutoff()
+        {
+            var locomotive = Car as MSTSLocomotive;
+            if (!locomotive.DoesBrakeCutPower) return;
+            if (locomotive.BrakeCutsPowerAtBrakePipePressurePSI > 0)
+            {
+                if (BrakeLine1PressurePSI < locomotive.BrakeCutsPowerAtBrakePipePressurePSI) locomotive.TrainControlSystem.BrakeSystemTractionAuthorization = false;
+                else if (BrakeLine1PressurePSI >= locomotive.BrakeRestoresPowerAtBrakePipePressurePSI) locomotive.TrainControlSystem.BrakeSystemTractionAuthorization = true;
+            }
+            else locomotive.TrainControlSystem.BrakeSystemTractionAuthorization = CylPressurePSI <= locomotive.BrakeCutsPowerAtBrakeCylinderPressurePSI;
+        }
+
         public override void Update(float elapsedClockSeconds)
         {
             var valveType = BrakeValve;
@@ -1694,9 +1706,12 @@ namespace Orts.Simulation.RollingStocks.SubSystems.Brakes.MSTS
                 AutoCylAirPSIM3 = 0;
             }
             
-            float demandedPressurePSI = 0;
+            float automaticBrakeSupplyPSI = 0;
+            float engineBrakeSupplyPSI = BrakeLine3PressurePSI;
             var loco = Car as MSTSLocomotive;
-            if (loco != null && BrakeValve == BrakeValveType.DistributingValve)
+            if (loco != null)
+            {
+                if (BrakeValve == BrakeValveType.DistributingValve)
             {
                 // For distributing valves, we use AutoCylPressurePSI as "Application Chamber/Pipe" pressure
                 // CylPressurePSI is the actual pressure applied to cylinders
@@ -1735,12 +1750,12 @@ namespace Orts.Simulation.RollingStocks.SubSystems.Brakes.MSTS
                     loco.Train.BrakeLine3PressurePSI = AutoCylPressurePSI;
 
                 // Equalization between application chamber and brake cylinders
-                demandedPressurePSI = AutoCylPressurePSI;
+                    automaticBrakeSupplyPSI = AutoCylPressurePSI;
             }
             else
             {
-                demandedPressurePSI = AutoCylPressurePSI;
-                if (loco != null && loco.EngineType != TrainCar.EngineTypes.Control)  // TODO - Control cars ned to be linked to power suppy requirements.
+                    automaticBrakeSupplyPSI = AutoCylPressurePSI;
+                    if (loco.EngineType != TrainCar.EngineTypes.Control)  // TODO - Control cars ned to be linked to power suppy requirements.
                 {
                     if (loco.LocomotivePowerSupply.MainPowerSupplyOn)
                     {
@@ -1779,31 +1794,31 @@ namespace Orts.Simulation.RollingStocks.SubSystems.Brakes.MSTS
                                     / (ReferencePressurePSI - loco.DynamicBrakeBlendingRetainedPressurePSI) * Car.FrictionBrakeBlendingMaxForceN;
                                 if (localBrakeForceN > requiredBrakeForceN - 0.15f * Car.FrictionBrakeBlendingMaxForceN)
                                 {
-                                    demandedPressurePSI = MathHelper.Clamp((requiredBrakeForceN - loco.DynamicBrakeForceN) / Car.FrictionBrakeBlendingMaxForceN *
+                                        automaticBrakeSupplyPSI = MathHelper.Clamp((requiredBrakeForceN - loco.DynamicBrakeForceN) / Car.FrictionBrakeBlendingMaxForceN *
                                         (ReferencePressurePSI - loco.DynamicBrakeBlendingRetainedPressurePSI) + loco.DynamicBrakeBlendingRetainedPressurePSI,
                                         loco.DynamicBrakeBlendingRetainedPressurePSI, MaxCylPressurePSI);
-                                    if (demandedPressurePSI > CylPressurePSI && demandedPressurePSI < CylPressurePSI + 4) // Allow some margin for unnecessary air brake application
+                                        if (automaticBrakeSupplyPSI > CylPressurePSI && automaticBrakeSupplyPSI < CylPressurePSI + 4) // Allow some margin for unnecessary air brake application
                                     {
-                                        demandedPressurePSI = CylPressurePSI;
+                                            automaticBrakeSupplyPSI = CylPressurePSI;
                                     }
-                                    demandedPressurePSI /= RelayValveRatio;
+                                        automaticBrakeSupplyPSI /= RelayValveRatio;
 
-                                    if (demandedPressurePSI > AutoCylPressurePSI)
-                                        demandedPressurePSI = AutoCylPressurePSI;
+                                        if (automaticBrakeSupplyPSI > AutoCylPressurePSI)
+                                            automaticBrakeSupplyPSI = AutoCylPressurePSI;
                                 }
                             }
                             else if (loco.DynamicBrakeAutoBailOff)
                             {
                                 if (loco.DynamicBrakeForceCurves == null)
                                 {
-                                    demandedPressurePSI = 0;
+                                        automaticBrakeSupplyPSI = 0;
                                 }
                                 else
                                 {
                                     var dynforce = loco.GetAvailableDynamicBrakeForceN(1.0f, false, true);
                                     if ((loco.MaxDynamicBrakeForceN == 0 && dynforce > 0) || dynforce > loco.MaxDynamicBrakeForceN * 0.6)
                                     {
-                                        demandedPressurePSI = 0;
+                                            automaticBrakeSupplyPSI = 0;
                                     }
                                 }
                             }
@@ -1814,11 +1829,31 @@ namespace Orts.Simulation.RollingStocks.SubSystems.Brakes.MSTS
                             var reverseBlendingPressurePSI = Math.Min(Math.Max((requiredBrakeForceN - loco.DynamicBrakeForceN) / Car.FrictionBrakeBlendingMaxForceN * ReferencePressurePSI
                             + BrakeCylinderSpringPressurePSI, 0), MaxCylPressurePSI);
                             reverseBlendingPressurePSI /= RelayValveRatio;
-                            if (demandedPressurePSI < reverseBlendingPressurePSI) demandedPressurePSI = reverseBlendingPressurePSI;
+                                if (automaticBrakeSupplyPSI < reverseBlendingPressurePSI) automaticBrakeSupplyPSI = reverseBlendingPressurePSI;
                         }
                     }
                 }
             }
+
+                // Anti-slip brake, intervenes on the engine brake supply line to apply brakes locally
+                // Manual anti slip brake button
+                if (loco.AntiSlipBrakePressurePSI > 0 && loco.AntiSlipBrake)
+                    engineBrakeSupplyPSI = Math.Max(engineBrakeSupplyPSI, loco.AntiSlipBrakePressurePSI);
+
+                // Automatic anti slip brake
+                if (loco.AutomaticAntiSlipBrakePressurePSI > 0)
+                {
+                    // Apply locomotive brake only for wheel slips where wheels are spinning too fast
+                    // Applying brakes for wheels spinning too slow would be counter productive
+                    if (loco.HuDIsWheelSlip && loco.AbsWheelSpeedMpS > loco.AbsSpeedMpS)
+                        engineBrakeSupplyPSI = Math.Max(engineBrakeSupplyPSI, loco.AutomaticAntiSlipBrakePressurePSI);
+                }
+            }
+            else
+            {
+                automaticBrakeSupplyPSI = AutoCylPressurePSI;
+            }
+
             if (RelayValveFitted)
             {
                 if (EmergencySolenoidValve)
@@ -1826,22 +1861,22 @@ namespace Orts.Simulation.RollingStocks.SubSystems.Brakes.MSTS
                     var lead = Car.Train.LeadLocomotive as MSTSLocomotive;
                     if (lead != null && lead.TrainBrakeController.EmergencyBraking)
                     {
-                        demandedPressurePSI = MaxCylPressurePSI / Math.Max(RelayValveRatio, TwoStageRelayValveRatio);
+                        automaticBrakeSupplyPSI = MaxCylPressurePSI / Math.Max(RelayValveRatio, TwoStageRelayValveRatio);
                     }
                 }
-                float automaticDemandedPressurePSI = demandedPressurePSI * (TwoStageLowSpeedActive ? TwoStageRelayValveRatio : RelayValveRatio);
-                float engineDemandedPressurePSI = BrakeLine3PressurePSI * EngineRelayValveRatio;
+                float automaticDemandedPressurePSI = automaticBrakeSupplyPSI * (TwoStageLowSpeedActive ? TwoStageRelayValveRatio : RelayValveRatio);
+                float engineDemandedPressurePSI = engineBrakeSupplyPSI * EngineRelayValveRatio;
 
                 // Determine how in-shot will affect the demanded pressure.
                 // In-shot introduces a small additional application pressure at a 1:1 ratio
                 // In-shot can add on to the demanded pressure, or override the demanded pressure
                 // For ORTS: in-shot setting > 0 adds, setting < 0 overrides. 'Negative inshot' is not a real thing, only a simulation compromise
-                automaticDemandedPressurePSI = Math.Min(demandedPressurePSI, Math.Max(RelayValveInshotPSI, 0))
-                    + Math.Max(Math.Min(demandedPressurePSI, -RelayValveInshotPSI), automaticDemandedPressurePSI);
-                engineDemandedPressurePSI = Math.Min(BrakeLine3PressurePSI, Math.Max(EngineRelayValveInshotPSI, 0))
-                    + Math.Max(Math.Min(BrakeLine3PressurePSI, -EngineRelayValveInshotPSI), engineDemandedPressurePSI);
+                automaticDemandedPressurePSI = Math.Min(automaticBrakeSupplyPSI, Math.Max(RelayValveInshotPSI, 0))
+                    + Math.Max(Math.Min(automaticBrakeSupplyPSI, -RelayValveInshotPSI), automaticDemandedPressurePSI);
+                engineDemandedPressurePSI = Math.Min(engineBrakeSupplyPSI, Math.Max(EngineRelayValveInshotPSI, 0))
+                    + Math.Max(Math.Min(engineBrakeSupplyPSI, -EngineRelayValveInshotPSI), engineDemandedPressurePSI);
 
-                demandedPressurePSI = Math.Max(automaticDemandedPressurePSI, engineDemandedPressurePSI);
+                float demandedPressurePSI = Math.Max(automaticDemandedPressurePSI, engineDemandedPressurePSI);
 
                 if (demandedPressurePSI > CylPressurePSI)
                 {
@@ -1898,8 +1933,8 @@ namespace Orts.Simulation.RollingStocks.SubSystems.Brakes.MSTS
             }
             else
             {
-                float dp = Math.Max(demandedPressurePSI, BrakeLine3PressurePSI) - CylPressurePSI;
-                CylPressurePSI = CalculateBrakeCylinderPressure(ref CylAirPSIM3, dp, Math.Max(demandedPressurePSI, BrakeLine3PressurePSI));
+                float dp = Math.Max(automaticBrakeSupplyPSI, engineBrakeSupplyPSI) - CylPressurePSI;
+                CylPressurePSI = CalculateBrakeCylinderPressure(ref CylAirPSIM3, dp, Math.Max(automaticBrakeSupplyPSI, engineBrakeSupplyPSI));
             }
 
             // Update brake cylinder travel for advanced brake cylinder simulation
@@ -1953,6 +1988,8 @@ namespace Orts.Simulation.RollingStocks.SubSystems.Brakes.MSTS
                 }
 
             }
+                       
+            if (Car is MSTSLocomotive) UpdateTractionCutoff();
                        
             // Record HUD display values for brake cylinders depending upon whether they are wagons or locomotives/tenders (which are subject to their own engine brakes)   
             if (Car.WagonType == MSTSWagon.WagonTypes.Engine || Car.WagonType == MSTSWagon.WagonTypes.Tender)

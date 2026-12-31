@@ -1,0 +1,26 @@
+<Project>
+  <!--
+    After a Release build, copies what Open Rails and the Locales\*.bat scripts need
+    into Source\3rdPartyLibs:
+      - the project's own assembly
+      - for executables (Msgfmt, Xgettext): the .exe launcher, .runtimeconfig.json,
+        .deps.json and the dependency DLLs (GNU.Gettext, GNU.Getopt, Roslyn)
+    Imported by GNU.Gettext, GNU.Gettext.WinForms, GNU.Gettext.Msgfmt,
+    GNU.Gettext.Xgettext and GNU.Getopt. Debug builds are not copied.
+  -->
+  <PropertyGroup>
+    <GnuDeployDir>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..'))</GnuDeployDir>
+  </PropertyGroup>
+
+  <Target Name="CopyTo3rdPartyLibs" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
+    <ItemGroup>
+      <_GnuDeployFile Include="$(TargetPath)" />
+      <_GnuDeployFile Include="$(TargetDir)$(AssemblyName).exe" Condition="'$(OutputType)' == 'Exe'" />
+      <_GnuDeployFile Include="$(ProjectRuntimeConfigFilePath)" Condition="'$(OutputType)' == 'Exe'" />
+      <_GnuDeployFile Include="$(ProjectDepsFilePath)" Condition="'$(OutputType)' == 'Exe'" />
+      <_GnuDeployFile Include="@(ReferenceCopyLocalPaths)" Condition="'$(OutputType)' == 'Exe' And '%(Extension)' == '.dll'" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_GnuDeployFile)" DestinationFolder="$(GnuDeployDir)" SkipUnchangedFiles="true" />
+    <Message Importance="high" Text="$(MSBuildProjectName): copied to $(GnuDeployDir) -> @(_GnuDeployFile->'%(Filename)%(Extension)', ', ')" />
+  </Target>
+</Project>
