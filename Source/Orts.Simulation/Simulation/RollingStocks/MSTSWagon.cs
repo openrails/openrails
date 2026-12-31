@@ -1888,7 +1888,15 @@ namespace Orts.Simulation.RollingStocks
             MSTSBrakeSystem.InitializeFromCopy(copy.BrakeSystem);
             if (copy.WeightLoadController != null) WeightLoadController = new MSTSNotchController(copy.WeightLoadController);
 
-            PowerSupply?.Copy(copy.PowerSupply);
+            if (PowerSupply == null)
+            {
+                if (copy.PowerSupply is ScriptedPowerVanPowerSupply)
+                    PowerSupply = new ScriptedPowerVanPowerSupply(this);
+                else if (copy.PowerSupply is ScriptedPassengerCarPowerSupply)
+                    PowerSupply = new ScriptedPassengerCarPowerSupply(this);
+            }
+            if (copy.PowerSupply != null)
+                PowerSupply?.Copy(copy.PowerSupply);
             LocomotiveAxles.Copy(copy.LocomotiveAxles);
             MoveParamsToAxle();
         }
