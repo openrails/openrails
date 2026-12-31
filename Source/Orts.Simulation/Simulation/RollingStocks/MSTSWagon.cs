@@ -1884,6 +1884,10 @@ namespace Orts.Simulation.RollingStocks
             AdhesionK = copy.AdhesionK;
             AxleInertiaKgm2 = copy.AxleInertiaKgm2;
             SlipWarningThresholdPercent = copy.SlipWarningThresholdPercent;
+            SlipDetectionThresholdPercent = copy.SlipDetectionThresholdPercent;
+            SlipDetectionDelayS = copy.SlipDetectionDelayS;
+            SlipAlertDelayS = copy.SlipAlertDelayS;
+            SlipCorrectionDelayS = copy.SlipCorrectionDelayS;
             Lights = copy.Lights;
             HasInsideView = copy.HasInsideView;
             ExternalSoundPassThruPercent = copy.ExternalSoundPassThruPercent;
