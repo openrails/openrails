@@ -78,6 +78,8 @@ namespace Orts.Common
          return result;
       }
 
+      /// <summary>Calculate the shortest distance between a point and a line in 3-dimensional space.
+      /// Returns the square of the distance, to avoid the expensive root operation.</summary>
       public static float LineSegmentDistanceSq(Vector3 pt, Vector3 end1, Vector3 end2)
       {
          float dx = end2.X - end1.X;

@@ -1760,28 +1760,33 @@ namespace Orts.Viewer3D
         void TryThrowSwitchAt()
         {
             TrackNode bestTn = null;
-            float bestD = 10;
+            float bestDistSquared = 10 * 10;  // 10 meters
             // check each switch
             for (int j = 0; j < Simulator.TDB.TrackDB.TrackNodes.Count(); j++)
             {
                 TrackNode tn = Simulator.TDB.TrackDB.TrackNodes[j];
                 if (tn != null && tn.TrJunctionNode != null)
                 {
+                    var tnLocation = new WorldLocation(tn.UiD.TileX, tn.UiD.TileZ, tn.UiD.X, tn.UiD.Y, tn.UiD.Z);
+                    Vector3 xnaCenter = Camera.XnaLocation(tnLocation);
+                    float distSquared = ORTSMath.LineSegmentDistanceSq(xnaCenter, NearPoint, FarPoint);
 
-                    Vector3 xnaCenter = Camera.XnaLocation(new WorldLocation(tn.UiD.TileX, tn.UiD.TileZ, tn.UiD.X, tn.UiD.Y, tn.UiD.Z));
-                    float d = ORTSMath.LineSegmentDistanceSq(xnaCenter, NearPoint, FarPoint);
 
-                    if (bestD > d)
+                    if (bestDistSquared > distSquared)
                     {
                         bestTn = tn;
-                        bestD = d;
+                        bestDistSquared = distSquared;
                     }
                 }
             }
             if (bestTn != null)
             {
+                var origState = bestTn.TrJunctionNode.SelectedRoute;
                 new ToggleAnySwitchCommand(Log, bestTn.TCCrossReference[0].Index);
+                if (origState != bestTn.TrJunctionNode.SelectedRoute) Simulator.Confirmer.Confirm(CabControl.SwitchAhead, CabSetting.On);  // change this after PR 1312
+                else Simulator.Confirmer.Message(ConfirmLevel.Warning, Simulator.Catalog.GetString("Switch is locked"));
             }
+            else Simulator.Confirmer.Message(ConfirmLevel.Warning, Simulator.Catalog.GetString("No switch found"));
         }
 
         //used to throw a switch from the Map (Dispatcher) display
