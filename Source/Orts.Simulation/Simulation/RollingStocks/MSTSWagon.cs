@@ -175,7 +175,11 @@ namespace Orts.Simulation.RollingStocks
         public float AdhesionK = 0.7f;   //slip characteristics slope
         public float AxleInertiaKgm2;    //axle inertia
         public float DriveWheelSpeedMpS; // wheel speed of steam loco drive wheels, allowing for drive wheels to spin different from idle wheels
-        public float SlipWarningThresholdPercent = 70;
+        public float SlipWarningThresholdPercent = -1.0f;
+        public float SlipDetectionThresholdPercent = -1.0f;
+        public float SlipDetectionDelayS = -1.0f;
+        public float SlipAlertDelayS = -1.0f;
+        public float SlipCorrectionDelayS = -1.0f;
         public MSTSNotchController WeightLoadController; // Used to control freight loading in freight cars
 
         public Axles LocomotiveAxles;
@@ -1637,11 +1641,11 @@ namespace Orts.Simulation.RollingStocks
                     stf.SkipRestOfBlock();
                     break;
                 case "wagon(ortsslipwarningthreshold":
-                case "wagon(ortsadhesion(ortsslipwarningthreshold":
-                    stf.MustMatch("(");
-                    SlipWarningThresholdPercent = stf.ReadFloat(STFReader.UNITS.None, 70.0f); if (SlipWarningThresholdPercent <= 0) SlipWarningThresholdPercent = 70.0f;
-                    stf.SkipRestOfBlock();
-                    break;
+                case "wagon(ortsadhesion(ortsslipwarningthreshold": SlipWarningThresholdPercent = stf.ReadFloatBlock(STFReader.UNITS.None, 70.0f); break;
+                case "wagon(ortsslipdetectionthreshold": SlipDetectionThresholdPercent = stf.ReadFloatBlock(STFReader.UNITS.None, 100.0f); break;
+                case "wagon(ortsslipdetectiondelay": SlipDetectionDelayS = stf.ReadFloatBlock(STFReader.UNITS.Time, null); break;
+                case "wagon(ortsslipalertdelay": SlipAlertDelayS = stf.ReadFloatBlock(STFReader.UNITS.Time, null); break;
+                case "wagon(ortsslipcorrectiondelay": SlipCorrectionDelayS = stf.ReadFloatBlock(STFReader.UNITS.Time, null); break;
                 case "wagon(ortsadhesion(wheelset":
                     LocomotiveAxles.Parse(lowercasetoken, stf);
                     break;
@@ -1900,7 +1904,11 @@ namespace Orts.Simulation.RollingStocks
         {
             foreach (var axle in LocomotiveAxles)
             {
-                axle.SlipWarningTresholdPercent = SlipWarningThresholdPercent;
+                axle.SlipWarningThresholdPercent = SlipWarningThresholdPercent;
+                axle.SlipDetectionThresholdPercent = SlipDetectionThresholdPercent;
+                axle.SlipDetectionDelayS = SlipDetectionDelayS;
+                axle.SlipAlertDelayS = SlipAlertDelayS;
+                axle.SlipCorrectionDelayS = SlipCorrectionDelayS;
                 axle.AdhesionK = AdhesionK;
             }
         }

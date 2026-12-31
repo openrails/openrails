@@ -3300,10 +3300,9 @@ namespace Orts.Simulation.RollingStocks
 
             if (elapsedClockSeconds > 0)
             {
-                WheelSlip = LocomotiveAxles.IsWheelSlip;
-                WheelSlipWarning = LocomotiveAxles.IsWheelSlipWarning;
+                IsWheelSlip = LocomotiveAxles.IsWheelSlip;
+                IsWheelSlipWarning = LocomotiveAxles.IsWheelSlipWarning;
                 HuDIsWheelSlip = LocomotiveAxles.HuDIsWheelSlip;
-                HuDIsWheelSlipWarning = LocomotiveAxles.HuDIsWheelSlipWarning;
 
                 // Dynamically evolving tractive force:
                 // Determine long-term average traction force as an estimate of motor/transmission heat
@@ -3664,13 +3663,11 @@ namespace Orts.Simulation.RollingStocks
             if (AutomaticSanderTimeS >= 0)
             {
                 // AutomaticSanderTimer may also be started by axles with the Full slip control system
-                if (HuDIsWheelSlip)
+                if (IsWheelSlip)
                     AutomaticSanderTimer.Start();
 
                 if (AutomaticSanderTimer.Started && (AutomaticSanderMaxSpeedMpS < 0 || AbsSpeedMpS < AutomaticSanderMaxSpeedMpS))
-                {
                     automaticSandDemand = true;
-                }
             }
 
             // Determine emergency sanding situation

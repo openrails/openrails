@@ -159,7 +159,6 @@ namespace Orts.Simulation.Physics
 
         public bool IsWheelSlipWarning;
         public bool IsWheelSlip;
-        public bool HuDIsWheelSlipWarning;
         public bool HuDIsWheelSlip;
         public bool IsBrakeSkid;
 
@@ -2145,15 +2144,13 @@ namespace Orts.Simulation.Physics
                     car.SpeedMpS = -car.SpeedMpS;
                 }
 
-                if (car.WheelSlip)
+                if (car.IsWheelSlip)
                     whlslp = true;
-                if (car.WheelSlipWarning)
+                if (car.IsWheelSlipWarning)
                     whlslpwrn = true;
 
                 if (car.HuDIsWheelSlip)
                     hudwhlslp = true;
-                if (car.HuDIsWheelSlipWarning)
-                    hudwhlslpwrn = true;
 
                 if (car.BrakeSkid)
                 {
@@ -2168,7 +2165,7 @@ namespace Orts.Simulation.Physics
                 if (car is MSTSDieselLocomotive || car is MSTSElectricLocomotive)
                 {
                     // Test to see if locomotive is skidding for HUD presentation
-                    if (car.BrakeRetardForceN > 25.0f && car.WheelSlip && car.ThrottlePercent < 0.1f)  // throttle is not good as it may not be zero? better brake? Think about more
+                    if (car.BrakeRetardForceN > 25.0f && car.IsWheelSlip && car.ThrottlePercent < 0.1f)  // throttle is not good as it may not be zero? better brake? Think about more
                     {
                         whlskd = true;
                         car.HUDBrakeSkid = true;
@@ -2189,7 +2186,6 @@ namespace Orts.Simulation.Physics
             IsWheelSlipWarning = whlslpwrn;
 
             HuDIsWheelSlip = hudwhlslp;
-            HuDIsWheelSlipWarning = hudwhlslpwrn;
 
             IsBrakeSkid = whlskd;
 
@@ -2727,7 +2723,7 @@ namespace Orts.Simulation.Physics
                     Simulator.Confirmer.Warning(CabControl.Wheelslip, CabSetting.On);
                 }
             }
-            else if (HuDIsWheelSlipWarning)
+            else if (IsWheelSlipWarning)
             {
                 if (WheelslipState != Wheelslip.Warning)
                 {

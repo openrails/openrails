@@ -482,7 +482,7 @@ namespace Orts.Viewer3D.Popups
 
             if (Viewer.PlayerTrain.HuDIsWheelSlip)
                 TableAddLine(table, Viewer.Catalog.GetString("Wheel slip") + "!!!");
-            else if (Viewer.PlayerTrain.HuDIsWheelSlipWarning)
+            else if (Viewer.PlayerTrain.IsWheelSlipWarning)
                 TableAddLine(table, Viewer.Catalog.GetString("Wheel slip warning") + "???");
 
             if (Viewer.PlayerTrain.IsBrakeSkid )
@@ -1231,10 +1231,10 @@ namespace Orts.Viewer3D.Popups
                             if (axle.AxleRailTractionType == Axle.AxleRailTractionTypes.Rack || axle.AxleRailTractionType == Axle.AxleRailTractionTypes.Rack_Adhesion)
                             {
                                 if (axle.AxleRailTractionType == Axle.AxleRailTractionTypes.Rack_Adhesion)
-                                { TableSetCell(table, table.CurrentRow++, table.CurrentValueColumn + 2 * i, "Rack / Adhesion{0}", axle.HuDIsWheelSlip ? "!!!" : axle.HuDIsWheelSlipWarning ? "???" : ""); }
+                                { TableSetCell(table, table.CurrentRow++, table.CurrentValueColumn + 2 * i, "Rack / Adhesion{0}", axle.IsWheelSlip ? "!!!" : axle.IsWheelSlipWarning ? "???" : ""); }
                                 else
                                 {
-                                    TableSetCell(table, table.CurrentRow++, table.CurrentValueColumn + 2 * i, "Rack{0}", axle.HuDIsWheelSlip ? "!!!" : axle.HuDIsWheelSlipWarning ? "???" : "");
+                                    TableSetCell(table, table.CurrentRow++, table.CurrentValueColumn + 2 * i, "Rack{0}", axle.IsWheelSlip ? "!!!" : axle.IsWheelSlipWarning ? "???" : "");
                                 }
                                 TableSetCell(table, table.CurrentRow++, table.CurrentValueColumn + 2 * i, " ");
                                 TableSetCell(table, table.CurrentRow++, table.CurrentValueColumn + 2 * i, " 100% ");
@@ -1257,7 +1257,7 @@ namespace Orts.Viewer3D.Popups
                             }
                             else
                             {
-                                TableSetCell(table, table.CurrentRow++, table.CurrentValueColumn + 2 * i, "Adhesion{0}", axle.HuDIsWheelSlip ? "!!!" : axle.HuDIsWheelSlipWarning ? "???" : "");
+                                TableSetCell(table, table.CurrentRow++, table.CurrentValueColumn + 2 * i, "Adhesion{0}", axle.IsWheelSlip ? "!!!" : axle.IsWheelSlipWarning ? "???" : "");
                                 TableSetCell(table, table.CurrentRow++, table.CurrentValueColumn + 2 * i, "{0:F0}% ({1})", axle.SlipSpeedPercent, FormatStrings.FormatVeryLowSpeedDisplay(Math.Max(axle.WheelSlipThresholdMpS, Axle.MinWheelSlipThresholdMpS), mstsLocomotive.IsMetric));
                                 TableSetCell(table, table.CurrentRow++, table.CurrentValueColumn + 2 * i, "{0:F0}%", mstsLocomotive.AdhesionConditions * 100.0f);
                                 TableSetCell(table, table.CurrentRow++, table.CurrentValueColumn + 2 * i, "{0} ({1})", FormatStrings.FormatForce(axle.DriveForceN, mstsLocomotive.IsMetric), FormatStrings.FormatPower(axle.DrivePowerW, mstsLocomotive.IsMetric, false, false));
@@ -1340,7 +1340,7 @@ namespace Orts.Viewer3D.Popups
                 var car = train.Cars[j];
                 TableSetCell(table, 0, "{0}", car.CarID);
                 TableSetCell(table, 1, "{0}", FormatStrings.FormatForce(car.TotalForceN, car.IsMetric));
-                TableSetCell(table, 2, "{0}{1}", FormatStrings.FormatForce(car.MotiveForceN, car.IsMetric), car.WheelSlip ? "!!!" : car.WheelSlipWarning ? "???" : "");
+                TableSetCell(table, 2, "{0}{1}", FormatStrings.FormatForce(car.MotiveForceN, car.IsMetric), car.IsWheelSlip ? "!!!" : car.IsWheelSlipWarning ? "???" : "");
                 TableSetCell(table, 3, "{0}", FormatStrings.FormatForce(car.BrakeForceN, car.IsMetric));
                 TableSetCell(table, 4, "{0}", FormatStrings.FormatForce(car.FrictionForceN, car.IsMetric));
                 TableSetCell(table, 5, "{0}", FormatStrings.FormatForce(car.GravityForceN, car.IsMetric));
