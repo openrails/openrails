@@ -1840,7 +1840,7 @@ namespace Orts.Simulation.RollingStocks.SubSystems.PowerTransmissions
             if (motor != null && motor is InductionMotor inductionMotor)
             {
                 // Don't set force directly when motor is used
-                inductionMotor.TargetForceN = forceN;
+                inductionMotor.SetTargetForceN(forceN);
             }
             else
             {
