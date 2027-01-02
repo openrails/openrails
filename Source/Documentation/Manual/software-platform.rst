@@ -233,6 +233,8 @@ Note: To avoid overloading the simulator, please keep API calls to once or twice
        | data types.
      - | ``Orts.Viewer3D.WebServices .WebServer.ORTSApiController .ApiSampleData``
 
+The web server can also receive images from external programs, to be shown in the cab. See :ref:`External screens <cabs-external-screen>`.
+
 
 .. _dds-and-ace:
 

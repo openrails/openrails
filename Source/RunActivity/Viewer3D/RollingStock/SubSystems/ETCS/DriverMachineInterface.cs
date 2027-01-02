@@ -771,7 +771,7 @@ namespace Orts.Viewer3D.RollingStock.Subsystems.ETCS
             return true;
         }
     }
-    public class DriverMachineInterfaceRenderer : CabViewControlRenderer, ICabViewMouseControlRenderer
+    public class DriverMachineInterfaceRenderer : CabViewControlRenderer, ICabViewMouseControlRenderer, ICabViewScreenRenderer
     {
         DriverMachineInterface DMI;
         bool Zoomed = false;

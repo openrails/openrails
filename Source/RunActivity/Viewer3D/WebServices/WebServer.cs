@@ -73,6 +73,8 @@ namespace Orts.Viewer3D.WebServices
                 .WithModule(new SwitchPanelModule("/switchpanel", Program.Viewer))
                 .WithModule(Program.Viewer.TrainCarOperationsWebpage = new TrainCarOperationsWebpage("/traincaroperations", Program.Viewer))
                 .WithModule(Program.Viewer.ActivityEventsWebpage = new ActivityEventsWebpage("/activityevents", Program.Viewer))
+                .WithModule(new ExternalScreenImageModule("/externalscreen/image"))
+                .WithModule(new ExternalScreenModule("/externalscreen"))
                 .WithWebApi("/API", SerializationCallback, m => m
                     .WithController(() => new ORTSApiController(Program.Viewer)))
                 // do not cache when debugging to make changing and testing web files easier
