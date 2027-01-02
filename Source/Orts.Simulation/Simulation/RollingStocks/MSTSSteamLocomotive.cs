@@ -1232,6 +1232,7 @@ public readonly SmoothedData StackSteamVelocityMpS = new SmoothedData(2);
                 case "engine(ortsmasterkey(mode":
                 case "engine(ortsmasterkey(delayoff":
                 case "engine(ortsmasterkey(headlightcontrol":
+                case "engine(ortsmasterkey(rearlightswhenoff":
                     LocomotivePowerSupply.Parse(lowercasetoken, stf);
                     break;
 
