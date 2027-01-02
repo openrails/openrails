@@ -256,6 +256,8 @@ namespace Orts.Viewer3D.WebServices
             { Train.OUTOFCONTROL.SLIPPED_TO_ENDOFTRACK, "Slipped" },
             { Train.OUTOFCONTROL.OUT_OF_TRACK, "Off Track" },
             { Train.OUTOFCONTROL.SLIPPED_INTO_TURNTABLE, "Slip Turn" },
+            { Train.OUTOFCONTROL.COLLISION, "Collision" },
+            { Train.OUTOFCONTROL.DERAILED, "Derailed" },
             { Train.OUTOFCONTROL.UNDEFINED, "Undefined" },
         };
 

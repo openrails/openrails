@@ -109,6 +109,7 @@ namespace Orts.Simulation.Physics
         public float LastReportedSpeed;
 
         public Train UncoupledFrom;                      // train not to coupled back onto
+        public bool HasDerailed;
         public float TotalCouplerSlackM;
         public float MaximumCouplerForceN;
         public int NPull;                                // Count of number of couplings being stretched (pulled)
@@ -371,6 +372,8 @@ namespace Orts.Simulation.Physics
             SLIPPED_TO_ENDOFTRACK,
             OUT_OF_TRACK,
             SLIPPED_INTO_TURNTABLE,
+            COLLISION,
+            DERAILED,
             UNDEFINED
         }
 
@@ -936,6 +939,7 @@ namespace Orts.Simulation.Physics
 
             InitialSpeed = inf.ReadSingle();
             IsPathless = inf.ReadBoolean();
+            HasDerailed = inf.ReadBoolean();
 
             if (TrainType != TRAINTYPE.REMOTE)
             {
@@ -1217,6 +1221,7 @@ namespace Orts.Simulation.Physics
             // Save initial speed
             outf.Write(InitialSpeed);
             outf.Write(IsPathless);
+            outf.Write(HasDerailed);
  /*           if (EOT != null)
             {
                 outf.Write(1);
@@ -2100,6 +2105,8 @@ namespace Orts.Simulation.Physics
             //if out of track, will set it to stop
             if ((FrontTDBTraveller != null && FrontTDBTraveller.IsEnd) || (RearTDBTraveller != null && RearTDBTraveller.IsEnd))
             {
+                bool frontEnd = FrontTDBTraveller != null && FrontTDBTraveller.IsEnd;
+                float impactSpeed = Math.Abs(SpeedMpS);
                 if (FrontTDBTraveller.IsEnd && RearTDBTraveller.IsEnd)
                 {//if both travellers are out, very rare occation, but have to treat it
                     RearTDBTraveller.ReverseDirection();
@@ -2108,7 +2115,12 @@ namespace Orts.Simulation.Physics
                 else if (FrontTDBTraveller.IsEnd) RearTDBTraveller.Move(-1);//if front is out, move back
                 else if (RearTDBTraveller.IsEnd) RearTDBTraveller.Move(1);//if rear is out, move forward
                 foreach (var car in Cars) { car.SpeedMpS = 0; } //can set crash here by setting XNA matrix
+                SpeedMpS = 0;
                 SignalEvent(Event._ResetWheelSlip);//reset everything to 0 power
+                if (Simulator.CollisionAndDerailment && !HasDerailed && impactSpeed > CollisionDerailmentPhysics.EndOfTrackCrashSpeedMpS)
+                {
+                    HandleEndOfTrackCollision(frontEnd, impactSpeed);
+                }
             }
 
             if (this.TrainType == TRAINTYPE.REMOTE || updateMSGReceived == true) //server tolds me this train (may include mine) needs to update position
@@ -2135,6 +2147,14 @@ namespace Orts.Simulation.Physics
 
                 // Set TotalForce at the start of each calculation cycle. This value is adjusted further through loop based upon forces acting on the train.
                 car.TotalForceN = car.MotiveForceN + car.GravityForceN;
+
+                if (Simulator.CollisionAndDerailment && car.HasDerailed)
+                {
+                    car.MotiveForceN = 0;
+                    car.TotalForceN = car.GravityForceN;
+                    car.FrictionForceN += car.MassKG * TrainCar.GravitationalAccelerationMpS2 * TrainCar.DerailGroundFrictionCoeff;
+                    car.UpdateDerailmentVisuals(elapsedClockSeconds);
+                }
 
                 massKg += car.MassKG;
                 //TODO: next code line has been modified to flip trainset physics in order to get viewing direction coincident with loco direction when using rear cab.
@@ -4791,6 +4811,7 @@ namespace Orts.Simulation.Physics
                     traveller.Move((car.CarLengthM - car.CarBogieCentreLengthM) / 2.0f);  // Move to the front of the car 
 
                     car.UpdateVibration(traveller, elapsedTime, distance);
+                    car.ApplyDerailmentMatrix();
                 }
                 length += car.CarLengthM;
                 // update position of container in discrete freight animations
@@ -8419,6 +8440,14 @@ namespace Orts.Simulation.Physics
                             // set to out of control
                             SetTrainOutOfControl(OUTOFCONTROL.MISALIGNED_SWITCH);
 
+                            if (Simulator.CollisionAndDerailment && !HasDerailed && Math.Abs(SpeedMpS) > CollisionDerailmentPhysics.MisalignedSwitchDerailSpeedMpS && Cars.Count > 0)
+                            {
+                                float speed = Math.Abs(SpeedMpS);
+                                TrainCar leadCar = SpeedMpS >= 0 ? FirstCar : LastCar;
+                                leadCar.Derail("misaligned switch", CollisionDerailmentPhysics.ComputeDerailSeverity(speed));
+                                OnCarDerailed(leadCar, "misaligned switch", speed);
+                            }
+
                             // recalculate track position
                             UpdateTrainPosition();
 
@@ -11098,6 +11127,12 @@ namespace Orts.Simulation.Physics
                     case OUTOFCONTROL.OUT_OF_TRACK:
                         report = String.Concat(report, " train has moved off the track");
                         break;
+                    case OUTOFCONTROL.COLLISION:
+                        report = String.Concat(report, " train has collided");
+                        break;
+                    case OUTOFCONTROL.DERAILED:
+                        report = String.Concat(report, " train has derailed");
+                        break;
                 }
 
 #if DEBUG_REPORTS
@@ -11124,6 +11159,113 @@ namespace Orts.Simulation.Physics
                 }
                 // reset actions to recalculate distances
                 if (TrainType == TRAINTYPE.AI || TrainType == TRAINTYPE.AI_PLAYERHOSTING) ((AITrain)this).ResetActions(true);
+            }
+        }
+
+        /// <summary>
+        /// Handles train-wide consequences when one of its cars derails (cuts throttle, triggers emergency brake, and propagates jackknife derailments).
+        /// </summary>
+        public void OnCarDerailed(TrainCar originCar, string reason, float impactSpeedMpS = 0.0f, bool propagate = true)
+        {
+            bool firstDerailment = !HasDerailed;
+            HasDerailed = true;
+            MUThrottlePercent = 0;
+            DPThrottlePercent = 0;
+            AITrainThrottlePercent = 0;
+            aiBrakePercent = 100;
+
+            if (this is AITrain aiTrain)
+            {
+                aiTrain.MovementState = AITrain.AI_MOVEMENT_STATE.STOPPED;
+            }
+
+            OUTOFCONTROL oocReason = reason != null && reason.IndexOf("collision", StringComparison.OrdinalIgnoreCase) >= 0
+                ? OUTOFCONTROL.COLLISION
+                : OUTOFCONTROL.DERAILED;
+
+            if (ControlMode != TRAIN_CONTROL.OUT_OF_CONTROL)
+            {
+                SetTrainOutOfControl(oocReason);
+            }
+            else if (LeadLocomotive is MSTSLocomotive locomotive)
+            {
+                locomotive.TrainControlSystem.HandleEvent(TCSEvent.EmergencyBrakingRequestedBySimulator, OutOfControlReason.ToString());
+            }
+
+            if (propagate && originCar != null && Cars.Count > 1)
+            {
+                int originIndex = Cars.IndexOf(originCar);
+                if (originIndex >= 0)
+                {
+                    int targetCount = CollisionDerailmentPhysics.ComputeDerailedCarCount(impactSpeedMpS, Cars.Count);
+                    float severity = CollisionDerailmentPhysics.ComputeDerailSeverity(impactSpeedMpS);
+                    int baseSign = originCar.DerailLateralOffsetM >= 0 ? 1 : -1;
+                    int step = 1;
+                    int derailedSoFar = 1;
+                    while (derailedSoFar < targetCount && (originIndex - step >= 0 || originIndex + step < Cars.Count))
+                    {
+                        int sign = (step % 2 == 1) ? -baseSign : baseSign;
+                        if (originIndex + step < Cars.Count && derailedSoFar < targetCount)
+                        {
+                            Cars[originIndex + step].Derail(reason, severity * Math.Max(0.6f, 1.0f - 0.1f * step), sign);
+                            derailedSoFar++;
+                        }
+                        if (originIndex - step >= 0 && derailedSoFar < targetCount)
+                        {
+                            Cars[originIndex - step].Derail(reason, severity * Math.Max(0.6f, 1.0f - 0.1f * step), -sign);
+                            derailedSoFar++;
+                        }
+                        step++;
+                    }
+                }
+            }
+
+            if (firstDerailment && Simulator?.Confirmer != null && (IsActualPlayerTrain || Simulator.PlayerLocomotive?.Train == this))
+            {
+                string carId = originCar?.CarID ?? Name ?? Number.ToString();
+                Simulator.Confirmer.Warning(Simulator.Catalog.GetStringFmt("Derailment! Car {0} derailed ({1}).", carId, reason ?? "derailment"));
+            }
+        }
+
+        /// <summary>
+        /// Derails consecutive cars starting from either the front or rear of the train.
+        /// </summary>
+        public void DerailCarsFromEnd(bool fromFront, int count, string reason, float impactSpeedMpS)
+        {
+            if (Cars.Count == 0 || count <= 0)
+                return;
+
+            int actualCount = Math.Min(count, Cars.Count);
+            float baseSeverity = CollisionDerailmentPhysics.ComputeDerailSeverity(impactSpeedMpS);
+            for (int k = 0; k < actualCount; k++)
+            {
+                int idx = fromFront ? k : (Cars.Count - 1 - k);
+                int sign = (k % 2 == 0) ? 1 : -1;
+                float carSeverity = baseSeverity * Math.Max(0.55f, 1.0f - 0.12f * k);
+                Cars[idx].Derail(reason, carSeverity, sign);
+            }
+        }
+
+        /// <summary>
+        /// Handles a high-speed impact with the end of track / buffer stop.
+        /// </summary>
+        public void HandleEndOfTrackCollision(bool frontEnd, float impactSpeedMpS)
+        {
+            if (Cars.Count == 0)
+                return;
+
+            TrainCar impactCar = frontEnd ? FirstCar : LastCar;
+            impactCar.SignalEvent(Event.Couple);
+
+            int derailCount = CollisionDerailmentPhysics.ComputeDerailedCarCount(impactSpeedMpS, Cars.Count);
+            DerailCarsFromEnd(frontEnd, derailCount, "end-of-track collision", impactSpeedMpS);
+            OnCarDerailed(impactCar, "end-of-track collision", impactSpeedMpS, propagate: false);
+
+            if (Simulator?.Confirmer != null && (IsActualPlayerTrain || Simulator.PlayerLocomotive?.Train == this))
+            {
+                Simulator.Confirmer.Warning(Simulator.Catalog.GetStringFmt(
+                    "Collision with end of track at {0}! {1} car(s) derailed.",
+                    FormatStrings.FormatSpeedDisplay(impactSpeedMpS, impactCar.IsMetric), derailCount));
             }
         }
 
@@ -14305,6 +14447,12 @@ namespace Orts.Simulation.Physics
                         break;
                     case OUTOFCONTROL.SLIPPED_INTO_TURNTABLE:
                         statusString[iColumn] = "SLPT";
+                        break;
+                    case OUTOFCONTROL.COLLISION:
+                        statusString[iColumn] = "COLL";
+                        break;
+                    case OUTOFCONTROL.DERAILED:
+                        statusString[iColumn] = "DERL";
                         break;
                     default:
                         statusString[iColumn] = "....";

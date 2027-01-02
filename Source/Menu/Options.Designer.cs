@@ -122,6 +122,8 @@
             this.pbAtGameStartDieselRunEngines = new System.Windows.Forms.PictureBox();
             this.pbAtGameStartElectricPowerConnected = new System.Windows.Forms.PictureBox();
             this.pbSimpleControlAndPhysics = new System.Windows.Forms.PictureBox();
+            this.pbCollisionAndDerailment = new System.Windows.Forms.PictureBox();
+            this.checkCollisionAndDerailment = new System.Windows.Forms.CheckBox();
             this.checkElectricPowerConnected = new System.Windows.Forms.CheckBox();
             this.label4 = new System.Windows.Forms.Label();
             this.checkDieselEnginesStarted = new System.Windows.Forms.CheckBox();
@@ -284,6 +286,7 @@
             ((System.ComponentModel.ISupportInitialize)(this.pbAtGameStartDieselRunEngines)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.pbAtGameStartElectricPowerConnected)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.pbSimpleControlAndPhysics)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.pbCollisionAndDerailment)).BeginInit();
             this.groupBox1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pbForcedRedAtStationStops)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.pbLocationLinkedPassingPathProcessing)).BeginInit();
@@ -1502,6 +1505,8 @@
             this.tabPageSimulation.Controls.Add(this.pbAtGameStartDieselRunEngines);
             this.tabPageSimulation.Controls.Add(this.pbAtGameStartElectricPowerConnected);
             this.tabPageSimulation.Controls.Add(this.pbSimpleControlAndPhysics);
+            this.tabPageSimulation.Controls.Add(this.pbCollisionAndDerailment);
+            this.tabPageSimulation.Controls.Add(this.checkCollisionAndDerailment);
             this.tabPageSimulation.Controls.Add(this.checkElectricPowerConnected);
             this.tabPageSimulation.Controls.Add(this.label4);
             this.tabPageSimulation.Controls.Add(this.checkDieselEnginesStarted);
@@ -1602,6 +1607,30 @@
             this.pbSimpleControlAndPhysics.Click += new System.EventHandler(this.HelpIcon_Click);
             this.pbSimpleControlAndPhysics.MouseEnter += new System.EventHandler(this.HelpIcon_MouseEnter);
             this.pbSimpleControlAndPhysics.MouseLeave += new System.EventHandler(this.HelpIcon_MouseLeave);
+            // 
+            // pbCollisionAndDerailment
+            // 
+            this.pbCollisionAndDerailment.Image = global::Menu.Properties.Resources.info_18;
+            this.pbCollisionAndDerailment.Location = new System.Drawing.Point(6, 315);
+            this.pbCollisionAndDerailment.Name = "pbCollisionAndDerailment";
+            this.pbCollisionAndDerailment.Size = new System.Drawing.Size(18, 18);
+            this.pbCollisionAndDerailment.TabIndex = 48;
+            this.pbCollisionAndDerailment.TabStop = false;
+            this.pbCollisionAndDerailment.Click += new System.EventHandler(this.HelpIcon_Click);
+            this.pbCollisionAndDerailment.MouseEnter += new System.EventHandler(this.HelpIcon_MouseEnter);
+            this.pbCollisionAndDerailment.MouseLeave += new System.EventHandler(this.HelpIcon_MouseLeave);
+            // 
+            // checkCollisionAndDerailment
+            // 
+            this.checkCollisionAndDerailment.AutoSize = true;
+            this.checkCollisionAndDerailment.Location = new System.Drawing.Point(30, 315);
+            this.checkCollisionAndDerailment.Name = "checkCollisionAndDerailment";
+            this.checkCollisionAndDerailment.Size = new System.Drawing.Size(154, 17);
+            this.checkCollisionAndDerailment.TabIndex = 9;
+            this.checkCollisionAndDerailment.Text = "Collisions and derailments";
+            this.checkCollisionAndDerailment.UseVisualStyleBackColor = true;
+            this.checkCollisionAndDerailment.MouseEnter += new System.EventHandler(this.HelpIcon_MouseEnter);
+            this.checkCollisionAndDerailment.MouseLeave += new System.EventHandler(this.HelpIcon_MouseLeave);
             // 
             // checkElectricPowerConnected
             // 
@@ -3102,6 +3131,7 @@
             ((System.ComponentModel.ISupportInitialize)(this.pbAtGameStartDieselRunEngines)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.pbAtGameStartElectricPowerConnected)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.pbSimpleControlAndPhysics)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.pbCollisionAndDerailment)).EndInit();
             this.groupBox1.ResumeLayout(false);
             this.groupBox1.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pbForcedRedAtStationStops)).EndInit();
@@ -3344,6 +3374,8 @@
         private System.Windows.Forms.PictureBox pbLocationLinkedPassingPathProcessing;
         private System.Windows.Forms.PictureBox pbOpenCloseDoorsOnAiTrains;
         private System.Windows.Forms.PictureBox pbSimpleControlAndPhysics;
+        private System.Windows.Forms.PictureBox pbCollisionAndDerailment;
+        private System.Windows.Forms.CheckBox checkCollisionAndDerailment;
         private System.Windows.Forms.PictureBox pbKeyboardOptions;
         private System.Windows.Forms.PictureBox pbRailDriverOptions;
         private System.Windows.Forms.PictureBox pbDataLoggerOptions;
