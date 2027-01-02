@@ -567,6 +567,7 @@ The last two methods allow any switch to be thrown, not
 only the one in front or behind the train.
 
 Throwing a switch may be blocked by in-game conditions, such as:
+
 - The player is in Auto mode. Use ``<Ctrl+M>`` to switch to manual mode.
   This does not apply when throwing switches from the Map display (dispatcher window).
 - The built-in AI dispatcher holds the switch in a state to allow trains
