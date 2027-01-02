@@ -21,9 +21,6 @@
 
 //#define DEBUG_SHADOW_COLORS
 
-#define BLOOM
-#define AMBIENTOCCLUSION
-
 #define CLEARCOAT
 #define IOR_SPECULAR
 
@@ -86,6 +83,8 @@ cbuffer PerMaterial
     float VegetationAmbientModifier;
     float ReferenceAlpha;
     float OverlayScale;
+    float4 TerrainMaterialData; // x = inverse patch size, y = map scale, zw = map offset
+    float TerrainMaterialMapSide;
     int PixelShaderOptions;
 
     float4 BaseColorFactor; // linear color multiplier
@@ -160,6 +159,12 @@ SamplerState SpecularSampler;
 
 Texture2D    SpecularColorTexture; // rgb: specular color in sRGB, a: unused
 SamplerState SpecularColorSampler;
+
+Texture2D    TerrainMaterialMapTexture;
+SamplerState TerrainMaterialMapSampler;
+
+Texture2D    TerrainMaterialNoiseTexture;
+SamplerState TerrainMaterialNoiseSampler;
 
 Texture2DArray ShadowMapArray;
 SamplerState LinearClampSampler
@@ -259,7 +264,8 @@ struct VERTEX_OUTPUT
 	float4 TexCoords    : TEXCOORD1; // tex coords x, y; metallic-roughness tex coords z, w
 	float4 Normal_Light : TEXCOORD2; // normal x, y, z; light dot
 	float4 Shadow       : TEXCOORD3; // Level9_1<shadow map texture and depth x, y, z> Level9_3<abs position x, y, z, w>
-	float2 Fog          : TEXCOORD4; // fog fade x, y is the position.w used by the AO
+	float  Fog          : TEXCOORD4; // fog fade
+	float2 TerrainCoords : TEXCOORD5; // patch-local coordinates for procedural terrain
 };
 
 struct VERTEX_OUTPUT_PBR
@@ -271,19 +277,13 @@ struct VERTEX_OUTPUT_PBR
 	float4 Normal_Light : TEXCOORD2; // normal x, y, z; light dot
 	float4 Shadow       : TEXCOORD3; // Level9_1<shadow map texture and depth x, y, z> Level9_3<abs position x, y, z, w>
     float4 Tangent      : TEXCOORD4; // normal map tangents xyz, fog w
-    float4 Bitangent    : TEXCOORD5; // normal map bitangents xyz, position.w used by the AO
+    float3 Bitangent    : TEXCOORD5; // normal map bitangents
 };
 
 struct PIXEL_OUTPUT
 {
     float4 Color : SV_Target0;
-#ifdef BLOOM
     float4 Bloom : SV_Target1;
-#endif
-#ifdef AMBIENTOCCLUSION
-    float4 Ambient : SV_Target2;
-    float4 Depth   : SV_Target3;
-#endif
 };
 
 ////////////////////    V E R T E X   S H A D E R S    /////////////////////////
@@ -292,6 +292,7 @@ void _VSNormalProjection(in float3 InNormal, in float4x4 WorldTransform, inout f
 {
 	OutRelPosition.xyz = mul(OutPosition, WorldTransform).xyz - ViewerPos.xyz;
 	OutPosition = mul(mul(mul(OutPosition, WorldTransform), View), Projection);
+	OutRelPosition.w = OutPosition.z;
 	OutNormal_Light.xyz = normalize(mul(InNormal, (float3x3)WorldTransform).xyz);
 
     float3 sunDirection = LightsTexture.Load(int3(1, 0, 0)).xyz; // light[0] is always the sun/moon
@@ -447,7 +448,7 @@ VERTEX_OUTPUT_PBR _VSPbr(float4 position, float3 normal, float4 tangent,
     if ((VertexShaderOptions & VERTEX_OPTION_NORM_SBYTE_TANGENT) != 0u)
     {
         tangent = max(_VSUnpackSByte(tangent.x) / 127.0, -1.0);
-        //tangent.w = sign(tangent.w); // FIXME: (?) tangent.w is used already for the fog
+        tangent.w = sign(tangent.w);
     }
 
     if ((VertexShaderOptions & VERTEX_OPTION_NORM_USHORT_WEIGHT) != 0u)
@@ -523,9 +524,6 @@ VERTEX_OUTPUT_PBR _VSPbr(float4 position, float3 normal, float4 tangent,
     _VSNormalProjection(normal, worldTransform, Out.Position, Out.RelPosition, Out.Normal_Light);
     _VSLightsAndShadows(position, worldTransform, length(Out.Position.xyz), Out.Tangent.w, Out.Shadow);
 
-    Out.RelPosition.w = Out.Position.z;
-    Out.Bitangent.w = Out.Position.w;
-
     _VSNormalMapTransform(tangent, normal, worldTransform, Out);
 
     Out.Position.z -= ZBias * saturate(texCoordsBase.x) / 1000;
@@ -561,10 +559,7 @@ VERTEX_OUTPUT VSGeneral(in VERTEX_INPUT In)
 
     Out.Position = In.Position;
     _VSNormalProjection(In.Normal, World, Out.Position, Out.RelPosition, Out.Normal_Light);
-    _VSLightsAndShadows(In.Position, World, length(Out.Position.xyz), Out.Fog.x, Out.Shadow);
-
-    Out.RelPosition.w = Out.Position.z;
-    Out.Fog.y = Out.Position.w;
+    _VSLightsAndShadows(In.Position, World, length(Out.Position.xyz), Out.Fog, Out.Shadow);
 
     Out.Position.z -= ZBias * saturate(In.TexCoords.x) / 1000;
     Out.TexCoords.xy = In.TexCoords;
@@ -576,7 +571,7 @@ VERTEX_OUTPUT VSTransfer(in VERTEX_INPUT_TRANSFER In)
 {
 	VERTEX_OUTPUT Out = (VERTEX_OUTPUT)0;
 	_VSTransferProjection(In, Out);
-    _VSLightsAndShadows(In.Position, World, length(Out.Position.xyz), Out.Fog.x, Out.Shadow);
+	_VSLightsAndShadows(In.Position, World, length(Out.Position.xyz), Out.Fog, Out.Shadow);
 
 	Out.Position.z -= ZBias * saturate(In.TexCoords.x) / 1000;
 
@@ -588,12 +583,15 @@ VERTEX_OUTPUT VSTerrain(in VERTEX_INPUT In)
 	VERTEX_OUTPUT Out = (VERTEX_OUTPUT)0;
     Out.Position = In.Position;
 	_VSNormalProjection(In.Normal, World, Out.Position, Out.RelPosition, Out.Normal_Light);
-    _VSLightsAndShadows(In.Position, World, length(Out.Position.xyz), Out.Fog.x, Out.Shadow);
-
-    Out.RelPosition.w = Out.Position.z;
-    Out.Fog.y = Out.Position.w;
-
+	_VSLightsAndShadows(In.Position, World, length(Out.Position.xyz), Out.Fog, Out.Shadow);
 	Out.TexCoords.xy = In.TexCoords;
+	return Out;
+}
+
+VERTEX_OUTPUT VSProceduralTerrain(in VERTEX_INPUT In)
+{
+	VERTEX_OUTPUT Out = VSTerrain(In);
+	Out.TerrainCoords = In.Position.xz * TerrainMaterialData.x + 0.5;
 	return Out;
 }
 
@@ -617,7 +615,7 @@ VERTEX_OUTPUT VSForest(in VERTEX_INPUT_FOREST In)
 	Out.TexCoords.xy = In.TexCoords;
 	Out.Normal_Light = EyeVector;
 
-    _VSLightsAndShadows(In.Position, World, length(Out.Position.xyz), Out.Fog.x, Out.Shadow);
+	_VSLightsAndShadows(In.Position, World, length(Out.Position.xyz), Out.Fog, Out.Shadow);
 
 	return Out;
 }
@@ -823,7 +821,7 @@ float3 _PSApplyMstsLights(in float3 diffuseColor, in VERTEX_OUTPUT In, float sha
 // Applies distance fog to the pixel.
 void _PSApplyFog(inout float3 Color, in VERTEX_OUTPUT In)
 {
-    Color = lerp(Color, Fog.rgb, In.Fog.x);
+	Color = lerp(Color, Fog.rgb, In.Fog);
 }
 
 void _PSSceneryFade(inout float4 Color, in VERTEX_OUTPUT In)
@@ -967,25 +965,17 @@ PIXEL_OUTPUT PSImage(uniform bool ClampTexCoords, in VERTEX_OUTPUT In)
 	float shadowFactor = _PSGetShadowEffect(true, In);
 	
 	// Ambient and shadow effects apply first; night-time textures cancel out all normal lighting.
-    int nightFlag = (PixelShaderOptions & PIXEL_OPTION_MSTS_IS_NIGHT);
-    float3 litColor = Color.rgb * lerp(ShadowBrightness, FullBrightness, saturate(_PSGetAmbientEffect(In) * shadowFactor + nightFlag));
-    float3 ambientComponent = (float3) 0;
-    if (nightFlag == 0)
-        ambientComponent = Color.rgb * ShadowBrightness;
+    float3 litColor = Color.rgb * lerp(ShadowBrightness, FullBrightness, saturate(_PSGetAmbientEffect(In) * shadowFactor + (PixelShaderOptions & PIXEL_OPTION_MSTS_IS_NIGHT)));
 	// Specular effect next.
 	// 
 	// Overcast blanks out ambient, shadow and specular effects (so use original Color).
-    float3 overcastColor = _PSGetOvercastColor(Color, In);
-	litColor = lerp(litColor, overcastColor, Overcast.x);
-    ambientComponent = lerp(ambientComponent, overcastColor, Overcast.x);
+	litColor = lerp(litColor, _PSGetOvercastColor(Color, In), Overcast.x);
 	// Night-time darkens everything, except night-time textures.
 	litColor *= NightColorModifier;
-    ambientComponent *= NightColorModifier;
 	// Headlights effect use original Color.
 	litColor += _PSApplyMstsLights(Color.rgb, In, shadowFactor);
 	// And fogging is last.
 	_PSApplyFog(litColor, In);
-    ambientComponent = lerp(ambientComponent, (float3) 0, In.Fog.x);
 	_PSSceneryFade(Color, In);
 #ifdef DEBUG_SHADOW_COLORS
 	_PSApplyShadowColor(litColor, In);
@@ -993,13 +983,7 @@ PIXEL_OUTPUT PSImage(uniform bool ClampTexCoords, in VERTEX_OUTPUT In)
     
     PIXEL_OUTPUT Out;
     Out.Color = float4(litColor, Color.a);
-#ifdef BLOOM
     Out.Bloom = float4(0, 0, 0, 1);
-#endif
-#ifdef AMBIENTOCCLUSION
-    Out.Ambient = float4(ambientComponent, 1.0);
-    Out.Depth = float4(In.RelPosition.w / In.Fog.y, 0.0, 0.0, 1.0);
-#endif
 	return Out;
 }
 
@@ -1025,7 +1009,7 @@ PIXEL_OUTPUT PSPbr(in VERTEX_OUTPUT_PBR In, bool isBackFace : SV_IsFrontFace)
 	InGeneral.TexCoords = In.TexCoords;
 	InGeneral.Normal_Light = In.Normal_Light;
 	InGeneral.Shadow = In.Shadow;
-    InGeneral.Fog = float2(In.Tangent.w, In.Bitangent.w);
+	InGeneral.Fog = In.Tangent.w;
 
     float4 Color = ImageTexture.Sample(ImageSampler, _PSUV(In.TexCoords, TextureCoordinates1.x));
 	// Apply the linear multipliers.
@@ -1042,7 +1026,6 @@ PIXEL_OUTPUT PSPbr(in VERTEX_OUTPUT_PBR In, bool isBackFace : SV_IsFrontFace)
 	
     float3 litColor;
     float3 emissiveContrib = float3(0, 0, 0);
-    float3 ambientComponent = float3(0, 0, 0);
 
     [branch]
     if ((PixelShaderOptions & PIXEL_OPTION_UNLIT) != 0)
@@ -1154,8 +1137,6 @@ PIXEL_OUTPUT PSPbr(in VERTEX_OUTPUT_PBR In, bool isBackFace : SV_IsFrontFace)
         
         // Occlusion doesn't apply to lights, so do it in advance
         litColor = lerp(litColor, litColor * occlusion, OcclusionFactor.x);
-
-        ambientComponent = litColor;
 
 #ifdef CLEARCOAT
         float3 clearcoat = (float3) 0;
@@ -1313,9 +1294,7 @@ PIXEL_OUTPUT PSPbr(in VERTEX_OUTPUT_PBR In, bool isBackFace : SV_IsFrontFace)
     }
 
 	// And fogging is last.
-    litColor = lerp(litColor, FogPbr.rgb, InGeneral.Fog.x);
-    ambientComponent = lerp(ambientComponent, (float3) 0, InGeneral.Fog.x);
-
+    litColor = lerp(litColor, FogPbr.rgb, InGeneral.Fog);
 
 #ifdef DEBUG_SHADOW_COLORS
 	_PSApplyShadowColor(litColor, InGeneral);
@@ -1325,13 +1304,7 @@ PIXEL_OUTPUT PSPbr(in VERTEX_OUTPUT_PBR In, bool isBackFace : SV_IsFrontFace)
 
     PIXEL_OUTPUT Out;
     Out.Color = float4(litColor, fade);
-#ifdef BLOOM
     Out.Bloom = float4(emissiveContrib, 1);
-#endif
-#ifdef AMBIENTOCCLUSION
-    Out.Ambient = float4(_PSLinearToSrgb(ambientComponent), 1.0);
-    Out.Depth = float4(In.RelPosition.w / In.Bitangent.w, 0.0, 0.0, 1.0);
-#endif
 	return Out;
 }
 
@@ -1344,57 +1317,37 @@ PIXEL_OUTPUT PSVegetation(in VERTEX_OUTPUT In)
 	float3 litColor = Color.rgb * VegetationAmbientModifier;
 	// No specular effect for vegetation.
 	// Overcast blanks out ambient, shadow and specular effects (so use original Color).
-    float3 overcastColor = _PSGetOvercastColor(Color, In);
-    litColor = lerp(litColor, overcastColor, Overcast.x);
+	litColor = lerp(litColor, _PSGetOvercastColor(Color, In), Overcast.x);
 	// Night-time darkens everything, except night-time textures.
 	litColor *= NightColorModifier;
-    float3 ambientComponent = litColor;
 	// Headlights effect use original Color.
 	litColor += _PSApplyMstsLights(Color.rgb, In, 1);
 	// And fogging is last.
 	_PSApplyFog(litColor, In);
-    ambientComponent = lerp(ambientComponent, (float3) 0, In.Fog.x);
 	_PSSceneryFade(Color, In);
 
     PIXEL_OUTPUT Out;
     Out.Color = float4(litColor, Color.a);
-#ifdef BLOOM
     Out.Bloom = float4(0, 0, 0, 1);
-#endif
-#ifdef AMBIENTOCCLUSION
-    Out.Ambient = float4(ambientComponent, 1.0);
-    Out.Depth = float4(In.RelPosition.w / In.Fog.y, 0.0, 0.0, 1.0);
-#endif
     return Out;
 }
 
 PIXEL_OUTPUT PSTerrain(in VERTEX_OUTPUT In)
 {
     float4 Color = ImageTexture.Sample(ImageSampler, In.TexCoords.xy);
-	
-    float shadowFactor = _PSGetShadowEffect(true, In);
-	
 	// Ambient and shadow effects apply first; night-time textures cancel out all normal lighting.
-    int nightFlag = (PixelShaderOptions & PIXEL_OPTION_MSTS_IS_NIGHT);
-    float3 litColor = Color.rgb * lerp(ShadowBrightness, FullBrightness, saturate(_PSGetAmbientEffect(In) * shadowFactor + nightFlag));
-    float3 ambientComponent = (float3) 0;
-    if (nightFlag == 0)
-        ambientComponent = Color.rgb * ShadowBrightness;
+    float3 litColor = Color.rgb * lerp(ShadowBrightness, FullBrightness, saturate(_PSGetAmbientEffect(In) * _PSGetShadowEffect(true, In) + (PixelShaderOptions & PIXEL_OPTION_MSTS_IS_NIGHT)));
 	// No specular effect for terrain.
 	// Overcast blanks out ambient, shadow and specular effects (so use original Color).
-    float3 overcastColor = _PSGetOvercastColor(Color, In);
-    litColor = lerp(litColor, overcastColor, Overcast.x);
-    ambientComponent = lerp(ambientComponent, overcastColor, Overcast.x);
+	litColor = lerp(litColor, _PSGetOvercastColor(Color, In), Overcast.x);
 	// Night-time darkens everything, except night-time textures.
 	litColor *= NightColorModifier;
-    ambientComponent *= NightColorModifier;
 	// Overlay image for terrain.
 	litColor.rgb *= OverlayTexture.Sample(OverlaySampler, In.TexCoords.xy * OverlayScale).rgb * 2;
 	// Headlights effect use original Color.
-	litColor += _PSApplyMstsLights(Color.rgb, In, shadowFactor);
+	litColor += _PSApplyMstsLights(Color.rgb, In, _PSGetShadowEffect(true, In));
 	// And fogging is last.
 	_PSApplyFog(litColor, In);
-    ambientComponent = lerp(ambientComponent, (float3) 0, In.Fog.x);
 	_PSSceneryFade(Color, In);
 #ifdef DEBUG_SHADOW_COLORS
 	_PSApplyShadowColor(litColor, In);
@@ -1402,14 +1355,85 @@ PIXEL_OUTPUT PSTerrain(in VERTEX_OUTPUT In)
 
     PIXEL_OUTPUT Out;
     Out.Color = float4(litColor, Color.a);
-#ifdef BLOOM
     Out.Bloom = float4(0, 0, 0, 1);
-#endif
-#ifdef AMBIENTOCCLUSION
-    Out.Ambient = float4(ambientComponent, 1.0);
-    Out.Depth = float4(In.RelPosition.w / In.Fog.y, 0.0, 0.0, 1.0);
-#endif
     return Out;
+}
+
+bool _PSSameTerrainMaterial(float a, float b)
+{
+	return abs(a - b) < (0.5 / 255.0);
+}
+
+float _PSSelectTerrainMaterial(float2 patchCoords)
+{
+	float MapSide = TerrainMaterialMapSide;
+	float2 mapCoords = saturate(patchCoords) * TerrainMaterialData.y + TerrainMaterialData.zw;
+	float2 mapPosition = clamp(mapCoords * MapSide, 0.0, MapSide);
+	float2 cell = floor(mapPosition - 0.5);
+	float2 fraction = mapPosition - 0.5 - cell;
+	float2 texel = 1.0 / MapSide;
+
+	float4 ids;
+	ids.x = TerrainMaterialMapTexture.Sample(TerrainMaterialMapSampler, (cell + float2(0.5, 0.5)) * texel).a;
+	ids.y = TerrainMaterialMapTexture.Sample(TerrainMaterialMapSampler, (cell + float2(1.5, 0.5)) * texel).a;
+	ids.z = TerrainMaterialMapTexture.Sample(TerrainMaterialMapSampler, (cell + float2(0.5, 1.5)) * texel).a;
+	ids.w = TerrainMaterialMapTexture.Sample(TerrainMaterialMapSampler, (cell + float2(1.5, 1.5)) * texel).a;
+	float4 weights = float4(
+		(1.0 - fraction.x) * (1.0 - fraction.y),
+		fraction.x * (1.0 - fraction.y),
+		(1.0 - fraction.x) * fraction.y,
+		fraction.x * fraction.y);
+
+	// The texture stores the high byte of TSRE's deterministic 32-bit hash.
+	float probability = (TerrainMaterialNoiseTexture.Sample(TerrainMaterialNoiseSampler, patchCoords).a * 255.0 + 0.5) / 256.0;
+	float support = weights.x;
+	if (_PSSameTerrainMaterial(ids.y, ids.x)) support += weights.y;
+	if (_PSSameTerrainMaterial(ids.z, ids.x)) support += weights.z;
+	if (_PSSameTerrainMaterial(ids.w, ids.x)) support += weights.w;
+	if (probability < support) return ids.x;
+	probability -= support;
+
+	if (!_PSSameTerrainMaterial(ids.y, ids.x)) {
+		support = weights.y;
+		if (_PSSameTerrainMaterial(ids.z, ids.y)) support += weights.z;
+		if (_PSSameTerrainMaterial(ids.w, ids.y)) support += weights.w;
+		if (probability < support) return ids.y;
+		probability -= support;
+	}
+	if (!_PSSameTerrainMaterial(ids.z, ids.x) && !_PSSameTerrainMaterial(ids.z, ids.y)) {
+		support = weights.z;
+		if (_PSSameTerrainMaterial(ids.w, ids.z)) support += weights.w;
+		if (probability < support) return ids.z;
+	}
+	return ids.w;
+}
+
+PIXEL_OUTPUT _PSProceduralTerrainColor(in VERTEX_OUTPUT In)
+{
+	float4 Color = ImageTexture.Sample(ImageSampler, In.TerrainCoords);
+	float3 litColor = Color.rgb * lerp(ShadowBrightness, FullBrightness,
+		saturate(_PSGetAmbientEffect(In) * _PSGetShadowEffect(true, In) + (PixelShaderOptions & PIXEL_OPTION_MSTS_IS_NIGHT)));
+	litColor = lerp(litColor, _PSGetOvercastColor(Color, In), Overcast.x);
+	litColor *= NightColorModifier;
+	litColor.rgb *= OverlayTexture.Sample(OverlaySampler, In.TerrainCoords * OverlayScale).rgb * 2;
+	litColor += _PSApplyMstsLights(Color.rgb, In, _PSGetShadowEffect(true, In));
+	_PSApplyFog(litColor, In);
+	_PSSceneryFade(Color, In);
+#ifdef DEBUG_SHADOW_COLORS
+	_PSApplyShadowColor(litColor, In);
+#endif
+
+	PIXEL_OUTPUT Out;
+	Out.Color = float4(litColor, Color.a);
+	Out.Bloom = float4(0, 0, 0, 1);
+	return Out;
+}
+
+PIXEL_OUTPUT PSProceduralTerrain(in VERTEX_OUTPUT In)
+{
+	float selectedMaterial = _PSSelectTerrainMaterial(In.TerrainCoords);
+	clip((0.5 / 255.0) - abs(selectedMaterial - ReferenceAlpha));
+	return _PSProceduralTerrainColor(In);
 }
 
 PIXEL_OUTPUT PSDarkShade(in VERTEX_OUTPUT In)
@@ -1424,23 +1448,15 @@ PIXEL_OUTPUT PSDarkShade(in VERTEX_OUTPUT In)
 	litColor = lerp(litColor, _PSGetOvercastColor(Color, In), Overcast.x);
 	// Night-time darkens everything, except night-time textures.
 	litColor *= NightColorModifier;
-    float3 ambientComponent = litColor;
 	// Headlights effect use original Color.
 	litColor += _PSApplyMstsLights(Color.rgb, In, 1);
 	// And fogging is last.
 	_PSApplyFog(litColor, In);
-    ambientComponent = lerp(ambientComponent, (float3) 0, In.Fog.x);
 	_PSSceneryFade(Color, In);
 
     PIXEL_OUTPUT Out;
     Out.Color = float4(litColor, Color.a);
-#ifdef BLOOM
     Out.Bloom = float4(0, 0, 0, 1);
-#endif
-#ifdef AMBIENTOCCLUSION
-    Out.Ambient = float4(ambientComponent, 1.0);
-    Out.Depth = float4(In.RelPosition.w / In.Fog.y, 0.0, 0.0, 1.0);
-#endif
     return Out;
 }
 
@@ -1458,23 +1474,15 @@ PIXEL_OUTPUT PSHalfBright(in VERTEX_OUTPUT In)
 	litColor = lerp(litColor, _PSGetOvercastColor(Color, In), Overcast.x / 2);
 	// Night-time darkens everything, except night-time textures.
 	litColor *= HalfNightColorModifier;
-    float3 ambientComponent = litColor;
 	// Headlights effect use original Color.
 	litColor += _PSApplyMstsLights(Color.rgb, In, 1);
 	// And fogging is last.
 	_PSApplyFog(litColor, In);
-    ambientComponent = lerp(ambientComponent, (float3) 0, In.Fog.x);
 	_PSSceneryFade(Color, In);
 
     PIXEL_OUTPUT Out;
     Out.Color = float4(litColor, Color.a);
-#ifdef BLOOM
     Out.Bloom = float4(0, 0, 0, 1);
-#endif
-#ifdef AMBIENTOCCLUSION
-    Out.Ambient = float4(ambientComponent, 1.0);
-    Out.Depth = float4(In.RelPosition.w / In.Fog.y, 0.0, 0.0, 1.0);
-#endif
     return Out;
 }
 
@@ -1485,7 +1493,6 @@ PIXEL_OUTPUT PSFullBright(in VERTEX_OUTPUT In)
     clip(Color.a - ReferenceAlpha);
 	// Fixed ambient and shadow effects at brightest level.
 	float3 litColor = Color.rgb;
-    float3 ambientComponent = litColor;
 	// No specular effect for full-bright.
 	// No overcast effect for full-bright.
 	// No night-time effect for full-bright.
@@ -1493,18 +1500,11 @@ PIXEL_OUTPUT PSFullBright(in VERTEX_OUTPUT In)
 	litColor += _PSApplyMstsLights(Color.rgb, In, 1);
 	// And fogging is last.
 	_PSApplyFog(litColor, In);
-    ambientComponent = lerp(ambientComponent, (float3) 0, In.Fog.x);
 	_PSSceneryFade(Color, In);
 
     PIXEL_OUTPUT Out;
     Out.Color = float4(litColor, Color.a);
-#ifdef BLOOM
     Out.Bloom = float4(0, 0, 0, 1);
-#endif
-#ifdef AMBIENTOCCLUSION
-    Out.Ambient = float4(ambientComponent, 1.0);
-    Out.Depth = float4(In.RelPosition.w / In.Fog.y, 0.0, 0.0, 1.0);
-#endif
     return Out;
 }
 
@@ -1520,13 +1520,7 @@ PIXEL_OUTPUT PSSignalLight(in VERTEX_OUTPUT In)
 
     PIXEL_OUTPUT Out;
     Out.Color = float4(litColor, Color.a * SignalLightIntensity);
-#ifdef BLOOM
     Out.Bloom = float4(0, 0, 0, 1);
-#endif
-#ifdef AMBIENTOCCLUSION
-    Out.Ambient = float4(litColor, 1.0);
-    Out.Depth = float4(In.RelPosition.w / In.Fog.y, 0.0, 0.0, 1.0);
-#endif
     return Out;
 }
 
@@ -1612,6 +1606,13 @@ technique HalfBright {
 	pass Pass_0 {
 		VertexShader = compile vs_4_0 VSGeneral();
 		PixelShader = compile ps_4_0 PSHalfBright();
+	}
+}
+
+technique ProceduralTerrain {
+	pass Pass_0 {
+		VertexShader = compile vs_4_0 VSProceduralTerrain();
+		PixelShader = compile ps_4_0 PSProceduralTerrain();
 	}
 }
 
