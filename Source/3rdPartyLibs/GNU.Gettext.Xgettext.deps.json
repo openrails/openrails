@@ -1,0 +1,53 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v6.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v6.0": {
+      "GNU.Gettext.Xgettext/0.0.9846.20092": {
+        "dependencies": {
+          "GNU.Getopt": "0.0.9846.20092",
+          "GNU.Gettext": "0.0.9846.20092"
+        },
+        "runtime": {
+          "GNU.Gettext.Xgettext.dll": {}
+        }
+      },
+      "GNU.Getopt/0.0.9846.20092": {
+        "runtime": {
+          "GNU.Getopt.dll": {
+            "assemblyVersion": "0.9.1.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "GNU.Gettext/0.0.9846.20092": {
+        "runtime": {
+          "GNU.Gettext.dll": {
+            "assemblyVersion": "1.1.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "GNU.Gettext.Xgettext/0.0.9846.20092": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "GNU.Getopt/0.0.9846.20092": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "GNU.Gettext/0.0.9846.20092": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

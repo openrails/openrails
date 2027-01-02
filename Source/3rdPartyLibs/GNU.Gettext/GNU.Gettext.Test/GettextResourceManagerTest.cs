@@ -21,22 +21,23 @@ namespace GNU.Gettext.Test
 			Assert.AreEqual(String.Empty, GettextResourceManager.ExtractNamespace(".Test"));
 		}
 		
-		[Test][ExpectedException]
+		// NUnit 3 removed [ExpectedException]: Assert.Catch expects any exception
+		[Test]
 		public void Ex1Test()
 		{
-			GettextResourceManager.ExtractClassName(null);
-		}
-		
-		[Test][ExpectedException]
-		public void Ex2Test()
-		{
-			GettextResourceManager.ExtractClassName(String.Empty);
+			Assert.Catch(() => GettextResourceManager.ExtractClassName(null));
 		}
 
-		[Test][ExpectedException]
+		[Test]
+		public void Ex2Test()
+		{
+			Assert.Catch(() => GettextResourceManager.ExtractClassName(String.Empty));
+		}
+
+		[Test]
 		public void Ex3Test()
 		{
-			GettextResourceManager.ExtractClassName("Class.");
+			Assert.Catch(() => GettextResourceManager.ExtractClassName("Class."));
 		}
 	}
 }
