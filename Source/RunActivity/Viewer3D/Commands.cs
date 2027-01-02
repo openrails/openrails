@@ -192,6 +192,32 @@ namespace Orts.Viewer3D
     }
 
     [Serializable()]
+    public sealed class SetAnySwitchCommand : IndexCommand
+    {
+        public static Viewer Receiver { get; set; }
+        int DesiredDirection;
+
+        public SetAnySwitchCommand(CommandLog log, int index, int desiredDirection)
+            : base(log, index)
+        {
+            DesiredDirection = desiredDirection;
+            Redo();
+        }
+
+        public override void Redo()
+        {
+            Receiver.SetAnySwitch(Index, DesiredDirection);
+            // Report();
+        }
+
+        public override string ToString()
+        {
+            // Note that the direction is junction dependent, matching the junctions main and diverging route index.
+            return base.ToString() + " - " + DesiredDirection.ToString();
+        }
+    }
+
+    [Serializable()]
     public sealed class UncoupleCommand : Command
     {
         public static Viewer Receiver { get; set; }

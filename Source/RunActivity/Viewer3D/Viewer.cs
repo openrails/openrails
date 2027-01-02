@@ -28,7 +28,6 @@ using System.Windows.Forms;
 using GNU.Gettext;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework.Input;
 using Orts.Common;
 using Orts.Formats.Msts;
 using Orts.MultiPlayer;
@@ -44,7 +43,6 @@ using Orts.Viewer3D.WebServices.SwitchPanel;
 using Orts.Viewer3D.WebServices;
 using ORTS.Common;
 using ORTS.Common.Input;
-using ORTS.Scripting.Api;
 using ORTS.Settings;
 using Event = Orts.Common.Event;
 
@@ -607,6 +605,7 @@ namespace Orts.Viewer3D
             ToggleSwitchAheadCommand.Receiver = this;
             ToggleSwitchBehindCommand.Receiver = this;
             ToggleAnySwitchCommand.Receiver = this;
+            SetAnySwitchCommand.Receiver = this;
             UncoupleCommand.Receiver = this;
             SaveScreenshotCommand.Receiver = this;
             ActivityCommand.Receiver = ActivityWindow;  // and therefore shared by all sub-classes
@@ -1775,18 +1774,37 @@ namespace Orts.Viewer3D
             }
         }
 
-        public void ToggleAnySwitch(int index)
+        //used to throw a switch from the Map (Dispatcher) display
+        /// <summary>Create a command to set a switch to a desired direction. The switch is identified by a TrackNode.
+        /// The direction is junction dependent, matching the junction's main and diverging route index.</summary>
+        public void TrySetAnySwitch(TrackNode switchNode, int desiredState)
         {
-            Simulator.Signals.RequestSetSwitch(index);
+            int trackCircuitIndex = switchNode.TCCrossReference[0].Index;
+            new SetAnySwitchCommand(Log, trackCircuitIndex, desiredState);
         }
+
+        /// <summary>Forward toogle switch request.</summary>
+        public void ToggleAnySwitch(int trackCircuitIndex)
+        {
+            Simulator.Signals.RequestSetSwitch(trackCircuitIndex);
+        }
+
+        /// <summary>Forward toogle switch ahead request.</summary>
         public void ToggleSwitchAhead()
         {
             Simulation.Signalling.Signals.RequestSetSwitch(PlayerTrain, Direction.Forward);
         }
 
+        /// <summary>Forward toogle switch behind request.</summary>
         public void ToggleSwitchBehind()
         {
             Simulation.Signalling.Signals.RequestSetSwitch(PlayerTrain, Direction.Reverse);
+        }
+
+        /// <summary>Forward set switch request.</summary>
+        public void SetAnySwitch(int trackCircuitIndex, int desiredDirection)
+        {
+            Simulator.Signals.RequestSetSwitch(trackCircuitIndex, desiredDirection);
         }
 
         internal void UncoupleBehind(int carPosition)
