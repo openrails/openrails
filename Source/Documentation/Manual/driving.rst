@@ -549,27 +549,33 @@ turnout directly in front and behind the train.
 
 .. image:: images/driving-switch.png
 
-There are 4 ways to change the direction:
+The Switch Monitor window shows the status of the next switch ahead and the next switch
+behind the player train. A switch shown in green can be operated, a switch shown in red
+is reserved for a train and may be locked.
+The arrow and eye symbols have the same meaning as in the track monitor.
+
+There are 4 ways to change the direction of a switch:
 
 - Click on the turnout icon in the Switch Monitor;
-- Press the G key (or, for the turnout behind the train, the 
+- Press the ``G`` key (or, for the turnout behind the train, the
   ``<Shift+G>`` key);
-- Hold down the Alt key and use the left mouse button to click on the 
+- Hold down the Alt key and use the left mouse button to click on the
   switch in the Main Window;
 - Use the :ref:`dispatcher window <driving-dispatcher>`.
 
-Please note that with the last two methods you can throw any switch, not 
-only the one in front but also the one behind the train.
+The last two methods allow any switch to be thrown, not
+only the one in front or behind the train.
 
-However, note also that not all switches can be thrown: in some cases the 
-built-in AI dispatcher holds the switch in a state to allow trains 
-(especially AI trains) to follow their predefined path.
+Throwing a switch may be blocked by in-game conditions, such as:
 
-The arrow and eye symbols have the same meaning as in the track monitor. 
-The switch is red when it is reserved or occupied by the train, and green 
-when it is free.
+- The player is in Auto mode. Use ``<Ctrl+M>`` to switch to manual mode.
+  This does not apply when throwing switches from the Map display (dispatcher window).
+- The built-in AI dispatcher holds the switch in a state to allow trains
+  (especially AI trains) to follow their predefined path.
 
-A switch shown in green can be operated, a switch shown in red is locked.
+When throwing a switch by mouse, it may be necessary to click a bit ahead of
+the switch points. Some switches have their reference point offset by a shared
+track segment before the point where the tracks diverge.
 
 .. _driving-train-operations:
 
